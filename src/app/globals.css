@@ -1,0 +1,161 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============ THEME TOKENS (idénticos al prototipo original) ============ */
+[data-theme='sylveon'] {
+  --bg: radial-gradient(120% 140% at 10% 0%, #fff0f8 0%, #fbeeff 45%, #f2ecff 100%);
+  --surface: #ffffff;
+  --surface-alt: #fff6fb;
+  --border: #f6d8ea;
+  --text: #4a3244;
+  --text-soft: #a5809a;
+  --primary: #ef93c4;
+  --primary-dark: #dd6fa8;
+  --accent: #8b9ef0;
+  --positive: #57b98c;
+  --negative: #ea7797;
+  --person-a: #ef93c4;
+  --person-b: #8b9ef0;
+  --radius: 22px;
+  --radius-sm: 14px;
+  --shadow: 0 10px 30px -12px rgba(221, 111, 168, 0.28);
+}
+
+[data-theme='minimal'] {
+  --bg: #0a0a0a;
+  --surface: #131313;
+  --surface-alt: #0f0f0f;
+  --border: #232323;
+  --text: #eceae5;
+  --text-soft: #7c7a74;
+  --primary: #d8d0bd;
+  --primary-dark: #bcb29a;
+  --accent: #d8d0bd;
+  --positive: #8fbf9a;
+  --negative: #c98a8a;
+  --person-a: #d8d0bd;
+  --person-b: #7c93a8;
+  --radius: 3px;
+  --radius-sm: 2px;
+  --shadow: none;
+}
+
+[data-theme='together'] {
+  --bg: linear-gradient(160deg, #241423 0%, #2c1826 55%, #251a2c 100%);
+  --surface: #2f1c2a;
+  --surface-alt: #38222f;
+  --border: #4a2f42;
+  --text: #f4eceb;
+  --text-soft: #c6a3b8;
+  --primary: #caa25d;
+  --primary-dark: #b38a45;
+  --accent: #caa25d;
+  --positive: #9ecca7;
+  --negative: #d98f95;
+  --person-a: #caa25d;
+  --person-b: #7c9cbf;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 10px 34px -14px rgba(202, 162, 93, 0.35);
+}
+
+[data-theme='spider'] {
+  --bg: linear-gradient(160deg, #0c0f1a 0%, #0f1424 60%, #0c0f1a 100%);
+  --surface: #141a2e;
+  --surface-alt: #111629;
+  --border: #26304d;
+  --text: #eef1fb;
+  --text-soft: #8891b3;
+  --primary: #e8434b;
+  --primary-dark: #c8323a;
+  --accent: #3d5ee0;
+  --positive: #6fd19a;
+  --negative: #e8434b;
+  --person-a: #e8434b;
+  --person-b: #3d5ee0;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 10px 30px -12px rgba(61, 94, 224, 0.4);
+}
+
+[data-theme='kitty'] {
+  --bg: radial-gradient(120% 140% at 10% 0%, #fff5f7 0%, #ffeef2 45%, #fff 100%);
+  --surface: #ffffff;
+  --surface-alt: #fff0f4;
+  --border: #ffd6e0;
+  --text: #5a3a42;
+  --text-soft: #b98b96;
+  --primary: #ff6f91;
+  --primary-dark: #e85578;
+  --accent: #ffc93c;
+  --positive: #5fb98c;
+  --negative: #ff6f91;
+  --person-a: #ff6f91;
+  --person-b: #ffc93c;
+  --radius: 24px;
+  --radius-sm: 16px;
+  --shadow: 0 10px 30px -12px rgba(255, 111, 145, 0.3);
+}
+
+/* Fuentes: se cargan vía next/font en layout.tsx y se exponen como variables */
+:root {
+  --font-display: var(--font-fredoka), sans-serif;
+  --font-body: var(--font-quicksand), sans-serif;
+  --font-mono: var(--font-space-mono), monospace;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  transition: background 0.35s ease, color 0.35s ease;
+  min-height: 100vh;
+}
+
+/* ============ CALCULADORA DE DIVISIÓN — slider bicolor ============ */
+/* El track completo se pinta con un degradado partido en --split-pct-a
+   (actualizado por JS al arrastrar) — así el lado derecho nunca se queda
+   con el gris/negro por defecto del navegador (mismo fix que en el
+   prototipo, portado acá). */
+.split-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+}
+
+.split-slider::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 99px;
+  background: linear-gradient(to right, var(--person-a) 0%, var(--person-a) var(--split-pct-a, 50%), var(--person-b) var(--split-pct-a, 50%), var(--person-b) 100%);
+}
+
+.split-slider::-moz-range-track {
+  height: 8px;
+  border-radius: 99px;
+  background: linear-gradient(to right, var(--person-a) 0%, var(--person-a) var(--split-pct-a, 50%), var(--person-b) var(--split-pct-a, 50%), var(--person-b) 100%);
+}
+
+.split-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 3px solid var(--text);
+  margin-top: -5px;
+  cursor: grab;
+}
+
+.split-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 3px solid var(--text);
+  cursor: grab;
+}

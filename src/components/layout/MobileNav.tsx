@@ -1,0 +1,88 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useState } from 'react';
+import { visibleNavGroups } from './Sidebar';
+
+// Una pestaña por GRUPO (no por página) — los grupos de un solo ítem
+// (Inicio, Configuración) navegan directo; los de varios ítems (Dinero,
+// Planificación, Pareja, Análisis) abren una hoja inferior con sus páginas.
+// "Pareja" desaparece por completo si `linked` es false (ver Sidebar.tsx).
+export function MobileNav({ linked }: { linked: boolean }) {
+  const pathname = usePathname();
+  const [openGroupIdx, setOpenGroupIdx] = useState<number | null>(null);
+  const groups = visibleNavGroups(linked);
+
+  const activeGroupIdx = groups.findIndex((g) => g.items.some((i) => i.href === pathname));
+  const openGroup = openGroupIdx !== null ? groups[openGroupIdx] : null;
+
+  return (
+    <>
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-border bg-surface px-1 pb-[calc(env(safe-area-inset-bottom,0px)+4px)] pt-1 md:hidden">
+        {groups.map((group, idx) => {
+          const isActive = idx === activeGroupIdx;
+          const single = group.items.length === 1 ? group.items[0] : null;
+          const groupIcon = single?.icon ?? group.items[0]?.icon ?? '•';
+          const groupLabel = single?.label ?? group.label ?? '';
+
+          if (single) {
+            return (
+              <Link
+                key={single.href}
+                href={single.href}
+                className={`flex flex-1 flex-col items-center gap-0.5 px-1 py-2 text-center text-[10px] font-semibold ${isActive ? 'text-primary-dark' : 'text-text-soft'
+                  }`}
+              >
+                <span className="text-lg leading-none">{groupIcon}</span>
+                {groupLabel}
+              </Link>
+            );
+          }
+
+          return (
+            <button
+              key={groupLabel}
+              type="button"
+              onClick={() => setOpenGroupIdx(idx)}
+              className={`flex flex-1 flex-col items-center gap-0.5 px-1 py-2 text-center text-[10px] font-semibold ${isActive ? 'text-primary-dark' : 'text-text-soft'
+                }`}
+            >
+              <span className="text-lg leading-none">{groupIcon}</span>
+              {groupLabel}
+            </button>
+          );
+        })}
+      </nav>
+
+      {openGroup && (
+        <div
+          className="fixed inset-0 z-50 flex items-end bg-black/50 md:hidden"
+          onClick={() => setOpenGroupIdx(null)}
+        >
+          <div
+            className="w-full rounded-t-lg border-t border-border bg-surface p-2 pb-[calc(env(safe-area-inset-bottom,0px)+10px)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mx-auto mb-2 mt-1.5 h-1 w-10 rounded-full bg-border" />
+            {openGroup.items.map((item) => {
+              const active = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setOpenGroupIdx(null)}
+                  className={`flex items-center gap-3 rounded-sm px-4 py-3 text-sm font-semibold ${active ? 'bg-surface-alt text-text' : 'text-text-soft'
+                    }`}
+                >
+                  <span className="text-lg">{item.icon}</span>
+                  {item.label}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

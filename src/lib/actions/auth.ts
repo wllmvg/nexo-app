@@ -1,0 +1,82 @@
+'use server';
+
+import { redirect } from 'next/navigation';
+import { createClient } from '@/lib/supabase/server';
+
+export type AuthFormState = { error?: string; message?: string } | null;
+
+export async function logIn(_prevState: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  const email = String(formData.get('email') ?? '');
+  const password = String(formData.get('password') ?? '');
+  if (!email || !password) return { error: 'Completa correo y contraseña.' };
+
+  const supabase = createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) return { error: error.message };
+
+  redirect('/dashboard');
+}
+
+export async function logOut() {
+  const supabase = createClient();
+  await supabase.auth.signOut();
+  redirect('/login');
+}
+
+type SignUpMode = 'crear' | 'unirse';
+
+export async function signUp(_prevState: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  const email = String(formData.get('email') ?? '');
+  const password = String(formData.get('password') ?? '');
+  const name = String(formData.get('name') ?? '').trim();
+  const mode = String(formData.get('mode') ?? 'crear') as SignUpMode;
+  const inviteCode = String(formData.get('inviteCode') ?? '').trim().toUpperCase();
+
+  if (!email || !password || !name) return { error: 'Completa todos los campos.' };
+  if (mode === 'unirse' && !inviteCode) return { error: 'Ingresa el código de invitación de tu pareja.' };
+
+  const supabase = createClient();
+
+  // 1. Resolver el household_id ANTES de crear la cuenta — si es "unirse",
+  // validamos el código con una función RPC (security definer) en vez de
+  // una consulta normal, porque en este punto el usuario TODAVÍA no está
+  // autenticado y una select directa chocaría con RLS.
+  let householdId: string;
+  if (mode === 'unirse') {
+    const { data: foundId, error: findError } = await supabase.rpc('find_household_by_invite_code', {
+      code: inviteCode,
+    });
+    if (findError || !foundId) {
+      return { error: 'Ese código de invitación no existe. Revísalo con tu pareja.' };
+    }
+    householdId = foundId;
+  } else {
+    const { data: created, error: createError } = await supabase.rpc('create_household_with_invite');
+    if (createError || !created || created.length === 0) {
+      return { error: 'No se pudo crear el hogar. Intenta de nuevo.' };
+    }
+    householdId = created[0].id;
+  }
+
+  // 2. Crear la cuenta de autenticación. El nombre y el household_id van en
+  // los metadatos del usuario — el trigger handle_new_user() en Postgres
+  // los lee de ahí para crear el perfil automáticamente (ver schema.sql).
+  // Esto evita depender de una sesión activa justo después de signUp(),
+  // que no existe si tu proyecto tiene "Confirm email" activado.
+  const { data: authData, error: authError } = await supabase.auth.signUp({
+    email,
+    password,
+    options: { data: { name, household_id: householdId } },
+  });
+  if (authError) {
+    return { error: authError.message };
+  }
+
+  // 3. Si no hay sesión todavía, es porque falta confirmar el correo — no
+  // podemos redirigir al dashboard (las rutas protegidas exigen sesión).
+  if (!authData.session) {
+    return { message: 'Cuenta creada — revisa tu correo para confirmar antes de entrar.' };
+  }
+
+  redirect('/dashboard');
+}

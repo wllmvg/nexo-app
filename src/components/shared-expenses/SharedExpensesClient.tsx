@@ -1,0 +1,128 @@
+'use client';
+
+import { useState } from 'react';
+import { IncomeSourceModal } from './IncomeSourceModal';
+import { SplitCalculator } from './SplitCalculator';
+import { deleteIncomeSource } from '@/lib/actions/income';
+import { monthlyEquivalent } from '@/lib/income-utils';
+import { formatCurrency } from '@/lib/format';
+import type { Account, IncomeSource, Profile } from '@/lib/database.types';
+
+function IncomeColumn({
+    title,
+    sources,
+    editable,
+    fmt,
+    onEdit,
+    onDelete,
+    onAdd,
+}: {
+    title: string;
+    sources: IncomeSource[];
+    editable: boolean;
+    fmt: (n: number) => string;
+    onEdit?: (s: IncomeSource) => void;
+    onDelete?: (id: string) => void;
+    onAdd?: () => void;
+}) {
+    const monthly = monthlyEquivalent(sources);
+    return (
+        <div className="rounded bg-surface border border-border p-5 shadow">
+            <div className="mb-3 flex items-center justify-between">
+                <h3 className="text-[13px] font-semibold uppercase tracking-wide text-text-soft">{title}</h3>
+                {editable && (
+                    <button onClick={onAdd} className="text-xs font-semibold text-primary-dark">
+                        + Agregar
+                    </button>
+                )}
+            </div>
+            {sources.length === 0 && <p className="text-sm text-text-soft">Sin fuentes de ingreso registradas.</p>}
+            <div className="flex flex-col gap-2">
+                {sources.map((s) => (
+                    <div key={s.id} className="flex items-center justify-between text-sm">
+                        <div>
+                            <div className="font-semibold">{s.name}</div>
+                            <div className="text-xs capitalize text-text-soft">{s.frequency}</div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <span className="font-mono">{fmt(s.amount)}</span>
+                            {editable && (
+                                <>
+                                    <button onClick={() => onEdit?.(s)} className="p-1 text-text-soft hover:text-text" title="Editar">
+                                        ✎
+                                    </button>
+                                    <button onClick={() => onDelete?.(s.id)} className="p-1 text-text-soft hover:text-negative" title="Eliminar">
+                                        ✕
+                                    </button>
+                                </>
+                            )}
+                        </div>
+                    </div>
+                ))}
+            </div>
+            <div className="mt-3 flex justify-between border-t border-border pt-2.5 text-xs">
+                <span className="text-text-soft">Equivalente mensual</span>
+                <b className="font-mono">{fmt(monthly)}</b>
+            </div>
+        </div>
+    );
+}
+
+export function SharedExpensesClient({
+    profile,
+    partnerName,
+    mySources,
+    partnerSources,
+    accounts,
+}: {
+    profile: Profile;
+    partnerName: string | null;
+    mySources: IncomeSource[];
+    partnerSources: IncomeSource[];
+    accounts: Account[];
+}) {
+    const [modalSource, setModalSource] = useState<IncomeSource | null | 'new'>(null);
+    const fmt = (n: number) => formatCurrency(n, profile);
+
+    async function handleDelete(id: string) {
+        if (!confirm('¿Eliminar esta fuente de ingreso?')) return;
+        await deleteIncomeSource(id);
+    }
+
+    const myMonthly = monthlyEquivalent(mySources);
+    const partnerMonthly = monthlyEquivalent(partnerSources);
+
+    return (
+        <div>
+            <div className="mb-6">
+                <h1 className="font-display text-2xl font-semibold">Gastos compartidos</h1>
+                <p className="text-sm text-text-soft">Cuánto le toca a cada quien, según lo que gana cada uno</p>
+            </div>
+
+            <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <IncomeColumn
+                    title={profile.name}
+                    sources={mySources}
+                    editable
+                    fmt={fmt}
+                    onEdit={(s) => setModalSource(s)}
+                    onDelete={handleDelete}
+                    onAdd={() => setModalSource('new')}
+                />
+                <IncomeColumn title={partnerName ?? 'Tu pareja'} sources={partnerSources} editable={false} fmt={fmt} />
+            </div>
+
+            <SplitCalculator
+                profile={profile}
+                partnerName={partnerName}
+                myMonthlyIncome={myMonthly}
+                partnerMonthlyIncome={partnerMonthly}
+                accounts={accounts}
+            />
+
+            {modalSource !== null && (
+                <IncomeSourceModal source={modalSource === 'new' ? null : modalSource} onClose={() => setModalSource(null)} />
+            )}
+        </div>
+    );
+}

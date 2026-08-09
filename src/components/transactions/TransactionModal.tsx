@@ -1,0 +1,215 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { useFormState, useFormStatus } from 'react-dom';
+import { createTransaction, updateTransaction, type ActionState } from '@/lib/actions/transactions';
+import { categoriesForType } from '@/lib/categories';
+import type { Account, Transaction, TxType } from '@/lib/database.types';
+
+function SubmitButton({ label }: { label: string }) {
+    const { pending } = useFormStatus();
+    return (
+        <button
+            type="submit"
+            disabled={pending}
+            className="rounded-sm bg-primary px-4 py-2.5 text-sm font-semibold text-surface disabled:opacity-60"
+        >
+            {pending ? 'Guardando…' : label}
+        </button>
+    );
+}
+
+function todayLocal() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function nowLocal() {
+    const d = new Date();
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+export function TransactionModal({
+    transaction,
+    accounts,
+    onClose,
+}: {
+    transaction: Transaction | null;
+    accounts: Account[];
+    onClose: () => void;
+}) {
+    const isEdit = !!transaction;
+    const [state, formAction] = useFormState<ActionState, FormData>(
+        isEdit ? updateTransaction : createTransaction,
+        null
+    );
+    const justSubmitted = useRef(false);
+
+    const [type, setType] = useState<TxType>(transaction?.type ?? 'gasto');
+    const categories = categoriesForType(type);
+    const categoryKeys = Object.keys(categories);
+    const [category, setCategory] = useState<string>(transaction?.category ?? categoryKeys[0] ?? '');
+    const subcatOptions = categories[category] ?? [];
+    const [subcategory, setSubcategory] = useState(transaction?.subcategory ?? subcatOptions[0] ?? '');
+
+    // Si cambia el tipo (Gasto/Ingreso), la categoría anterior puede no existir
+    // en la nueva lista — se corrige sola en vez de dejar un valor inválido
+    // seleccionado (este era justo el bug que arreglamos en el prototipo).
+    useEffect(() => {
+        if (!categoryKeys.includes(category)) setCategory(categoryKeys[0] ?? '');
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [type]);
+
+    useEffect(() => {
+        if (!subcatOptions.includes(subcategory)) setSubcategory(subcatOptions[0] ?? '');
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [category, type]);
+
+    useEffect(() => {
+        if (justSubmitted.current && state === null) onClose();
+        justSubmitted.current = false;
+    }, [state, onClose]);
+
+    return (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/50 p-4">
+            <div className="my-8 w-full max-w-sm rounded bg-surface border border-border p-6">
+                <h2 className="mb-4 font-display text-lg font-semibold">
+                    {isEdit ? 'Editar movimiento' : 'Nuevo movimiento'}
+                </h2>
+
+                <form action={formAction} onSubmit={() => { justSubmitted.current = true; }} className="space-y-4">
+                    {transaction && <input type="hidden" name="id" value={transaction.id} />}
+                    <input type="hidden" name="type" value={type} />
+
+                    <div className="flex gap-2 rounded-sm bg-surface-alt p-1">
+                        <button
+                            type="button"
+                            onClick={() => setType('gasto')}
+                            className={`flex-1 rounded-sm py-2 text-sm font-semibold ${type === 'gasto' ? 'bg-negative text-white' : 'text-text-soft'}`}
+                        >
+                            Gasto
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setType('ingreso')}
+                            className={`flex-1 rounded-sm py-2 text-sm font-semibold ${type === 'ingreso' ? 'bg-positive text-white' : 'text-text-soft'}`}
+                        >
+                            Ingreso
+                        </button>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                        <div>
+                            <label className="mb-1 block text-xs font-semibold text-text-soft">Categoría</label>
+                            <select
+                                name="category"
+                                value={category}
+                                onChange={(e) => setCategory(e.target.value)}
+                                className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
+                            >
+                                {categoryKeys.map((c) => (
+                                    <option key={c} value={c}>{c}</option>
+                                ))}
+                            </select>
+                        </div>
+                        <div>
+                            <label className="mb-1 block text-xs font-semibold text-text-soft">Subcategoría</label>
+                            <select
+                                name="subcategory"
+                                value={subcategory}
+                                onChange={(e) => setSubcategory(e.target.value)}
+                                className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
+                            >
+                                {subcatOptions.map((s) => (
+                                    <option key={s} value={s}>{s}</option>
+                                ))}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label className="mb-1 block text-xs font-semibold text-text-soft">Cuenta</label>
+                        <select
+                            name="accountId"
+                            required
+                            defaultValue={transaction?.account_id ?? accounts[0]?.id ?? ''}
+                            className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
+                        >
+                            {accounts.length === 0 && <option value="">Agrega una cuenta primero</option>}
+                            {accounts.map((a) => (
+                                <option key={a.id} value={a.id}>{a.icon} {a.name}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                        <div>
+                            <label className="mb-1 block text-xs font-semibold text-text-soft">Valor</label>
+                            <input
+                                name="amount"
+                                type="number"
+                                step="0.01"
+                                min="0.01"
+                                required
+                                defaultValue={transaction ? Math.abs(transaction.amount) : undefined}
+                                placeholder="0.00"
+                                className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
+                            />
+                        </div>
+                        <div>
+                            <label className="mb-1 block text-xs font-semibold text-text-soft">Fecha</label>
+                            <input
+                                name="date"
+                                type="date"
+                                required
+                                defaultValue={transaction?.date ?? todayLocal()}
+                                className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                        <div>
+                            <label className="mb-1 block text-xs font-semibold text-text-soft">Hora</label>
+                            <input
+                                name="time"
+                                type="time"
+                                defaultValue={transaction?.time ?? nowLocal()}
+                                className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
+                            />
+                        </div>
+                        <div>
+                            <label className="mb-1 block text-xs font-semibold text-text-soft">Etiquetas</label>
+                            <input
+                                name="tags"
+                                type="text"
+                                defaultValue={transaction?.tags?.join(', ')}
+                                placeholder="separadas, por, comas"
+                                className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
+                            />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label className="mb-1 block text-xs font-semibold text-text-soft">Descripción (opcional)</label>
+                        <input
+                            name="description"
+                            type="text"
+                            defaultValue={transaction?.description}
+                            placeholder="Ej: almuerzo con amigos"
+                            className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
+                        />
+                    </div>
+
+                    {state?.error && <p className="text-sm text-negative">{state.error}</p>}
+
+                    <div className="flex justify-end gap-2 pt-2">
+                        <button type="button" onClick={onClose} className="px-3 py-2.5 text-sm font-semibold text-text-soft">
+                            Cancelar
+                        </button>
+                        <SubmitButton label={isEdit ? 'Guardar cambios' : 'Guardar'} />
+                    </div>
+                </form>
+            </div>
+        </div>
+    );
+}
