@@ -47,11 +47,14 @@ export function BudgetsClient({ budgets, profile }: { budgets: BudgetWithSpent[]
                         <div key={b.id} className="rounded bg-surface border border-border p-4 shadow">
                             <div className="mb-2 flex items-start justify-between gap-2">
                                 <span className="text-[14.5px] font-semibold">
-                                    {CATEGORY_ICONS[b.category] ?? ''} {b.category}
+                                    {CATEGORY_ICONS[b.category] ?? ''} {b.name}
                                 </span>
                                 <span className="shrink-0 rounded-full border border-border bg-surface-alt px-2 py-0.5 text-[10.5px] font-bold text-text-soft">
                                     {isWeekly ? 'Semanal' : 'Mensual'}
                                 </span>
+                            </div>
+                            <div className="mb-1 text-[11px] text-text-soft">
+                                {b.category}{b.subcategory ? ` · ${b.subcategory}` : ''}
                             </div>
                             <div className="mb-2 text-xs text-text-soft">
                                 {fmt(b.spent)} de {fmt(b.limit)} · {isWeekly ? 'esta semana' : 'este mes'}

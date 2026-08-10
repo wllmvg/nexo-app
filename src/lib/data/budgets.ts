@@ -42,7 +42,7 @@ export async function getBudgetsWithSpent(profileId: string): Promise<BudgetWith
 
     const { data: txs } = await supabase
         .from('transactions')
-        .select('category, amount, date')
+        .select('category, subcategory, amount, date')
         .eq('profile_id', profileId)
         .eq('type', 'gasto')
         .gte('date', earliestStart);
@@ -50,7 +50,14 @@ export async function getBudgetsWithSpent(profileId: string): Promise<BudgetWith
     return budgets.map((b) => {
         const range = b.period === 'semanal' ? { start: wStart, end: wEnd } : { start: mStart, end: mEnd };
         const spent = (txs ?? [])
-            .filter((t) => t.category === b.category && t.date >= range.start && t.date < range.end)
+            .filter((t) => {
+                if (t.category !== b.category) return false;
+                // Si el presupuesto tiene subcategoría, solo cuenta lo que coincida
+                // EXACTO con esa subcategoría — así "Transporte U" (bus) no se mezcla
+                // con un taxi ocasional, aunque ambos sean categoría "Transporte".
+                if (b.subcategory && t.subcategory !== b.subcategory) return false;
+                return t.date >= range.start && t.date < range.end;
+            })
             .reduce((s, t) => s + Math.abs(Number(t.amount)), 0);
         return { ...b, spent };
     });

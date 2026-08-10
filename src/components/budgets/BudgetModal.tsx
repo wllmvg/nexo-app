@@ -26,6 +26,17 @@ export function BudgetModal({ budget, onClose }: { budget: Budget | null; onClos
     const [state, formAction] = useFormState<ActionState, FormData>(isEdit ? updateBudget : createBudget, null);
     const justSubmitted = useRef(false);
     const [period, setPeriod] = useState<BudgetPeriod>(budget?.period ?? 'mensual');
+    const [category, setCategory] = useState(budget?.category ?? EXPENSE_CATEGORY_KEYS[0] ?? '');
+    const subcatOptions = EXPENSE_CATEGORIES[category] ?? [];
+    const [subcategory, setSubcategory] = useState(budget?.subcategory ?? '');
+
+    // Si cambia la categoría, la subcategoría anterior puede no existir en la
+    // nueva lista — se resetea a "toda la categoría" en vez de dejar un valor
+    // inválido seleccionado.
+    useEffect(() => {
+        if (subcategory && !subcatOptions.includes(subcategory)) setSubcategory('');
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [category]);
 
     useEffect(() => {
         if (justSubmitted.current && state === null) onClose();
@@ -33,7 +44,7 @@ export function BudgetModal({ budget, onClose }: { budget: Budget | null; onClos
     }, [state, onClose]);
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/50 p-4">
             <div className="my-8 w-full max-w-sm rounded bg-surface border border-border p-6">
                 <h2 className="mb-4 font-display text-lg font-semibold">
                     {isEdit ? 'Editar presupuesto' : 'Nuevo presupuesto'}
@@ -42,13 +53,27 @@ export function BudgetModal({ budget, onClose }: { budget: Budget | null; onClos
                 <form action={formAction} onSubmit={() => { justSubmitted.current = true; }} className="space-y-4">
                     {budget && <input type="hidden" name="id" value={budget.id} />}
                     <input type="hidden" name="period" value={period} />
+                    <input type="hidden" name="subcategory" value={subcategory} />
+
+                    <div>
+                        <label className="mb-1 block text-xs font-semibold text-text-soft">Nombre del presupuesto</label>
+                        <input
+                            name="name"
+                            type="text"
+                            required
+                            defaultValue={budget?.name}
+                            placeholder="Ej: Mercado, Transporte U, Restaurantes..."
+                            className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
+                        />
+                    </div>
 
                     <div>
                         <label className="mb-1 block text-xs font-semibold text-text-soft">Categoría</label>
                         <select
                             name="category"
                             required
-                            defaultValue={budget?.category ?? EXPENSE_CATEGORY_KEYS[0]}
+                            value={category}
+                            onChange={(e) => setCategory(e.target.value)}
                             className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
                         >
                             {EXPENSE_CATEGORY_KEYS.map((c) => (
@@ -56,6 +81,26 @@ export function BudgetModal({ budget, onClose }: { budget: Budget | null; onClos
                             ))}
                         </select>
                     </div>
+
+                    {subcatOptions.length > 0 && (
+                        <div>
+                            <label className="mb-1 block text-xs font-semibold text-text-soft">Subcategoría (opcional)</label>
+                            <select
+                                value={subcategory}
+                                onChange={(e) => setSubcategory(e.target.value)}
+                                className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
+                            >
+                                <option value="">Toda la categoría</option>
+                                {subcatOptions.map((s) => (
+                                    <option key={s} value={s}>{s}</option>
+                                ))}
+                            </select>
+                            <p className="mt-1 text-[11px] text-text-soft">
+                                Si eliges una subcategoría, solo se cuentan los gastos marcados con exactamente esa subcategoría — así
+                                puedes tener un presupuesto de Transporte solo para bus, sin que un taxi ocasional se mezcle ahí.
+                            </p>
+                        </div>
+                    )}
 
                     <div>
                         <label className="mb-1 block text-xs font-semibold text-text-soft">¿Cómo lo quieres cuadrar?</label>

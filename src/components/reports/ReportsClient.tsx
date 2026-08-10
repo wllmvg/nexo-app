@@ -109,7 +109,7 @@ export function ReportsClient({ data, profile, month }: { data: ReportData; prof
                         return (
                             <div key={b.id}>
                                 <div className="mb-1 flex justify-between text-xs">
-                                    <span>{CATEGORY_ICONS[b.category] ?? ''} {b.category}</span>
+                                    <span>{CATEGORY_ICONS[b.category] ?? ''} {b.name}</span>
                                     <span className="font-mono text-text-soft">{fmt(b.spent)} / {fmt(b.limit)}</span>
                                 </div>
                                 <div className="h-2 overflow-hidden rounded-full bg-surface-alt">

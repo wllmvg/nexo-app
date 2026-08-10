@@ -64,7 +64,9 @@ export interface Transaction {
 export interface Budget {
   id: string;
   profile_id: string;
+  name: string;
   category: string;
+  subcategory: string | null;
   limit: number;
   period: BudgetPeriod;
   created_at: string;

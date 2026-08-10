@@ -7,7 +7,7 @@ export type ReportData = {
     savingsRate: number; // %, redondeado
     byCategory: { category: string; amount: number; pct: number }[];
     byAccount: { accountId: string; accountName: string; accountIcon: string; amount: number; pct: number }[];
-    budgets: { id: string; category: string; limit: number; spent: number }[];
+    budgets: { id: string; name: string; category: string; subcategory: string | null; limit: number; spent: number }[];
     paidInstallments: { debtTitle: string; number: number; amount: number; date: string }[];
 };
 
@@ -68,12 +68,15 @@ export async function getReportData(profileId: string, monthStr: string): Promis
         })
         .sort((a, b) => b.amount - a.amount);
 
-    const budgetsWithSpent = (budgets ?? []).map((b) => ({
-        id: b.id,
-        category: b.category,
-        limit: Number(b.limit),
-        spent: categoryTotals.get(b.category) ?? 0,
-    }));
+    const budgetsWithSpent = (budgets ?? []).map((b) => {
+        // Mismo criterio que en Presupuestos: si el presupuesto tiene
+        // subcategoría, solo cuenta lo que coincida EXACTO con ella — no basta
+        // con compartir la categoría (ver lib/data/budgets.ts).
+        const spent = expenseTxs
+            .filter((t) => t.category === b.category && (!b.subcategory || t.subcategory === b.subcategory))
+            .reduce((s, t) => s + Math.abs(Number(t.amount)), 0);
+        return { id: b.id, name: b.name, category: b.category, subcategory: b.subcategory, limit: Number(b.limit), spent };
+    });
 
     // Cuotas de deuda pagadas dentro de este mes (por fecha de pago, no de
     // vencimiento) — solo tiene sentido para deudas propias.

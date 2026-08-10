@@ -2,6 +2,7 @@ import { getCurrentUserAndProfile } from '@/lib/data/profile';
 import { getAccounts, getMonthTotals, getRecentTransactions, getBudgetsWithSpent } from '@/lib/data/dashboard';
 import { formatCurrency } from '@/lib/format';
 import { StatCard } from '@/components/dashboard/StatCard';
+import Link from 'next/link';
 
 export default async function DashboardPage() {
   const { profile } = await getCurrentUserAndProfile();
@@ -30,7 +31,9 @@ export default async function DashboardPage() {
       </div>
 
       <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard title="Tienes" value={fmt(tienes)} tone="positive" />
+        <Link href="/cuentas" className="block transition-transform hover:-translate-y-0.5">
+          <StatCard title="Tienes" value={fmt(tienes)} tone="positive" />
+        </Link>
         <StatCard title="Debes" value={fmt(debes)} tone="negative" />
         <StatCard title="Balance neto" value={fmt(neto)} sub="Lo que realmente te queda" />
       </div>
@@ -84,7 +87,7 @@ export default async function DashboardPage() {
               return (
                 <div key={b.id}>
                   <div className="mb-1 flex justify-between text-xs">
-                    <span>{b.category}</span>
+                    <span>{b.name}</span>
                     <span className="text-text-soft">{fmt(b.spent)} / {fmt(b.limit)}</span>
                   </div>
                   <div className="h-2 overflow-hidden rounded-full bg-surface-alt">
