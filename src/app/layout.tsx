@@ -10,7 +10,7 @@ const quicksand = Quicksand({ subsets: ['latin'], variable: '--font-quicksand', 
 const spaceMono = Space_Mono({ subsets: ['latin'], variable: '--font-space-mono', weight: ['400', '700'] });
 
 export const metadata: Metadata = {
-  title: 'Nuestras Finanzas',
+  title: 'Nexo',
   description: 'Finanzas personales y de pareja',
 };
 

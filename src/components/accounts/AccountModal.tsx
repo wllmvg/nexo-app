@@ -19,13 +19,21 @@ function SubmitButton({ label }: { label: string }) {
     );
 }
 
-export function AccountModal({ account, onClose }: { account: Account | null; onClose: () => void }) {
+export function AccountModal({
+    account,
+    defaultType,
+    onClose,
+}: {
+    account: Account | null;
+    defaultType?: AccountType;
+    onClose: () => void;
+}) {
     const isEdit = !!account;
     const [state, formAction] = useFormState<ActionState, FormData>(isEdit ? updateAccount : createAccount, null);
     const justSubmitted = useRef(false);
 
-    const [type, setType] = useState<AccountType>(account?.type ?? 'debito');
-    const [icon, setIcon] = useState(account?.icon ?? '🏦');
+    const [type, setType] = useState<AccountType>(account?.type ?? defaultType ?? 'debito');
+    const [icon, setIcon] = useState(account?.icon ?? (type === 'credito' ? '💳' : '🏦'));
     const [color, setColor] = useState(account?.color ?? ACCOUNT_COLORS[0]);
 
     // Cierra el modal solo, apenas la acción termina SIN error (state===null

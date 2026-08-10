@@ -23,7 +23,7 @@ export default function LoginPage() {
   return (
     <div data-theme="sylveon" className="flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-sm rounded bg-surface p-7 shadow border border-border">
-        <h1 className="mb-1 font-display text-xl font-semibold">Nuestras Finanzas</h1>
+        <h1 className="mb-1 font-display text-xl font-semibold">Nexo</h1>
         <p className="mb-6 text-sm text-text-soft">Entra a tu espacio personal</p>
 
         <form action={formAction} className="space-y-4">

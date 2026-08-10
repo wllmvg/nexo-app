@@ -3,8 +3,6 @@ import type { Account, Transaction } from '@/lib/database.types';
 
 export type CardWithRecent = Account & { recentTransactions: Transaction[] };
 
-// Vista "wallet" filtrada a cuentas type==='credito' — con los últimos 3
-// movimientos de cada tarjeta para el resumen dentro de la tarjeta.
 export async function getCreditCards(profileId: string): Promise<CardWithRecent[]> {
     const supabase = createClient();
     const { data: accounts } = await supabase
