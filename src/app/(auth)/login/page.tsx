@@ -3,6 +3,7 @@
 import { useFormState, useFormStatus } from 'react-dom';
 import Link from 'next/link';
 import { logIn } from '@/lib/actions/auth';
+import { HeartIcon } from '@/components/icons';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -21,10 +22,13 @@ export default function LoginPage() {
   const [state, formAction] = useFormState(logIn, null);
 
   return (
-    <div data-theme="sylveon" className="flex min-h-screen items-center justify-center px-4">
+    <div data-theme="sylveon" className="flex min-h-screen flex-col items-center justify-center px-4">
+      <Link href="/" className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-surface">
+        <HeartIcon className="h-5 w-5" />
+      </Link>
       <div className="w-full max-w-sm rounded bg-surface p-7 shadow border border-border">
-        <h1 className="mb-1 font-display text-xl font-semibold">Nexo</h1>
-        <p className="mb-6 text-sm text-text-soft">Entra a tu espacio personal</p>
+        <h1 className="mb-1 text-center font-display text-xl font-semibold">Bienvenido de nuevo</h1>
+        <p className="mb-6 text-center text-sm text-text-soft">Entra a tu espacio personal</p>
 
         <form action={formAction} className="space-y-4">
           <div>

@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import { topTransactionsForMonth, countForMonth } from '@/lib/trends-utils';
-import { CATEGORY_ICONS } from '@/lib/categories';
 import { formatCurrency } from '@/lib/format';
+import { EmojiOrIcon, CATEGORY_ICON_MAP } from '@/components/icons';
 import type { Profile, Transaction, TxType } from '@/lib/database.types';
 import type { MonthTrend } from '@/lib/data/trends';
 
@@ -112,8 +112,10 @@ export function TrendsClient({
                 {trends.slice().reverse().map((t) => (
                     <div key={t.month} className="flex items-center justify-between border-b border-border px-5 py-3 last:border-b-0">
                         <span className="text-sm capitalize">{monthFullLabel(t.month)}</span>
-                        <span className="text-sm">
-                            {t.topCategory ? `${CATEGORY_ICONS[t.topCategory.category] ?? ''} ${t.topCategory.category}` : '—'}
+                        <span className="flex items-center gap-1.5 text-sm">
+                            {t.topCategory ? (
+                                <><EmojiOrIcon value={t.topCategory.category} map={CATEGORY_ICON_MAP} className="h-3.5 w-3.5 shrink-0" /> {t.topCategory.category}</>
+                            ) : '—'}
                         </span>
                         <span className="font-mono text-sm text-text-soft">
                             {t.topCategory ? fmt(-t.topCategory.amount) : '—'}

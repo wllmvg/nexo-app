@@ -2,9 +2,8 @@
 
 import { useRouter } from 'next/navigation';
 import { currentMonthStr, monthLabel, shiftMonth } from '@/lib/reports-utils';
-import { CATEGORY_ICONS } from '@/lib/categories';
 import { formatCurrency } from '@/lib/format';
-import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons';
+import { ChevronLeftIcon, ChevronRightIcon, EmojiOrIcon, CATEGORY_ICON_MAP, ACCOUNT_ICON_MAP } from '@/components/icons';
 import type { Profile } from '@/lib/database.types';
 import type { ReportData } from '@/lib/data/reports';
 
@@ -68,7 +67,7 @@ export function ReportsClient({ data, profile, month }: { data: ReportData; prof
                         {data.byCategory.map((c) => (
                             <div key={c.category}>
                                 <div className="mb-1 flex justify-between text-xs">
-                                    <span>{CATEGORY_ICONS[c.category] ?? ''} {c.category}</span>
+                                    <span className="flex items-center gap-1.5"><EmojiOrIcon value={c.category} map={CATEGORY_ICON_MAP} className="h-3.5 w-3.5 shrink-0" /> {c.category}</span>
                                     <span className="font-mono text-text-soft">{fmt(c.amount)} · {c.pct}%</span>
                                 </div>
                                 <div className="h-1.5 overflow-hidden rounded-full bg-surface-alt">
@@ -86,7 +85,7 @@ export function ReportsClient({ data, profile, month }: { data: ReportData; prof
                         {data.byAccount.map((a) => (
                             <div key={a.accountId}>
                                 <div className="mb-1 flex justify-between text-xs">
-                                    <span>{a.accountIcon} {a.accountName}</span>
+                                    <span className="flex items-center gap-1.5"><EmojiOrIcon value={a.accountIcon} map={ACCOUNT_ICON_MAP} className="h-3.5 w-3.5 shrink-0" /> {a.accountName}</span>
                                     <span className="font-mono text-text-soft">{fmt(a.amount)} · {a.pct}%</span>
                                 </div>
                                 <div className="h-1.5 overflow-hidden rounded-full bg-surface-alt">
@@ -110,7 +109,7 @@ export function ReportsClient({ data, profile, month }: { data: ReportData; prof
                         return (
                             <div key={b.id}>
                                 <div className="mb-1 flex justify-between text-xs">
-                                    <span>{CATEGORY_ICONS[b.category] ?? ''} {b.name}</span>
+                                    <span className="flex items-center gap-1.5"><EmojiOrIcon value={b.category} map={CATEGORY_ICON_MAP} className="h-3.5 w-3.5 shrink-0" /> {b.name}</span>
                                     <span className="font-mono text-text-soft">{fmt(b.spent)} / {fmt(b.limit)}</span>
                                 </div>
                                 <div className="h-2 overflow-hidden rounded-full bg-surface-alt">

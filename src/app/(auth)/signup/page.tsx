@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useFormState, useFormStatus } from 'react-dom';
 import Link from 'next/link';
 import { signUp } from '@/lib/actions/auth';
+import { HeartIcon } from '@/components/icons';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -23,10 +24,13 @@ export default function SignupPage() {
   const [state, formAction] = useFormState(signUp, null);
 
   return (
-    <div data-theme="sylveon" className="flex min-h-screen items-center justify-center px-4 py-10">
+    <div data-theme="sylveon" className="flex min-h-screen flex-col items-center justify-center px-4 py-10">
+      <Link href="/" className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-surface">
+        <HeartIcon className="h-5 w-5" />
+      </Link>
       <div className="w-full max-w-sm rounded bg-surface p-7 shadow border border-border">
-        <h1 className="mb-1 font-display text-xl font-semibold">Crea tu cuenta</h1>
-        <p className="mb-5 text-sm text-text-soft">
+        <h1 className="mb-1 text-center font-display text-xl font-semibold">Crea tu cuenta</h1>
+        <p className="mb-5 text-center text-sm text-text-soft">
           Empieza tu propio espacio, o únete al de tu pareja con su código.
         </p>
 

@@ -48,7 +48,7 @@ export function PayReminderModal({
                 >
                     {accounts.length === 0 && <option value="">No tienes cuentas</option>}
                     {accounts.map((a) => (
-                        <option key={a.id} value={a.id}>{a.icon} {a.name}</option>
+                        <option key={a.id} value={a.id}>{a.name}</option>
                     ))}
                 </select>
 

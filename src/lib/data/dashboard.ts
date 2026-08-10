@@ -47,3 +47,31 @@ export async function getRecentTransactions(profileId: string, limit = 4): Promi
     .limit(limit);
   return data ?? [];
 }
+
+export type DayExpense = { date: string; label: string; amount: number };
+
+const DOW_SHORT = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+
+// Gasto total por día de los últimos 7 días (hoy incluido), del más viejo al
+// más nuevo — para la barra "Últimos 7 días" del dashboard.
+export async function getWeekExpenses(profileId: string): Promise<DayExpense[]> {
+  const supabase = createClient();
+  const today = new Date();
+  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6);
+  const startStr = start.toISOString().slice(0, 10);
+
+  const { data } = await supabase
+    .from('transactions')
+    .select('amount, date')
+    .eq('profile_id', profileId)
+    .eq('type', 'gasto')
+    .gte('date', startStr);
+
+  const txs = data ?? [];
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const amount = txs.filter((t) => t.date === dateStr).reduce((s, t) => s + Math.abs(Number(t.amount)), 0);
+    return { date: dateStr, label: DOW_SHORT[d.getDay()] ?? '', amount };
+  });
+}

@@ -185,7 +185,7 @@ export function ReminderModal({
                         >
                             {accounts.length === 0 && <option value="">Agrega una cuenta primero</option>}
                             {accounts.map((a) => (
-                                <option key={a.id} value={a.id}>{a.icon} {a.name}</option>
+                                <option key={a.id} value={a.id}>{a.name}</option>
                             ))}
                         </select>
                         <p className="mt-1 text-[11px] text-text-soft">

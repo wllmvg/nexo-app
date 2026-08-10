@@ -5,7 +5,7 @@ import { NewSavingsEnvelopeModal } from './NewSavingsEnvelopeModal';
 import { EnvelopeMovementModal } from './EnvelopeMovementModal';
 import { deleteEnvelope } from '@/lib/actions/envelopes';
 import { formatCurrency } from '@/lib/format';
-import { ArrowLeftRightIcon, XIcon } from '@/components/icons';
+import { ArrowLeftRightIcon, XIcon, EmojiOrIcon, ACCOUNT_ICON_MAP } from '@/components/icons';
 import type { Account, Envelope, Profile } from '@/lib/database.types';
 
 export function EnvelopesSection({
@@ -48,7 +48,9 @@ export function EnvelopesSection({
                             <div key={e.id} className="flex items-center justify-between rounded-sm border border-border bg-surface-alt p-3">
                                 <div>
                                     <div className="text-sm font-semibold">{e.name}</div>
-                                    <div className="text-xs text-text-soft">{acc ? `${acc.icon} ${acc.name}` : 'Cuenta eliminada'}</div>
+                                    <div className="flex items-center gap-1 text-xs text-text-soft">
+                                        {acc ? <><EmojiOrIcon value={acc.icon} map={ACCOUNT_ICON_MAP} className="h-3 w-3 shrink-0" /> {acc.name}</> : 'Cuenta eliminada'}
+                                    </div>
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <span className="font-mono text-sm font-bold">{fmt(Number(e.balance))}</span>

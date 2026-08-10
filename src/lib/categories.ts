@@ -22,22 +22,6 @@ export const INCOME_CATEGORIES: Record<string, string[]> = {
 
 export const ALL_CATEGORIES: Record<string, string[]> = { ...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES };
 
-export const CATEGORY_ICONS: Record<string, string> = {
-    Comida: '🍽️',
-    Transporte: '🚕',
-    Vivienda: '🏠',
-    Entretenimiento: '🎬',
-    Salud: '💊',
-    Suscripciones: '🔁',
-    Compras: '🛍️',
-    Deudas: '📄',
-    Otro: '✨',
-    Sueldo: '💰',
-    Freelance: '💻',
-    Regalo: '🎁',
-    'Otro ingreso': '💵',
-};
-
 export function categoriesForType(type: 'gasto' | 'ingreso'): Record<string, string[]> {
     return type === 'ingreso' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
 }

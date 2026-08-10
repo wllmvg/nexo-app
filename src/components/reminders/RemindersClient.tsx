@@ -5,9 +5,8 @@ import { ReminderModal } from './ReminderModal';
 import { PayReminderModal } from './PayReminderModal';
 import { deleteReminder } from '@/lib/actions/reminders';
 import { reminderStatus } from '@/lib/reminders-utils';
-import { CATEGORY_ICONS } from '@/lib/categories';
 import { formatCurrency } from '@/lib/format';
-import { PencilIcon, XIcon, CheckIcon } from '@/components/icons';
+import { PencilIcon, XIcon, CheckIcon, EmojiOrIcon, CATEGORY_ICON_MAP } from '@/components/icons';
 import type { Account, PaymentReminder, Profile } from '@/lib/database.types';
 import type { ReminderWithScope } from '@/lib/data/reminders';
 
@@ -104,8 +103,8 @@ export function RemindersClient({
                             <div className="mb-2 flex items-start justify-between gap-2">
                                 <div>
                                     <div className="text-[14.5px] font-semibold">{r.name}</div>
-                                    <div className="text-xs text-text-soft">
-                                        {r.frequency === 'mensual' ? 'Mensual' : 'Pago único'} · {CATEGORY_ICONS[r.category] ?? ''} {r.category}
+                                    <div className="flex items-center gap-1 text-xs text-text-soft">
+                                        {r.frequency === 'mensual' ? 'Mensual' : 'Pago único'} · <EmojiOrIcon value={r.category} map={CATEGORY_ICON_MAP} className="h-3 w-3 shrink-0" /> {r.category}
                                     </div>
                                 </div>
                                 <div className="flex shrink-0 items-center gap-1">

@@ -4,9 +4,9 @@ import { useMemo, useState } from 'react';
 import { TransactionModal } from './TransactionModal';
 import { deleteTransaction } from '@/lib/actions/transactions';
 import { matchesSearch, groupByDay } from '@/lib/transactions-utils';
-import { CATEGORY_ICONS, ALL_CATEGORIES } from '@/lib/categories';
+import { ALL_CATEGORIES } from '@/lib/categories';
 import { formatCurrency } from '@/lib/format';
-import { PencilIcon, XIcon } from '@/components/icons';
+import { PencilIcon, XIcon, EmojiOrIcon, CATEGORY_ICON_MAP } from '@/components/icons';
 import type { Account, Envelope, Profile, Transaction, TxType } from '@/lib/database.types';
 
 const DOW = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -118,7 +118,7 @@ export function TransactionsClient({
                 >
                     <option value="">Todas las cuentas</option>
                     {accounts.map((a) => (
-                        <option key={a.id} value={a.id}>{a.icon} {a.name}</option>
+                        <option key={a.id} value={a.id}>{a.name}</option>
                     ))}
                 </select>
                 <input
@@ -145,8 +145,8 @@ export function TransactionsClient({
                             </div>
                             {g.items.map((t) => (
                                 <div key={t.id} className="flex items-center gap-3.5 border-b border-border px-5 py-3 last:border-b-0">
-                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-alt text-base">
-                                        {CATEGORY_ICONS[t.category] ?? '•'}
+                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-alt">
+                                        <EmojiOrIcon value={t.category} map={CATEGORY_ICON_MAP} className="h-4 w-4" />
                                     </div>
                                     <div className="min-w-0 flex-1">
                                         <div className="text-[14.5px] font-semibold">{t.subcategory || t.category}</div>

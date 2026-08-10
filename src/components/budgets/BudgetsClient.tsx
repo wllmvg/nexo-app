@@ -4,9 +4,8 @@ import { useState } from 'react';
 import { BudgetModal } from './BudgetModal';
 import { FundBudgetModal } from './FundBudgetModal';
 import { EnvelopeMovementModal } from '@/components/savings/EnvelopeMovementModal';
-import { Undo2Icon, PencilIcon, XIcon } from '@/components/icons';
+import { Undo2Icon, PencilIcon, XIcon, EmojiOrIcon, CATEGORY_ICON_MAP } from '@/components/icons';
 import { deleteBudget } from '@/lib/actions/budgets';
-import { CATEGORY_ICONS } from '@/lib/categories';
 import { formatCurrency } from '@/lib/format';
 import type { Account, Budget, Envelope, Profile } from '@/lib/database.types';
 import type { BudgetWithSpent } from '@/lib/data/budgets';
@@ -63,8 +62,8 @@ export function BudgetsClient({
                     return (
                         <div key={b.id} className="rounded bg-surface border border-border p-4 shadow">
                             <div className="mb-2 flex items-start justify-between gap-2">
-                                <span className="text-[14.5px] font-semibold">
-                                    {CATEGORY_ICONS[b.category] ?? ''} {b.name}
+                                <span className="flex items-center gap-1.5 text-[14.5px] font-semibold">
+                                    <EmojiOrIcon value={b.category} map={CATEGORY_ICON_MAP} className="h-4 w-4 shrink-0" /> {b.name}
                                 </span>
                                 <span className="shrink-0 rounded-full border border-border bg-surface-alt px-2 py-0.5 text-[10.5px] font-bold text-text-soft">
                                     {isWeekly ? 'Semanal' : 'Mensual'}

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { fundBudgetEnvelope } from '@/lib/actions/envelopes';
+import { EmojiOrIcon, ACCOUNT_ICON_MAP } from '@/components/icons';
 import type { Account, Envelope } from '@/lib/database.types';
 
 export function FundBudgetModal({
@@ -44,8 +45,10 @@ export function FundBudgetModal({
                 </p>
 
                 {existingEnvelope ? (
-                    <p className="mb-4 text-xs text-text-soft">
-                        Se suma a lo que ya tenías apartado, desde {existingAccount ? `${existingAccount.icon} ${existingAccount.name}` : 'la misma cuenta'} (no se puede cambiar de cuenta una vez creado el apartado).
+                    <p className="mb-4 flex flex-wrap items-center gap-1 text-xs text-text-soft">
+                        Se suma a lo que ya tenías apartado, desde{' '}
+                        {existingAccount ? <><EmojiOrIcon value={existingAccount.icon} map={ACCOUNT_ICON_MAP} className="h-3 w-3 shrink-0" /> {existingAccount.name}</> : 'la misma cuenta'}{' '}
+                        (no se puede cambiar de cuenta una vez creado el apartado).
                     </p>
                 ) : (
                     <div className="mb-4">
@@ -57,7 +60,7 @@ export function FundBudgetModal({
                         >
                             {accounts.length === 0 && <option value="">No tienes cuentas</option>}
                             {accounts.map((a) => (
-                                <option key={a.id} value={a.id}>{a.icon} {a.name}</option>
+                                <option key={a.id} value={a.id}>{a.name}</option>
                             ))}
                         </select>
                     </div>

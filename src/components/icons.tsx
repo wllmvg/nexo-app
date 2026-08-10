@@ -239,6 +239,48 @@ export const ACCOUNT_ICON_MAP: Record<string, ComponentType<IconProps>> = {
     '🏠': HomeIcon, '🚗': CarIcon, '✈️': PlaneIcon, '🎓': GraduationCapIcon,
 };
 
+// ---- categorías (lib/categories.ts) ----
+
+export function UtensilsIcon(props: IconProps) {
+    return <Svg {...props}><path d="M6 2v7a2 2 0 0 0 4 0V2M8 2v20M17 2c-1.5 0-3 1.8-3 5s1.5 5 3 5v10" /></Svg>;
+}
+
+export function FilmIcon(props: IconProps) {
+    return <Svg {...props}><rect x={3} y={4} width={18} height={16} rx={1} /><path d="M3 9h18M3 15h18M9 4v16M15 4v16" /></Svg>;
+}
+
+export function PillIcon(props: IconProps) {
+    return <Svg {...props}><rect x={4.5} y={4.5} width={15} height={15} rx={7.5} transform="rotate(45 12 12)" /><path d="m8.5 15.5 7-7" /></Svg>;
+}
+
+export function ShoppingBagIcon(props: IconProps) {
+    return <Svg {...props}><path d="M6 8h12l1 13H5L6 8Z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></Svg>;
+}
+
+export function LaptopIcon(props: IconProps) {
+    return <Svg {...props}><rect x={4} y={4} width={16} height={11} rx={1} /><path d="M2 19h20" /></Svg>;
+}
+
+export function GiftIcon(props: IconProps) {
+    return <Svg {...props}><rect x={3} y={9} width={18} height={12} rx={1} /><path d="M3 9v0M12 9v12M3 9h18" /><path d="M12 9c-2-3-6-4-6-1.5S9 9 12 9c3 0 6-1 6-3.5S14 6 12 9Z" /></Svg>;
+}
+
+export const CATEGORY_ICON_MAP: Record<string, ComponentType<IconProps>> = {
+    Comida: UtensilsIcon,
+    Transporte: CarIcon,
+    Vivienda: HomeIcon,
+    Entretenimiento: FilmIcon,
+    Salud: PillIcon,
+    Suscripciones: RepeatIcon,
+    Compras: ShoppingBagIcon,
+    Deudas: ReceiptIcon,
+    Otro: SparklesIcon,
+    Sueldo: BanknoteIcon,
+    Freelance: LaptopIcon,
+    Regalo: GiftIcon,
+    'Otro ingreso': WalletIcon,
+};
+
 // ---- helper para pickers: valor guardado puede ser un emoji mapeado (se
 // muestra como ícono SVG) o cualquier otro texto/emoji legado sin mapear
 // (se muestra tal cual) — así ningún dato existente en la base se rompe. ----
