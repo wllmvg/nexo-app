@@ -98,6 +98,178 @@
   --shadow: 0 10px 30px -12px rgba(255, 111, 145, 0.3);
 }
 
+[data-theme='lavanda'] {
+  --bg: radial-gradient(120% 140% at 10% 0%, #f7f4ff 0%, #f1ebff 45%, #ece6fb 100%);
+  --surface: #ffffff;
+  --surface-alt: #f7f4ff;
+  --border: #e6ddfb;
+  --text: #3a3252;
+  --text-soft: #9a8fc2;
+  --primary: #a78bfa;
+  --primary-dark: #8b5cf6;
+  --accent: #f0abfc;
+  --positive: #6fbf8f;
+  --negative: #e08a9b;
+  --person-a: #a78bfa;
+  --person-b: #f0abfc;
+  --radius: 20px;
+  --radius-sm: 13px;
+  --shadow: 0 10px 30px -12px rgba(139, 92, 246, 0.28);
+}
+
+[data-theme='bloom'] {
+  --bg: radial-gradient(120% 140% at 10% 0%, #fff3f0 0%, #ffece5 45%, #fff 100%);
+  --surface: #ffffff;
+  --surface-alt: #fff3f0;
+  --border: #ffd9d0;
+  --text: #5a2f3a;
+  --text-soft: #c08a95;
+  --primary: #ff8fa3;
+  --primary-dark: #e8637d;
+  --accent: #ffb677;
+  --positive: #6fbf8f;
+  --negative: #e8637d;
+  --person-a: #ff8fa3;
+  --person-b: #ffb677;
+  --radius: 20px;
+  --radius-sm: 13px;
+  --shadow: 0 10px 30px -12px rgba(232, 99, 125, 0.28);
+}
+
+[data-theme='aurora'] {
+  --bg: radial-gradient(120% 140% at 10% 0%, #eefdfb 0%, #e7fbf5 45%, #f0f9ff 100%);
+  --surface: #ffffff;
+  --surface-alt: #eefdfb;
+  --border: #c9f3ec;
+  --text: #204039;
+  --text-soft: #6fa89c;
+  --primary: #2dd4bf;
+  --primary-dark: #14b8a6;
+  --accent: #f472b6;
+  --positive: #3fae7a;
+  --negative: #e8637d;
+  --person-a: #2dd4bf;
+  --person-b: #f472b6;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --shadow: 0 10px 30px -12px rgba(20, 184, 166, 0.28);
+}
+
+[data-theme='nocturno'] {
+  --bg: linear-gradient(160deg, #131826 0%, #161c2c 55%, #121722 100%);
+  --surface: #161c2c;
+  --surface-alt: #131826;
+  --border: #232c42;
+  --text: #e8ecf7;
+  --text-soft: #8992b3;
+  --primary: #6d8cff;
+  --primary-dark: #4f6fe0;
+  --accent: #7fd8d1;
+  --positive: #6fd19a;
+  --negative: #e0637a;
+  --person-a: #6d8cff;
+  --person-b: #7fd8d1;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 10px 30px -12px rgba(109, 140, 255, 0.35);
+}
+
+[data-theme='carbono'] {
+  --bg: linear-gradient(160deg, #17181a 0%, #1a1b1d 55%, #151617 100%);
+  --surface: #17181a;
+  --surface-alt: #131415;
+  --border: #2a2b2d;
+  --text: #ececec;
+  --text-soft: #8a8a8a;
+  --primary: #ff8a3d;
+  --primary-dark: #e8722a;
+  --accent: #4fa8e0;
+  --positive: #7ac47f;
+  --negative: #e15b5b;
+  --person-a: #ff8a3d;
+  --person-b: #4fa8e0;
+  --radius: 6px;
+  --radius-sm: 4px;
+  --shadow: 0 10px 30px -12px rgba(255, 138, 61, 0.3);
+}
+
+[data-theme='oceano'] {
+  --bg: linear-gradient(160deg, #0e2233 0%, #103042 55%, #0c1e2c 100%);
+  --surface: #0e2233;
+  --surface-alt: #0a1c2b;
+  --border: #1c3a52;
+  --text: #eaf4fb;
+  --text-soft: #7fa7bd;
+  --primary: #29b6d8;
+  --primary-dark: #1f93ae;
+  --accent: #5ee6c5;
+  --positive: #5ee6c5;
+  --negative: #f0708a;
+  --person-a: #29b6d8;
+  --person-b: #f0708a;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 10px 30px -12px rgba(41, 182, 216, 0.35);
+}
+
+/* ============ MODO OSCURO ============ */
+/* html[data-mode] lo pone un script inline en layout.tsx ANTES del primer
+   paint (sin flash): usa la preferencia guardada en localStorage si existe,
+   si no sigue prefers-color-scheme del sistema — y el botón de Configuración
+   solo escribe esa misma preferencia. Un único mecanismo para "sigue el
+   sistema" y "override manual", nada de reglas duplicadas por @media.
+   Los temas que ya son oscuros de fondo (minimal, together, spider,
+   nocturno, carbono, oceano) sirven igual en cualquier modo — no necesitan
+   variante. Los temas claros sí reciben una versión oscura para no
+   deslumbrar de noche; la identidad de marca (primary/accent) se conserva,
+   solo cambian superficie/texto/bordes. */
+html[data-mode='dark'] [data-theme='sylveon'] {
+  --bg: linear-gradient(160deg, #1f1522 0%, #221826 55%, #1c1420 100%);
+  --surface: #241a26;
+  --surface-alt: #2b1f2c;
+  --border: #3a2b3c;
+  --text: #f4e9f0;
+  --text-soft: #b78fa8;
+  --shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.5);
+}
+
+html[data-mode='dark'] [data-theme='kitty'] {
+  --bg: linear-gradient(160deg, #221419 0%, #2a1620 55%, #1e1216 100%);
+  --surface: #241419;
+  --surface-alt: #2b171d;
+  --border: #3d1f28;
+  --text: #f7e8ec;
+  --text-soft: #c78f9c;
+  --shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.5);
+}
+
+html[data-mode='dark'] [data-theme='lavanda'] {
+  --bg: linear-gradient(160deg, #1c1830 0%, #221c3a 55%, #1a1730 100%);
+  --surface: #201a35;
+  --surface-alt: #251f3d;
+  --border: #342a52;
+  --text: #ece8fa;
+  --shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.5);
+}
+
+html[data-mode='dark'] [data-theme='bloom'] {
+  --bg: linear-gradient(160deg, #241419 0%, #2c161c 55%, #201216 100%);
+  --surface: #241318;
+  --surface-alt: #2b171c;
+  --border: #3d232a;
+  --text: #f7e6e9;
+  --shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.5);
+}
+
+html[data-mode='dark'] [data-theme='aurora'] {
+  --bg: linear-gradient(160deg, #0f221f 0%, #122a26 55%, #0d1e1b 100%);
+  --surface: #10221f;
+  --surface-alt: #132925;
+  --border: #1e3a34;
+  --text: #e6f7f3;
+  --shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.5);
+}
+
 /* Fuentes: se cargan vía next/font en layout.tsx y se exponen como variables */
 :root {
   --font-display: var(--font-fredoka), sans-serif;
@@ -105,7 +277,11 @@
   --font-mono: var(--font-space-mono), monospace;
 }
 
-body {
+/* El fondo/color va en [data-theme], no en body — --bg/--text se DEFINEN ahí,
+   y las custom properties de CSS solo cascadean hacia abajo (a descendientes),
+   nunca hacia arriba. Ponerlo en body (ancestro del div [data-theme]) hacía
+   que var(--bg) no resolviera a nada y el fondo se viera blanco por defecto. */
+[data-theme] {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-body);

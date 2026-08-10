@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import { useFormState, useFormStatus } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { updateProfileInfo, type ActionState } from '@/lib/actions/settings';
+import { CheckIcon, EmojiOrIcon, AVATAR_ICON_MAP } from '@/components/icons';
 import type { Profile } from '@/lib/database.types';
 
-const AVATAR_ICONS = ['👤', '❤️', '💗', '🧡', '💛', '💚', '💙', '💜', '🐱', '🐶', '🦄', '⭐', '🌟', '🌈', '☀️', '🌙', '🍀', '☕'];
+const AVATAR_ICONS = Object.keys(AVATAR_ICON_MAP);
 
 function SubmitButton() {
     const { pending } = useFormStatus();
@@ -65,9 +66,9 @@ export function ProfileInfoSection({ profile }: { profile: Profile }) {
                                 key={e}
                                 type="button"
                                 onClick={() => setMark(e)}
-                                className={`flex h-9 w-9 items-center justify-center rounded-sm border text-lg ${mark === e ? 'border-primary bg-surface-alt' : 'border-border'}`}
+                                className={`flex h-9 w-9 items-center justify-center rounded-sm border ${mark === e ? 'border-primary bg-surface-alt' : 'border-border'}`}
                             >
-                                {e}
+                                <EmojiOrIcon value={e} map={AVATAR_ICON_MAP} className="h-[18px] w-[18px]" />
                             </button>
                         ))}
                     </div>
@@ -84,7 +85,7 @@ export function ProfileInfoSection({ profile }: { profile: Profile }) {
                     />
                 </div>
                 {state?.error && <p className="text-sm text-negative">{state.error}</p>}
-                {saved && <p className="text-sm text-positive">✅ Guardado</p>}
+                {saved && <p className="flex items-center gap-1.5 text-sm text-positive"><CheckIcon className="h-4 w-4" /> Guardado</p>}
                 <SubmitButton />
             </form>
         </div>

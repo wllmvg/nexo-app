@@ -1,12 +1,18 @@
 import { getCurrentUserAndProfile } from '@/lib/data/profile';
 import { getBudgetsWithSpent } from '@/lib/data/budgets';
+import { getAccounts } from '@/lib/data/accounts';
+import { getEnvelopes } from '@/lib/data/envelopes';
 import { BudgetsClient } from '@/components/budgets/BudgetsClient';
 
 export default async function PresupuestosPage() {
     const { profile } = await getCurrentUserAndProfile();
     if (!profile) return null;
 
-    const budgets = await getBudgetsWithSpent(profile.id);
+    const [budgets, accounts, envelopes] = await Promise.all([
+        getBudgetsWithSpent(profile.id),
+        getAccounts(profile.id),
+        getEnvelopes(profile.id),
+    ]);
 
-    return <BudgetsClient budgets={budgets} profile={profile} />;
+    return <BudgetsClient budgets={budgets} envelopes={envelopes} accounts={accounts} profile={profile} />;
 }

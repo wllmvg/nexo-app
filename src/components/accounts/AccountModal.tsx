@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useFormState, useFormStatus } from 'react-dom';
 import { createAccount, updateAccount, type ActionState } from '@/lib/actions/accounts';
 import { ACCOUNT_COLORS, ACCOUNT_ICONS } from '@/lib/categories';
+import { EmojiOrIcon, ACCOUNT_ICON_MAP } from '@/components/icons';
 import type { Account, AccountType } from '@/lib/database.types';
 
 function SubmitButton({ label }: { label: string }) {
@@ -93,9 +94,9 @@ export function AccountModal({
                                     key={e}
                                     type="button"
                                     onClick={() => setIcon(e)}
-                                    className={`flex h-9 w-9 items-center justify-center rounded-sm border text-lg ${icon === e ? 'border-primary bg-surface-alt' : 'border-border'}`}
+                                    className={`flex h-9 w-9 items-center justify-center rounded-sm border ${icon === e ? 'border-primary bg-surface-alt' : 'border-border'}`}
                                 >
-                                    {e}
+                                    <EmojiOrIcon value={e} map={ACCOUNT_ICON_MAP} className="h-[18px] w-[18px]" />
                                 </button>
                             ))}
                         </div>
@@ -126,7 +127,7 @@ export function AccountModal({
                                 name="initialBalance"
                                 type="number"
                                 step="0.01"
-                                placeholder="0.00"
+                                placeholder="0"
                                 className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
                             />
                         </div>
@@ -140,7 +141,7 @@ export function AccountModal({
                                 type="number"
                                 step="0.01"
                                 defaultValue={account?.credit_limit ?? undefined}
-                                placeholder="0.00"
+                                placeholder="0"
                                 className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
                             />
                         </div>

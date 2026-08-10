@@ -4,7 +4,7 @@ import { getHouseholdLinked } from '@/lib/data/profile';
 import { reminderStatus } from '@/lib/reminders-utils';
 import type { Profile } from '@/lib/database.types';
 
-export type Notification = { id: string; icon: string; text: string; level: 'alert' | 'warning' };
+export type Notification = { id: string; icon: 'alert' | 'warning' | 'bell'; text: string; level: 'alert' | 'warning' };
 
 // Equivalente a generateInsights + generateReminderNotifications del
 // prototipo, fusionados en una sola función server-side: presupuestos
@@ -24,14 +24,14 @@ export async function getNotifications(profile: Profile): Promise<Notification[]
         if (pct >= 100) {
             notifications.push({
                 id: `budget:${b.id}`,
-                icon: '🚨',
+                icon: 'alert',
                 text: `Superaste el presupuesto de ${b.category} (${pct}%)`,
                 level: 'alert',
             });
         } else if (pct >= 80) {
             notifications.push({
                 id: `budget:${b.id}`,
-                icon: '⚠️',
+                icon: 'warning',
                 text: `Vas en ${pct}% del presupuesto de ${b.category}`,
                 level: 'warning',
             });
@@ -51,7 +51,7 @@ export async function getNotifications(profile: Profile): Promise<Notification[]
                         : `vence en ${status.daysUntil} día(s)`;
             notifications.push({
                 id: `reminder:${r.id}:${status.iso}`,
-                icon: status.daysUntil < 0 ? '🚨' : '🔔',
+                icon: status.daysUntil < 0 ? 'alert' : 'bell',
                 text: `${r.name} ${when}`,
                 level: status.daysUntil < 0 ? 'alert' : 'warning',
             });

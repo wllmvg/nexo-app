@@ -7,6 +7,7 @@ import { deleteReminder } from '@/lib/actions/reminders';
 import { reminderStatus } from '@/lib/reminders-utils';
 import { CATEGORY_ICONS } from '@/lib/categories';
 import { formatCurrency } from '@/lib/format';
+import { PencilIcon, XIcon, CheckIcon } from '@/components/icons';
 import type { Account, PaymentReminder, Profile } from '@/lib/database.types';
 import type { ReminderWithScope } from '@/lib/data/reminders';
 
@@ -109,7 +110,9 @@ export function RemindersClient({
                                 </div>
                                 <div className="flex shrink-0 items-center gap-1">
                                     {status.paid && (
-                                        <span className="rounded-full bg-positive px-2 py-0.5 text-[10px] font-bold text-white">✓ Pagado</span>
+                                        <span className="flex items-center gap-1 rounded-full bg-positive px-2 py-0.5 text-[10px] font-bold text-white">
+                                            <CheckIcon className="h-3 w-3" /> Pagado
+                                        </span>
                                     )}
                                     {r.scope === 'pareja' && (
                                         <span className="rounded-full border border-border bg-surface-alt px-2 py-0.5 text-[10px] font-bold text-text-soft">
@@ -117,10 +120,10 @@ export function RemindersClient({
                                         </span>
                                     )}
                                     <button onClick={() => setModalReminder(r)} className="p-1 text-text-soft hover:text-text" title="Editar">
-                                        ✎
+                                        <PencilIcon />
                                     </button>
                                     <button onClick={() => handleDelete(r.id)} className="p-1 text-text-soft hover:text-negative" title="Eliminar">
-                                        ✕
+                                        <XIcon />
                                     </button>
                                 </div>
                             </div>

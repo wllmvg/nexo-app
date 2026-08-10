@@ -6,7 +6,8 @@ import { deleteTransaction } from '@/lib/actions/transactions';
 import { matchesSearch, groupByDay } from '@/lib/transactions-utils';
 import { CATEGORY_ICONS, ALL_CATEGORIES } from '@/lib/categories';
 import { formatCurrency } from '@/lib/format';
-import type { Account, Profile, Transaction, TxType } from '@/lib/database.types';
+import { PencilIcon, XIcon } from '@/components/icons';
+import type { Account, Envelope, Profile, Transaction, TxType } from '@/lib/database.types';
 
 const DOW = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const MONTH_SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -19,10 +20,12 @@ function parseLocalDate(iso: string) {
 export function TransactionsClient({
     transactions,
     accounts,
+    envelopes,
     profile,
 }: {
     transactions: Transaction[];
     accounts: Account[];
+    envelopes: Envelope[];
     profile: Profile;
 }) {
     const [modalTx, setModalTx] = useState<Transaction | null | 'new'>(null);
@@ -165,10 +168,10 @@ export function TransactionsClient({
                                         {fmt(t.amount)}
                                     </div>
                                     <button onClick={() => setModalTx(t)} className="p-1.5 text-text-soft hover:text-text" title="Editar">
-                                        ✎
+                                        <PencilIcon />
                                     </button>
                                     <button onClick={() => handleDelete(t.id)} className="p-1.5 text-text-soft hover:text-negative" title="Eliminar">
-                                        ✕
+                                        <XIcon />
                                     </button>
                                 </div>
                             ))}
@@ -181,6 +184,7 @@ export function TransactionsClient({
                 <TransactionModal
                     transaction={modalTx === 'new' ? null : modalTx}
                     accounts={accounts}
+                    envelopes={envelopes}
                     onClose={() => setModalTx(null)}
                 />
             )}

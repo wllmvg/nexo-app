@@ -1,41 +1,56 @@
+import Link from 'next/link';
 import { getCurrentUserAndProfile } from '@/lib/data/profile';
 import { getAccounts, getMonthTotals, getRecentTransactions, getBudgetsWithSpent } from '@/lib/data/dashboard';
+import { getEnvelopes } from '@/lib/data/envelopes';
 import { formatCurrency } from '@/lib/format';
+import { accountsBreakdownText } from '@/lib/accounts-utils';
 import { StatCard } from '@/components/dashboard/StatCard';
-import Link from 'next/link';
+import { TargetIcon, ReceiptIcon, EmojiOrIcon, ACCOUNT_ICON_MAP } from '@/components/icons';
 
 export default async function DashboardPage() {
   const { profile } = await getCurrentUserAndProfile();
   if (!profile) return null; // el layout ya redirige si falta; esto es solo para TypeScript
 
-  const [accounts, thisMonth, lastMonth, recentTx, budgets] = await Promise.all([
+  const [accounts, thisMonth, lastMonth, recentTx, budgets, envelopes] = await Promise.all([
     getAccounts(profile.id),
     getMonthTotals(profile.id, 0),
     getMonthTotals(profile.id, -1),
     getRecentTransactions(profile.id, 4),
     getBudgetsWithSpent(profile.id),
+    getEnvelopes(profile.id),
   ]);
 
-  const tienes = accounts.filter((a) => a.balance > 0).reduce((s, a) => s + a.balance, 0);
+  const envelopesTotal = envelopes.reduce((s, e) => s + Number(e.balance), 0);
+  const tienesRaw = accounts.filter((a) => a.balance > 0).reduce((s, a) => s + a.balance, 0);
+  // "Tienes" es lo disponible de verdad — se le resta lo que ya está
+  // apartado (ahorro o presupuestos), aunque ese dinero siga físicamente en
+  // la cuenta. Nunca debería dar negativo si todo se apartó respetando el
+  // disponible de cada cuenta, pero se protege con Math.max por si acaso.
+  const tienes = Math.max(0, tienesRaw - envelopesTotal);
   const debes = accounts.filter((a) => a.balance < 0).reduce((s, a) => s + Math.abs(a.balance), 0);
-  const neto = tienes - debes;
+  const totalSaved = envelopes.filter((e) => e.kind === 'ahorro').reduce((s, e) => s + Number(e.balance), 0);
   const fmt = (n: number) => formatCurrency(n, profile);
+  const tienesBreakdown = accountsBreakdownText(accounts, envelopes, fmt);
 
   return (
     <div>
       <div className="mb-6">
         <h1 className="font-display text-2xl font-semibold">Hola, {profile.name}</h1>
         <p className="text-sm text-text-soft">
-          {new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Bogota' })}
+          {new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}
         </p>
       </div>
 
       <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Link href="/cuentas" className="block transition-transform hover:-translate-y-0.5">
-          <StatCard title="Tienes" value={fmt(tienes)} tone="positive" />
+          <StatCard title="Tienes" value={fmt(tienes)} tone="positive" sub={tienesBreakdown ?? undefined} />
         </Link>
-        <StatCard title="Debes" value={fmt(debes)} tone="negative" />
-        <StatCard title="Balance neto" value={fmt(neto)} sub="Lo que realmente te queda" />
+        <Link href="/deudas" className="block transition-transform hover:-translate-y-0.5">
+          <StatCard title="Debes" value={fmt(debes)} tone="negative" />
+        </Link>
+        <Link href="/ahorro" className="block transition-transform hover:-translate-y-0.5">
+          <StatCard title="Lo que tienes ahorrado" value={fmt(totalSaved)} tone="positive" maskable />
+        </Link>
       </div>
 
       <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -61,10 +76,10 @@ export default async function DashboardPage() {
             {accounts.map((a) => (
               <div key={a.id} className="flex items-center gap-2.5 text-[13.5px]">
                 <span
-                  className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full text-sm"
+                  className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full"
                   style={{ background: `${a.color}22`, color: a.color }}
                 >
-                  {a.icon}
+                  <EmojiOrIcon value={a.icon} map={ACCOUNT_ICON_MAP} className="h-4 w-4" />
                 </span>
                 <span className="flex-1 truncate font-semibold">{a.name}</span>
                 <span className={`font-mono text-[13px] font-bold ${a.balance < 0 ? 'text-negative' : 'text-positive'}`}>
@@ -79,7 +94,9 @@ export default async function DashboardPage() {
       {/* Presupuestos */}
       {budgets.length > 0 && (
         <div className="mb-4 rounded bg-surface border border-border p-5 shadow">
-          <h3 className="mb-3 text-[12.5px] font-semibold uppercase tracking-wide text-text-soft">Presupuestos</h3>
+          <h3 className="mb-3 flex items-center gap-1.5 text-[12.5px] font-semibold uppercase tracking-wide text-text-soft">
+            <TargetIcon className="h-4 w-4" /> Presupuestos
+          </h3>
           <div className="flex flex-col gap-3">
             {budgets.slice(0, 3).map((b) => {
               const pct = Math.min(100, Math.round((b.spent / b.limit) * 100));
@@ -103,7 +120,9 @@ export default async function DashboardPage() {
       {/* Últimos movimientos */}
       <div className="rounded bg-surface border border-border shadow overflow-hidden">
         <div className="border-b border-border px-5 py-4">
-          <h3 className="text-[13px] font-semibold uppercase tracking-wide text-text-soft">Últimos movimientos</h3>
+          <h3 className="flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wide text-text-soft">
+            <ReceiptIcon className="h-4 w-4" /> Últimos movimientos
+          </h3>
         </div>
         {recentTx.length === 0 ? (
           <p className="p-5 text-center text-sm text-text-soft">Aún no hay movimientos registrados.</p>

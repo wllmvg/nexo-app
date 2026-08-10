@@ -1,17 +1,31 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { AccountModal } from './AccountModal';
 import { deleteAccount } from '@/lib/actions/accounts';
 import { formatCurrency } from '@/lib/format';
-import type { Account, Profile } from '@/lib/database.types';
+import { accountsBreakdownText } from '@/lib/accounts-utils';
+import { PencilIcon, XIcon, EmojiOrIcon, ACCOUNT_ICON_MAP } from '@/components/icons';
+import type { Account, Envelope, Profile } from '@/lib/database.types';
 
-export function AccountsClient({ accounts, profile }: { accounts: Account[]; profile: Profile }) {
+export function AccountsClient({
+    accounts,
+    envelopes,
+    profile,
+}: {
+    accounts: Account[];
+    envelopes: Envelope[];
+    profile: Profile;
+}) {
     const [modalAccount, setModalAccount] = useState<Account | null | 'new'>(null);
     const fmt = (n: number) => formatCurrency(n, profile);
 
-    const tienes = accounts.filter((a) => a.balance > 0).reduce((s, a) => s + a.balance, 0);
+    const envelopesTotal = envelopes.reduce((s, e) => s + Number(e.balance), 0);
+    const tienesRaw = accounts.filter((a) => a.balance > 0).reduce((s, a) => s + a.balance, 0);
+    const tienes = Math.max(0, tienesRaw - envelopesTotal);
     const debes = accounts.filter((a) => a.balance < 0).reduce((s, a) => s + Math.abs(a.balance), 0);
+    const tienesBreakdown = accountsBreakdownText(accounts, envelopes, fmt);
 
     async function handleDelete(id: string) {
         if (!confirm('¿Eliminar esta cuenta? También se borran sus movimientos.')) return;
@@ -37,6 +51,13 @@ export function AccountsClient({ accounts, profile }: { accounts: Account[]; pro
                 <div className="rounded bg-surface border border-border p-5 shadow">
                     <h3 className="mb-3 text-[12.5px] font-semibold uppercase tracking-wide text-text-soft">Tienes</h3>
                     <div className="font-mono text-2xl font-bold text-positive">{fmt(tienes)}</div>
+                    {tienesBreakdown && <p className="mt-2 text-[11px] text-text-soft">{tienesBreakdown}</p>}
+                    {envelopesTotal > 0 && (
+                        <p className="mt-1 text-[11px] text-text-soft">
+                            No incluye {fmt(envelopesTotal)} que tienes{' '}
+                            <Link href="/ahorro" className="font-semibold text-primary-dark">apartados</Link>
+                        </p>
+                    )}
                 </div>
                 <div className="rounded bg-surface border border-border p-5 shadow">
                     <h3 className="mb-3 text-[12.5px] font-semibold uppercase tracking-wide text-text-soft">Debes</h3>
@@ -53,10 +74,10 @@ export function AccountsClient({ accounts, profile }: { accounts: Account[]; pro
                 {accounts.map((a) => (
                     <div key={a.id} className="flex items-center gap-3.5 rounded-sm border border-border bg-surface p-4 shadow">
                         <div
-                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg"
+                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
                             style={{ background: `${a.color}22`, color: a.color }}
                         >
-                            {a.icon}
+                            <EmojiOrIcon value={a.icon} map={ACCOUNT_ICON_MAP} className="h-5 w-5" />
                         </div>
                         <div className="min-w-0 flex-1">
                             <div className="text-[14.5px] font-semibold">{a.name}</div>
@@ -68,10 +89,10 @@ export function AccountsClient({ accounts, profile }: { accounts: Account[]; pro
                             {fmt(a.balance)}
                         </div>
                         <button onClick={() => setModalAccount(a)} className="p-1.5 text-text-soft hover:text-text" title="Editar">
-                            ✎
+                            <PencilIcon />
                         </button>
                         <button onClick={() => handleDelete(a.id)} className="p-1.5 text-text-soft hover:text-negative" title="Eliminar">
-                            ✕
+                            <XIcon />
                         </button>
                     </div>
                 ))}

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { AccountModal } from '@/components/accounts/AccountModal';
 import { formatCurrency } from '@/lib/format';
+import { EmojiOrIcon, ACCOUNT_ICON_MAP } from '@/components/icons';
 import type { Profile } from '@/lib/database.types';
 import type { CardWithRecent } from '@/lib/data/cards';
 
@@ -50,7 +51,7 @@ export function CardsClient({ cards, profile }: { cards: CardWithRecent[]; profi
                         >
                             <div className="pointer-events-none absolute -right-8 -top-8 h-36 w-36 rounded-full bg-white/10" />
                             <div className="flex items-start justify-between">
-                                <span className="text-2xl">{c.icon}</span>
+                                <EmojiOrIcon value={c.icon} map={ACCOUNT_ICON_MAP} className="h-6 w-6" />
                                 <span className="text-[11px] opacity-75">Crédito</span>
                             </div>
                             <div>

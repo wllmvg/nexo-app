@@ -2,15 +2,31 @@
 
 import { useState } from 'react';
 import { BudgetModal } from './BudgetModal';
+import { FundBudgetModal } from './FundBudgetModal';
+import { EnvelopeMovementModal } from '@/components/savings/EnvelopeMovementModal';
+import { Undo2Icon, PencilIcon, XIcon } from '@/components/icons';
 import { deleteBudget } from '@/lib/actions/budgets';
 import { CATEGORY_ICONS } from '@/lib/categories';
 import { formatCurrency } from '@/lib/format';
-import type { Budget, Profile } from '@/lib/database.types';
+import type { Account, Budget, Envelope, Profile } from '@/lib/database.types';
 import type { BudgetWithSpent } from '@/lib/data/budgets';
 
-export function BudgetsClient({ budgets, profile }: { budgets: BudgetWithSpent[]; profile: Profile }) {
+export function BudgetsClient({
+    budgets,
+    envelopes,
+    accounts,
+    profile,
+}: {
+    budgets: BudgetWithSpent[];
+    envelopes: Envelope[];
+    accounts: Account[];
+    profile: Profile;
+}) {
     const [modalBudget, setModalBudget] = useState<Budget | null | 'new'>(null);
+    const [fundingBudget, setFundingBudget] = useState<BudgetWithSpent | null>(null);
+    const [movementEnvelope, setMovementEnvelope] = useState<Envelope | null>(null);
     const fmt = (n: number) => formatCurrency(n, profile);
+    const envelopeByBudgetId = new Map(envelopes.filter((e) => e.budget_id).map((e) => [e.budget_id as string, e]));
 
     async function handleDelete(id: string) {
         if (!confirm('¿Eliminar este presupuesto?')) return;
@@ -43,6 +59,7 @@ export function BudgetsClient({ budgets, profile }: { budgets: BudgetWithSpent[]
                     const pct = Math.min(100, Math.round((b.spent / b.limit) * 100));
                     const barColor = pct >= 100 ? 'bg-negative' : pct >= 80 ? 'bg-[#e0b04b]' : 'bg-positive';
                     const isWeekly = b.period === 'semanal';
+                    const envelope = envelopeByBudgetId.get(b.id) ?? null;
                     return (
                         <div key={b.id} className="rounded bg-surface border border-border p-4 shadow">
                             <div className="mb-2 flex items-start justify-between gap-2">
@@ -65,13 +82,40 @@ export function BudgetsClient({ budgets, profile }: { budgets: BudgetWithSpent[]
                             <div className="mb-3 text-[11.5px] text-text-soft">
                                 {pct}% utilizado {pct >= 100 ? '· límite superado' : ''}
                             </div>
-                            <div className="flex justify-end gap-1 border-t border-border pt-2.5">
-                                <button onClick={() => setModalBudget(b)} className="p-1.5 text-text-soft hover:text-text" title="Editar">
-                                    ✎
-                                </button>
-                                <button onClick={() => handleDelete(b.id)} className="p-1.5 text-text-soft hover:text-negative" title="Eliminar">
-                                    ✕
-                                </button>
+
+                            {envelope && (
+                                <div className="mb-3 rounded-sm bg-surface-alt px-2.5 py-2 text-[11.5px]">
+                                    <span className="text-text-soft">Apartado disponible</span>{' '}
+                                    <b className="font-mono">{fmt(Number(envelope.balance))}</b>
+                                </div>
+                            )}
+
+                            <div className="flex items-center justify-between gap-1 border-t border-border pt-2.5">
+                                <div className="flex gap-1">
+                                    <button
+                                        onClick={() => setFundingBudget(b)}
+                                        className="rounded-sm bg-surface-alt px-2.5 py-1.5 text-xs font-semibold text-primary-dark"
+                                    >
+                                        {envelope ? '+ Apartar más' : 'Apartar dinero'}
+                                    </button>
+                                    {envelope && (
+                                        <button
+                                            onClick={() => setMovementEnvelope(envelope)}
+                                            className="flex items-center gap-1 rounded-sm bg-surface-alt px-2.5 py-1.5 text-xs font-semibold text-text-soft"
+                                            title="Devolver a Tienes"
+                                        >
+                                            <Undo2Icon className="h-3.5 w-3.5" /> Devolver
+                                        </button>
+                                    )}
+                                </div>
+                                <div className="flex gap-1">
+                                    <button onClick={() => setModalBudget(b)} className="p-1.5 text-text-soft hover:text-text" title="Editar">
+                                        <PencilIcon />
+                                    </button>
+                                    <button onClick={() => handleDelete(b.id)} className="p-1.5 text-text-soft hover:text-negative" title="Eliminar">
+                                        <XIcon />
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     );
@@ -80,6 +124,18 @@ export function BudgetsClient({ budgets, profile }: { budgets: BudgetWithSpent[]
 
             {modalBudget !== null && (
                 <BudgetModal budget={modalBudget === 'new' ? null : modalBudget} onClose={() => setModalBudget(null)} />
+            )}
+            {fundingBudget && (
+                <FundBudgetModal
+                    budgetId={fundingBudget.id}
+                    budgetName={fundingBudget.name}
+                    existingEnvelope={envelopeByBudgetId.get(fundingBudget.id) ?? null}
+                    accounts={accounts}
+                    onClose={() => setFundingBudget(null)}
+                />
+            )}
+            {movementEnvelope && (
+                <EnvelopeMovementModal envelope={movementEnvelope} initialMode="withdraw" onClose={() => setMovementEnvelope(null)} />
             )}
         </div>
     );

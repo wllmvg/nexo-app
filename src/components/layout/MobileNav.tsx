@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { visibleNavGroups } from './Sidebar';
+import { HomeIcon, HeartIcon } from '@/components/icons';
 
 // Una pestaña por GRUPO (no por página) — los grupos de un solo ítem
 // (Inicio, Configuración) navegan directo; los de varios ítems (Dinero,
@@ -23,7 +24,7 @@ export function MobileNav({ linked }: { linked: boolean }) {
         {groups.map((group, idx) => {
           const isActive = idx === activeGroupIdx;
           const single = group.items.length === 1 ? group.items[0] : null;
-          const groupIcon = single?.icon ?? group.items[0]?.icon ?? '•';
+          const GroupIcon = group.label === 'Pareja' ? HeartIcon : single?.icon ?? group.items[0]?.icon ?? HomeIcon;
           const groupLabel = single?.label ?? group.label ?? '';
 
           if (single) {
@@ -34,7 +35,7 @@ export function MobileNav({ linked }: { linked: boolean }) {
                 className={`flex flex-1 flex-col items-center gap-0.5 px-1 py-2 text-center text-[10px] font-semibold ${isActive ? 'text-primary-dark' : 'text-text-soft'
                   }`}
               >
-                <span className="text-lg leading-none">{groupIcon}</span>
+                <GroupIcon className="h-5 w-5" />
                 {groupLabel}
               </Link>
             );
@@ -48,7 +49,7 @@ export function MobileNav({ linked }: { linked: boolean }) {
               className={`flex flex-1 flex-col items-center gap-0.5 px-1 py-2 text-center text-[10px] font-semibold ${isActive ? 'text-primary-dark' : 'text-text-soft'
                 }`}
             >
-              <span className="text-lg leading-none">{groupIcon}</span>
+              <GroupIcon className="h-5 w-5" />
               {groupLabel}
             </button>
           );
@@ -75,7 +76,7 @@ export function MobileNav({ linked }: { linked: boolean }) {
                   className={`flex items-center gap-3 rounded-sm px-4 py-3 text-sm font-semibold ${active ? 'bg-surface-alt text-text' : 'text-text-soft'
                     }`}
                 >
-                  <span className="text-lg">{item.icon}</span>
+                  <item.icon className="h-[18px] w-[18px]" />
                   {item.label}
                 </Link>
               );

@@ -6,6 +6,7 @@ import { SplitCalculator } from './SplitCalculator';
 import { deleteIncomeSource } from '@/lib/actions/income';
 import { monthlyEquivalent } from '@/lib/income-utils';
 import { formatCurrency } from '@/lib/format';
+import { PencilIcon, XIcon } from '@/components/icons';
 import type { Account, IncomeSource, Profile } from '@/lib/database.types';
 
 function IncomeColumn({
@@ -49,10 +50,10 @@ function IncomeColumn({
                             {editable && (
                                 <>
                                     <button onClick={() => onEdit?.(s)} className="p-1 text-text-soft hover:text-text" title="Editar">
-                                        ✎
+                                        <PencilIcon />
                                     </button>
                                     <button onClick={() => onDelete?.(s.id)} className="p-1 text-text-soft hover:text-negative" title="Eliminar">
-                                        ✕
+                                        <XIcon />
                                     </button>
                                 </>
                             )}

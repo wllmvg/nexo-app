@@ -4,6 +4,7 @@ import { useState, type CSSProperties } from 'react';
 import { createSplitTransaction } from '@/lib/actions/split';
 import { EXPENSE_CATEGORIES } from '@/lib/categories';
 import { formatCurrency } from '@/lib/format';
+import { RotateCcwIcon, CheckIcon } from '@/components/icons';
 import type { Account, Profile } from '@/lib/database.types';
 
 const EXPENSE_CATEGORY_KEYS = Object.keys(EXPENSE_CATEGORIES);
@@ -79,7 +80,7 @@ export function SplitCalculator({
                         min="0.01"
                         value={amount}
                         onChange={(e) => setAmount(e.target.value)}
-                        placeholder="0.00"
+                        placeholder="0"
                         className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
                     />
                 </div>
@@ -124,8 +125,8 @@ export function SplitCalculator({
             <div className="mb-4 flex items-center justify-between text-[11px] text-text-soft">
                 <span>{manualPct !== null ? 'Ajustado a mano' : 'Automático, según ingresos'}</span>
                 {manualPct !== null && (
-                    <button type="button" onClick={() => setManualPct(null)} className="font-semibold text-primary-dark">
-                        ↺ Volver a automático
+                    <button type="button" onClick={() => setManualPct(null)} className="flex items-center gap-1 font-semibold text-primary-dark">
+                        <RotateCcwIcon className="h-3.5 w-3.5" /> Volver a automático
                     </button>
                 )}
             </div>
@@ -156,7 +157,7 @@ export function SplitCalculator({
             </div>
 
             {error && <p className="mb-3 text-sm text-negative">{error}</p>}
-            {success && <p className="mb-3 text-sm text-positive">✅ {success}</p>}
+            {success && <p className="mb-3 flex items-center gap-1.5 text-sm text-positive"><CheckIcon className="h-4 w-4" /> {success}</p>}
 
             <button
                 onClick={handleSubmit}

@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { currentMonthStr, monthLabel, shiftMonth } from '@/lib/reports-utils';
 import { CATEGORY_ICONS } from '@/lib/categories';
 import { formatCurrency } from '@/lib/format';
+import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons';
 import type { Profile } from '@/lib/database.types';
 import type { ReportData } from '@/lib/data/reports';
 
@@ -28,14 +29,14 @@ export function ReportsClient({ data, profile, month }: { data: ReportData; prof
                         onClick={() => goTo(shiftMonth(month, -1))}
                         className="rounded-sm border border-border bg-surface-alt px-3 py-2 text-sm font-bold"
                     >
-                        ←
+                        <ChevronLeftIcon />
                     </button>
                     <button
                         onClick={() => goTo(shiftMonth(month, 1))}
                         disabled={isCurrentMonth}
                         className="rounded-sm border border-border bg-surface-alt px-3 py-2 text-sm font-bold disabled:opacity-35"
                     >
-                        →
+                        <ChevronRightIcon />
                     </button>
                 </div>
             </div>

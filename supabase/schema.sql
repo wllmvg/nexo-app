@@ -1,0 +1,514 @@
+-- ============================================================================
+-- NUESTRAS FINANZAS — esquema completo de Supabase (Postgres + RLS)
+-- Consolidado a partir de schema.sql + las migraciones 002 a 006 — este
+-- archivo por sí solo deja la base de datos en el estado actual completo,
+-- sin tener que correr las migraciones una por una.
+-- ============================================================================
+-- Cómo aplicar esto:
+--   1. Crea un proyecto en https://supabase.com/dashboard
+--   2. Ve a SQL Editor → New query, pega este archivo completo → Run
+--   (o con la CLI: `supabase db push` apuntando a este archivo como migración)
+-- ============================================================================
+
+-- ---------- extensiones ----------
+create extension if not exists "uuid-ossp";
+
+-- ============================================================================
+-- HOUSEHOLDS (hogares) — reemplaza el switcher de demo Ella/Tú/Nosotros.
+-- Un household nace con 1 persona (invite_code generado) y pasa a estar
+-- "vinculado" en cuanto una segunda persona se une con ese código.
+-- ============================================================================
+create table households (
+  id uuid primary key default uuid_generate_v4(),
+  invite_code text unique not null,
+  created_at timestamptz not null default now()
+);
+
+-- ============================================================================
+-- PROFILES — un registro por usuario de Supabase Auth (auth.users).
+-- Reemplaza los objetos hardcodeados state.profiles.sylveon/minimal.
+-- ============================================================================
+create table profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  household_id uuid not null references households(id) on delete cascade,
+  name text not null default 'Nueva persona',
+  mark text not null default '👤',              -- ícono/avatar (emoji)
+  app_name text not null default 'Finanzas',     -- nombre de la app en su sidebar
+  theme text not null default 'sylveon',         -- sylveon | minimal | together | spider | kitty | lavanda | bloom | aurora | nocturno | carbono | oceano
+  custom_primary text,                            -- color hex si theme='minimal' personalizado
+  currency_symbol text not null default '$',
+  -- Colombia usa pesos sin decimales en el uso diario ($10.000, no
+  -- $10.000,00) — por eso el default es 0, no 2.
+  currency_decimals int not null default 0 check (currency_decimals in (0,2)),
+  created_at timestamptz not null default now()
+);
+
+-- Vista de conveniencia: ¿cuántas personas hay en cada hogar? (linked = true si hay 2+)
+create view household_status as
+  select household_id, count(*) as member_count, count(*) >= 2 as linked
+  from profiles
+  group by household_id;
+
+-- ============================================================================
+-- ACCOUNTS — cuentas y tarjetas de cada persona
+-- ============================================================================
+create table accounts (
+  id uuid primary key default uuid_generate_v4(),
+  profile_id uuid not null references profiles(id) on delete cascade,
+  name text not null,
+  icon text not null default '🏦',
+  type text not null check (type in ('debito','credito')),
+  initial_balance numeric(14,2) not null default 0,
+  balance numeric(14,2) not null default 0,
+  color text not null default '#8b9ef0',
+  credit_limit numeric(14,2),
+  created_at timestamptz not null default now()
+);
+
+-- ============================================================================
+-- TRANSACTIONS
+-- ============================================================================
+create table transactions (
+  id uuid primary key default uuid_generate_v4(),
+  profile_id uuid not null references profiles(id) on delete cascade,
+  account_id uuid not null references accounts(id) on delete cascade,
+  type text not null check (type in ('gasto','ingreso')),
+  category text not null,
+  subcategory text not null default '',
+  amount numeric(14,2) not null,          -- negativo=gasto, positivo=ingreso (igual que en el prototipo)
+  date date not null,
+  time time not null default '00:00',
+  description text not null default '',
+  tags text[] not null default '{}',
+  attachments jsonb not null default '[]',
+  created_at timestamptz not null default now()
+);
+create index transactions_profile_date_idx on transactions(profile_id, date desc);
+create index transactions_account_idx on transactions(account_id);
+
+-- ============================================================================
+-- BUDGETS (presupuestos) — mensual o semanal, por categoría y opcionalmente
+-- acotado a una subcategoría específica, con nombre propio (ej. "Transporte
+-- U" solo para bus, sin mezclarse con un taxi ocasional que comparte
+-- categoría "Transporte" pero no subcategoría).
+-- ============================================================================
+create table budgets (
+  id uuid primary key default uuid_generate_v4(),
+  profile_id uuid not null references profiles(id) on delete cascade,
+  name text not null,               -- título propio del presupuesto, ej. "Transporte U"
+  category text not null,
+  subcategory text,                 -- si es null, aplica a TODA la categoría; si no, solo a esa subcategoría exacta
+  "limit" numeric(14,2) not null,
+  period text not null default 'mensual' check (period in ('mensual','semanal')),
+  created_at timestamptz not null default now()
+  -- Sin unique(profile_id, category): a propósito, para permitir varios
+  -- presupuestos bajo la misma categoría con distinta subcategoría.
+);
+
+-- ============================================================================
+-- DEBTS + DEBT_INSTALLMENTS
+-- ============================================================================
+create table debts (
+  id uuid primary key default uuid_generate_v4(),
+  profile_id uuid not null references profiles(id) on delete cascade,
+  title text not null,
+  description text not null default '',
+  creditor text not null default '',
+  total_amount numeric(14,2) not null,
+  created_date date not null default current_date,
+  due_date date,                          -- opcional (puede quedar sin fecha límite)
+  account_id uuid references accounts(id) on delete set null,
+  status text not null default 'pendiente' check (status in ('pendiente','pagando','pagada')),
+  created_at timestamptz not null default now()
+);
+
+create table debt_installments (
+  id uuid primary key default uuid_generate_v4(),
+  debt_id uuid not null references debts(id) on delete cascade,
+  number int not null,
+  due_date date not null,
+  amount numeric(14,2) not null,          -- cada cuota guarda SU propio monto (no uno uniforme)
+  paid boolean not null default false,
+  paid_date date,
+  unique(debt_id, number)
+);
+create index debt_installments_debt_idx on debt_installments(debt_id);
+
+-- ============================================================================
+-- PAYMENT_REMINDERS (pagos recurrentes: suscripciones, recibos...)
+-- Puede pertenecer a UNA persona (profile_id) o ser compartido (household_id)
+-- — exactamente uno de los dos debe estar presente, nunca ambos ni ninguno.
+-- ============================================================================
+create table payment_reminders (
+  id uuid primary key default uuid_generate_v4(),
+  profile_id uuid references profiles(id) on delete cascade,
+  household_id uuid references households(id) on delete cascade,
+  name text not null,
+  amount numeric(14,2) not null,
+  category text not null,
+  frequency text not null check (frequency in ('mensual','unica')),
+  due_day int check (due_day between 1 and 31),   -- solo si frequency='mensual'
+  due_date date,                                    -- solo si frequency='unica'
+  reminder_days_before int not null default 7,
+  account_id uuid not null references accounts(id) on delete cascade,
+  paid_periods text[] not null default '{}',        -- meses "YYYY-MM" ya pagados (mensual)
+  paid boolean not null default false,               -- pagado definitivo (unica)
+  paid_date date,
+  created_at timestamptz not null default now(),
+  constraint reminder_scope_check check (
+    (profile_id is not null and household_id is null) or
+    (profile_id is null and household_id is not null)
+  )
+);
+
+-- ============================================================================
+-- GOALS (metas de pareja) + GOAL_CONTRIBUTIONS (historial de aportes/retiros)
+-- Siempre pertenecen al household, no a una persona.
+-- ============================================================================
+create table goals (
+  id uuid primary key default uuid_generate_v4(),
+  household_id uuid not null references households(id) on delete cascade,
+  name text not null,
+  target numeric(14,2) not null,
+  target_date text,                       -- texto libre, ej. "Dic 2026" o null = sin fecha límite
+  created_at timestamptz not null default now()
+);
+
+create table goal_contributions (
+  id uuid primary key default uuid_generate_v4(),
+  goal_id uuid not null references goals(id) on delete cascade,
+  profile_id uuid not null references profiles(id) on delete cascade,
+  type text not null check (type in ('aporte','retiro')),
+  amount numeric(14,2) not null,
+  date date not null default current_date,
+  created_at timestamptz not null default now()
+);
+create index goal_contributions_goal_idx on goal_contributions(goal_id);
+
+-- Vista de conveniencia: saldo aportado por cada persona a cada meta
+create view goal_balances as
+  select
+    goal_id,
+    profile_id,
+    coalesce(sum(case when type='aporte' then amount else -amount end), 0) as balance
+  from goal_contributions
+  group by goal_id, profile_id;
+
+-- ============================================================================
+-- INCOME_SOURCES — solo para la calculadora de "Gastos compartidos"
+-- ============================================================================
+create table income_sources (
+  id uuid primary key default uuid_generate_v4(),
+  profile_id uuid not null references profiles(id) on delete cascade,
+  name text not null,
+  amount numeric(14,2) not null,
+  frequency text not null check (frequency in ('mensual','quincenal','semanal')),
+  created_at timestamptz not null default now()
+);
+
+-- ============================================================================
+-- ENVELOPES (apartados, "cajitas" al estilo Nu) — dinero que separas de
+-- "Tienes" para un propósito: ahorro libre, o un presupuesto específico. El
+-- dinero sigue físicamente en tu cuenta real (no se mueve a ningún lado) —
+-- lo único que cambia es que deja de contarse como disponible en "Tienes".
+--
+-- Cómo funciona la contabilidad:
+--   - "Apartar" dinero (fondear): SOLO sube envelopes.balance, NO toca
+--     accounts.balance ni crea una transacción — no gastaste nada, solo
+--     etiquetaste esa plata como "ya tiene destino".
+--   - Un gasto que sale de un apartado (transactions.envelope_id set): SÍ es
+--     una transacción real, así que accounts.balance baja como siempre, Y
+--     ADEMÁS envelopes.balance baja lo mismo — el efecto neto sobre "Tienes"
+--     (accounts.balance sumado menos envelopes.balance sumado) es CERO,
+--     porque ya se había descontado de "Tienes" al apartarlo.
+-- ============================================================================
+create table envelopes (
+  id uuid primary key default uuid_generate_v4(),
+  profile_id uuid not null references profiles(id) on delete cascade,
+  account_id uuid not null references accounts(id) on delete cascade,
+  name text not null,
+  kind text not null check (kind in ('ahorro','presupuesto')),
+  budget_id uuid references budgets(id) on delete cascade,
+  balance numeric(14,2) not null default 0,
+  created_at timestamptz not null default now(),
+  constraint envelope_budget_check check (
+    (kind = 'presupuesto' and budget_id is not null) or
+    (kind = 'ahorro' and budget_id is null)
+  )
+);
+create index envelopes_profile_idx on envelopes(profile_id);
+create index envelopes_account_idx on envelopes(account_id);
+
+alter table transactions add column if not exists envelope_id uuid references envelopes(id) on delete set null;
+
+-- ============================================================================
+-- ROW LEVEL SECURITY
+-- Regla general: una persona puede ver/editar SUS propios datos, y puede VER
+-- (no necesariamente editar) los datos de su pareja cuando el dato es
+-- compartido por diseño (goals, payment_reminders con household_id, y el
+-- perfil de la otra persona para mostrar nombre/avatar/cuentas en selects).
+-- ============================================================================
+alter table households enable row level security;
+alter table profiles enable row level security;
+alter table accounts enable row level security;
+alter table transactions enable row level security;
+alter table budgets enable row level security;
+alter table debts enable row level security;
+alter table debt_installments enable row level security;
+alter table payment_reminders enable row level security;
+alter table goals enable row level security;
+alter table goal_contributions enable row level security;
+alter table income_sources enable row level security;
+alter table envelopes enable row level security;
+
+-- Helper: household_id de la persona autenticada actual
+create or replace function auth_household_id()
+returns uuid
+language sql stable
+security definer
+set search_path = public
+as $$
+  select household_id from profiles where id = auth.uid()
+$$;
+
+-- ---------- households ----------
+create policy "Ver mi propio hogar"
+  on households for select
+  using (id = auth_household_id());
+
+-- ---------- profiles ----------
+create policy "Ver mi perfil y el de mi pareja"
+  on profiles for select
+  using (household_id = auth_household_id());
+create policy "Editar solo mi propio perfil"
+  on profiles for update
+  using (id = auth.uid());
+create policy "Crear mi propio perfil al registrarme"
+  on profiles for insert
+  with check (id = auth.uid());
+
+-- ---------- accounts (privadas — nadie más las ve, ni la pareja) ----------
+create policy "Ver/editar solo mis propias cuentas"
+  on accounts for all
+  using (profile_id = auth.uid())
+  with check (profile_id = auth.uid());
+
+-- ---------- transactions (privadas) ----------
+create policy "Ver/editar solo mis propias transacciones"
+  on transactions for all
+  using (profile_id = auth.uid())
+  with check (profile_id = auth.uid());
+
+-- ---------- budgets (privados) ----------
+create policy "Ver/editar solo mis propios presupuestos"
+  on budgets for all
+  using (profile_id = auth.uid())
+  with check (profile_id = auth.uid());
+
+-- ---------- debts (privadas) ----------
+create policy "Ver/editar solo mis propias deudas"
+  on debts for all
+  using (profile_id = auth.uid())
+  with check (profile_id = auth.uid());
+create policy "Ver/editar cuotas de mis propias deudas"
+  on debt_installments for all
+  using (exists (select 1 from debts d where d.id = debt_id and d.profile_id = auth.uid()))
+  with check (exists (select 1 from debts d where d.id = debt_id and d.profile_id = auth.uid()));
+
+-- ---------- payment_reminders (individual = privado, household = ambos ven) ----------
+create policy "Ver mis recordatorios y los compartidos de mi hogar"
+  on payment_reminders for select
+  using (profile_id = auth.uid() or household_id = auth_household_id());
+create policy "Crear recordatorios propios o de mi hogar"
+  on payment_reminders for insert
+  with check (profile_id = auth.uid() or household_id = auth_household_id());
+create policy "Editar mis recordatorios y los compartidos de mi hogar"
+  on payment_reminders for update
+  using (profile_id = auth.uid() or household_id = auth_household_id());
+create policy "Eliminar mis recordatorios y los compartidos de mi hogar"
+  on payment_reminders for delete
+  using (profile_id = auth.uid() or household_id = auth_household_id());
+
+-- ---------- goals + goal_contributions (siempre compartidas en el hogar) ----------
+create policy "Ver/editar metas de mi hogar"
+  on goals for all
+  using (household_id = auth_household_id())
+  with check (household_id = auth_household_id());
+create policy "Ver aportes de metas de mi hogar"
+  on goal_contributions for select
+  using (exists (select 1 from goals g where g.id = goal_id and g.household_id = auth_household_id()));
+create policy "Crear aportes en metas de mi hogar"
+  on goal_contributions for insert
+  with check (
+    profile_id = auth.uid()
+    and exists (select 1 from goals g where g.id = goal_id and g.household_id = auth_household_id())
+  );
+
+-- ---------- income_sources (visibles para ambos, por la calculadora; editables solo por su dueño) ----------
+create policy "Ver fuentes de ingreso de mi hogar"
+  on income_sources for select
+  using (
+    profile_id = auth.uid()
+    or profile_id in (select id from profiles where household_id = auth_household_id())
+  );
+create policy "Editar solo mis propias fuentes de ingreso"
+  on income_sources for insert with check (profile_id = auth.uid());
+create policy "Actualizar solo mis propias fuentes de ingreso"
+  on income_sources for update using (profile_id = auth.uid());
+create policy "Eliminar solo mis propias fuentes de ingreso"
+  on income_sources for delete using (profile_id = auth.uid());
+
+-- ---------- envelopes (privados — nadie más los ve, ni la pareja) ----------
+create policy "Ver/editar solo mis propios apartados"
+  on envelopes for all
+  using (profile_id = auth.uid())
+  with check (profile_id = auth.uid());
+
+-- ============================================================================
+-- FUNCIÓN: crear hogar nuevo con código de invitación (para el signup "Crear hogar")
+-- ============================================================================
+create or replace function generate_invite_code()
+returns text
+language plpgsql
+as $$
+declare
+  code text;
+begin
+  code := upper(substring(md5(random()::text) from 1 for 6));
+  return code;
+end;
+$$;
+
+create or replace function create_household_with_invite()
+returns table(id uuid, invite_code text)
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  new_code text;
+  new_id uuid;
+begin
+  loop
+    new_code := generate_invite_code();
+    exit when not exists (select 1 from households h where h.invite_code = new_code);
+  end loop;
+  insert into households (invite_code) values (new_code) returning households.id into new_id;
+  return query select new_id, new_code;
+end;
+$$;
+
+-- ============================================================================
+-- FUNCIÓN: validar un código de invitación (para el signup "Unirme con código")
+-- Se necesita porque en ese momento el usuario TODAVÍA no está autenticado
+-- (estamos validando el código ANTES de crear su cuenta), así que una
+-- consulta normal a `households` chocaría con RLS. security definer la
+-- deja pasar sin abrir la tabla completa a cualquiera.
+-- ============================================================================
+create or replace function find_household_by_invite_code(code text)
+returns uuid
+language sql
+security definer
+set search_path = public
+as $$
+  select id from households where invite_code = upper(code);
+$$;
+
+-- ============================================================================
+-- TRIGGER: crear el perfil automáticamente al crear el usuario de auth.
+-- Evita depender de que haya sesión activa justo después de signUp() — que
+-- NO la hay si "Confirm email" está activado (el caso más común). El nombre
+-- y el household_id se guardan como metadata al momento del registro
+-- (auth.signUp({ options: { data: {...} } })) y este trigger los lee.
+-- ============================================================================
+create or replace function handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.profiles (id, household_id, name, mark)
+  values (
+    new.id,
+    (new.raw_user_meta_data->>'household_id')::uuid,
+    coalesce(new.raw_user_meta_data->>'name', 'Nueva persona'),
+    coalesce(left(new.raw_user_meta_data->>'name', 2), '👤')
+  );
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function handle_new_user();
+
+-- ============================================================================
+-- TRIGGER: mantiene accounts.balance sincronizado automáticamente con
+-- transactions — así ningún código de la app (ni uno que se nos olvide
+-- escribir bien en el futuro) puede dejar el saldo descuadrado. Reemplaza
+-- tener que hacer "balance = balance + monto" a mano en cada Server Action.
+-- ============================================================================
+create or replace function apply_transaction_balance()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if TG_OP = 'INSERT' then
+    update accounts set balance = balance + NEW.amount where id = NEW.account_id;
+  elsif TG_OP = 'UPDATE' then
+    -- revierte el efecto del monto/cuenta anterior, aplica el nuevo — funciona
+    -- aunque se haya cambiado de cuenta o solo el monto.
+    update accounts set balance = balance - OLD.amount where id = OLD.account_id;
+    update accounts set balance = balance + NEW.amount where id = NEW.account_id;
+  elsif TG_OP = 'DELETE' then
+    update accounts set balance = balance - OLD.amount where id = OLD.account_id;
+  end if;
+  return null;
+end;
+$$;
+
+drop trigger if exists transactions_balance_trigger on transactions;
+create trigger transactions_balance_trigger
+  after insert or update or delete on transactions
+  for each row execute function apply_transaction_balance();
+
+-- ============================================================================
+-- TRIGGER: cuando un gasto queda ligado a un apartado (envelope_id), también
+-- descuenta de ahí — además de la cuenta real, que ya se descuenta con el
+-- trigger de arriba (apply_transaction_balance).
+-- ============================================================================
+create or replace function apply_envelope_balance()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if TG_OP = 'INSERT' then
+    if NEW.envelope_id is not null then
+      update envelopes set balance = balance + NEW.amount where id = NEW.envelope_id;
+    end if;
+  elsif TG_OP = 'UPDATE' then
+    if OLD.envelope_id is not null then
+      update envelopes set balance = balance - OLD.amount where id = OLD.envelope_id;
+    end if;
+    if NEW.envelope_id is not null then
+      update envelopes set balance = balance + NEW.amount where id = NEW.envelope_id;
+    end if;
+  elsif TG_OP = 'DELETE' then
+    if OLD.envelope_id is not null then
+      update envelopes set balance = balance - OLD.amount where id = OLD.envelope_id;
+    end if;
+  end if;
+  return null;
+end;
+$$;
+
+drop trigger if exists transactions_envelope_balance_trigger on transactions;
+create trigger transactions_envelope_balance_trigger
+  after insert or update or delete on transactions
+  for each row execute function apply_envelope_balance();

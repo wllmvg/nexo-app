@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { DebtModal } from './DebtModal';
 import { deleteDebt, payInstallment } from '@/lib/actions/debts';
 import { formatCurrency } from '@/lib/format';
+import { PencilIcon, XIcon, CheckIcon } from '@/components/icons';
 import type { Account, Profile } from '@/lib/database.types';
 import type { DebtWithInstallments } from '@/lib/data/debts';
 
@@ -100,10 +101,10 @@ export function DebtsClient({
                                         {STATUS_LABEL[d.status]}
                                     </span>
                                     <button onClick={() => setModalDebt(d)} className="p-1 text-text-soft hover:text-text" title="Editar">
-                                        ✎
+                                        <PencilIcon />
                                     </button>
                                     <button onClick={() => handleDelete(d.id)} className="p-1 text-text-soft hover:text-negative" title="Eliminar">
-                                        ✕
+                                        <XIcon />
                                     </button>
                                 </div>
                             </div>
@@ -127,7 +128,7 @@ export function DebtsClient({
                                                     : 'border-border text-text-soft'
                                             }`}
                                     >
-                                        {i.paid ? '✓' : i.number}
+                                        {i.paid ? <CheckIcon className="h-3.5 w-3.5" /> : i.number}
                                     </button>
                                 ))}
                             </div>

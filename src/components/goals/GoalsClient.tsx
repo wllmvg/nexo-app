@@ -5,6 +5,7 @@ import { GoalModal } from './GoalModal';
 import { GoalMovementModal } from './GoalMovementModal';
 import { deleteGoal } from '@/lib/actions/goals';
 import { formatCurrency } from '@/lib/format';
+import { PencilIcon, XIcon } from '@/components/icons';
 import type { Goal, Profile } from '@/lib/database.types';
 import type { GoalWithContributions } from '@/lib/data/goals';
 
@@ -71,10 +72,10 @@ export function GoalsClient({
                                 <div className="flex items-center gap-1.5">
                                     <span className="font-mono text-[15px] font-bold">{pct}%</span>
                                     <button onClick={() => setModalGoal(g)} className="p-1 text-text-soft hover:text-text" title="Editar">
-                                        ✎
+                                        <PencilIcon />
                                     </button>
                                     <button onClick={() => handleDelete(g.id)} className="p-1 text-text-soft hover:text-negative" title="Eliminar">
-                                        ✕
+                                        <XIcon />
                                     </button>
                                 </div>
                             </div>

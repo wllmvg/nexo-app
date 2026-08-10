@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useFormState, useFormStatus } from 'react-dom';
 import { createTransaction, updateTransaction, type ActionState } from '@/lib/actions/transactions';
 import { categoriesForType } from '@/lib/categories';
-import type { Account, Transaction, TxType } from '@/lib/database.types';
+import type { Account, Envelope, Transaction, TxType } from '@/lib/database.types';
 
 function SubmitButton({ label }: { label: string }) {
     const { pending } = useFormStatus();
@@ -31,10 +31,12 @@ function nowLocal() {
 export function TransactionModal({
     transaction,
     accounts,
+    envelopes,
     onClose,
 }: {
     transaction: Transaction | null;
     accounts: Account[];
+    envelopes: Envelope[];
     onClose: () => void;
 }) {
     const isEdit = !!transaction;
@@ -50,6 +52,24 @@ export function TransactionModal({
     const [category, setCategory] = useState<string>(transaction?.category ?? categoryKeys[0] ?? '');
     const subcatOptions = categories[category] ?? [];
     const [subcategory, setSubcategory] = useState(transaction?.subcategory ?? subcatOptions[0] ?? '');
+    const [accountId, setAccountId] = useState(transaction?.account_id ?? accounts[0]?.id ?? '');
+    const [envelopeId, setEnvelopeId] = useState(transaction?.envelope_id ?? '');
+
+    // Un apartado solo se puede usar para pagar algo de LA MISMA cuenta de la
+    // que salió esa plata al apartarla — si no, "Tienes" quedaría descuadrado
+    // (verías el gasto restado de una cuenta, pero el apartado que se supone
+    // que lo cubre estaría ligado a otra).
+    const matchingEnvelopes = envelopes.filter((e) => e.account_id === accountId);
+
+    useEffect(() => {
+        if (envelopeId && !matchingEnvelopes.some((e) => e.id === envelopeId)) setEnvelopeId('');
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [accountId]);
+
+    useEffect(() => {
+        if (type !== 'gasto') setEnvelopeId('');
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [type]);
 
     // Si cambia el tipo (Gasto/Ingreso), la categoría anterior puede no existir
     // en la nueva lista — se corrige sola en vez de dejar un valor inválido
@@ -131,7 +151,8 @@ export function TransactionModal({
                         <select
                             name="accountId"
                             required
-                            defaultValue={transaction?.account_id ?? accounts[0]?.id ?? ''}
+                            value={accountId}
+                            onChange={(e) => setAccountId(e.target.value)}
                             className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
                         >
                             {accounts.length === 0 && <option value="">Agrega una cuenta primero</option>}
@@ -140,6 +161,27 @@ export function TransactionModal({
                             ))}
                         </select>
                     </div>
+
+                    {type === 'gasto' && matchingEnvelopes.length > 0 && (
+                        <div>
+                            <label className="mb-1 block text-xs font-semibold text-text-soft">¿Sale de un apartado?</label>
+                            <select
+                                name="envelopeId"
+                                value={envelopeId}
+                                onChange={(e) => setEnvelopeId(e.target.value)}
+                                className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
+                            >
+                                <option value="">No, de la cuenta normal</option>
+                                {matchingEnvelopes.map((e) => (
+                                    <option key={e.id} value={e.id}>{e.name}</option>
+                                ))}
+                            </select>
+                            <p className="mt-1 text-[11px] text-text-soft">
+                                Si eliges uno, el gasto sale de ese apartado y no vuelve a restar de &quot;Tienes&quot; (ya se había
+                                descontado al apartarlo).
+                            </p>
+                        </div>
+                    )}
 
                     <div className="grid grid-cols-2 gap-3">
                         <div>

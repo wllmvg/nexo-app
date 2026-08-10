@@ -2,8 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import type { ComponentType } from 'react';
+import {
+  HomeIcon, ArrowLeftRightIcon, LandmarkIcon, CreditCardIcon, TargetIcon, PiggyBankIcon,
+  RepeatIcon, FlagIcon, UsersIcon, BarChartIcon, TrendingUpIcon, SettingsIcon,
+  EmojiOrIcon, AVATAR_ICON_MAP,
+} from '@/components/icons';
 
-export type NavItem = { href: string; label: string; icon: string };
+export type NavItem = { href: string; label: string; icon: ComponentType<{ className?: string }> };
 export type NavGroup = { label: string | null; items: NavItem[] };
 
 // Misma agrupación que NAV_GROUPS en el prototipo original — "Pagos
@@ -12,37 +18,38 @@ export type NavGroup = { label: string | null; items: NavItem[] };
 // Se exporta para que MobileNav.tsx reutilice la misma lista — nunca dos
 // fuentes de verdad para la navegación.
 export const NAV_GROUPS: NavGroup[] = [
-  { label: null, items: [{ href: '/dashboard', label: 'Inicio', icon: '🏠' }] },
+  { label: null, items: [{ href: '/dashboard', label: 'Inicio', icon: HomeIcon }] },
   {
     label: 'Dinero',
     items: [
-      { href: '/transacciones', label: 'Transacciones', icon: '💸' },
-      { href: '/cuentas', label: 'Cuentas', icon: '🏦' },
-      { href: '/tarjetas', label: 'Tarjetas', icon: '💳' },
+      { href: '/transacciones', label: 'Transacciones', icon: ArrowLeftRightIcon },
+      { href: '/cuentas', label: 'Cuentas', icon: LandmarkIcon },
+      { href: '/tarjetas', label: 'Tarjetas', icon: CreditCardIcon },
     ],
   },
   {
     label: 'Planificación',
     items: [
-      { href: '/presupuestos', label: 'Presupuestos', icon: '🎯' },
-      { href: '/deudas', label: 'Pagos recurrentes', icon: '🔁' },
+      { href: '/presupuestos', label: 'Presupuestos', icon: TargetIcon },
+      { href: '/ahorro', label: 'Ahorro', icon: PiggyBankIcon },
+      { href: '/deudas', label: 'Pagos recurrentes', icon: RepeatIcon },
     ],
   },
   {
     label: 'Pareja',
     items: [
-      { href: '/metas', label: 'Metas', icon: '🐷' },
-      { href: '/gastos-compartidos', label: 'Gastos compartidos', icon: '🤝' },
+      { href: '/metas', label: 'Metas', icon: FlagIcon },
+      { href: '/gastos-compartidos', label: 'Gastos compartidos', icon: UsersIcon },
     ],
   },
   {
     label: 'Análisis',
     items: [
-      { href: '/reportes', label: 'Reportes', icon: '📊' },
-      { href: '/tendencias', label: 'Tendencias', icon: '📈' },
+      { href: '/reportes', label: 'Reportes', icon: BarChartIcon },
+      { href: '/tendencias', label: 'Tendencias', icon: TrendingUpIcon },
     ],
   },
-  { label: null, items: [{ href: '/configuracion', label: 'Configuración', icon: '⚙️' }] },
+  { label: null, items: [{ href: '/configuracion', label: 'Configuración', icon: SettingsIcon }] },
 ];
 
 // Igual criterio que LINKED_ONLY_VIEWS en el prototipo: Metas y Gastos
@@ -68,7 +75,7 @@ export function Sidebar({ appName, mark, linked }: { appName: string; mark: stri
     <aside className="hidden w-[230px] shrink-0 flex-col gap-1 overflow-y-auto border-r border-border bg-surface p-4 md:flex">
       <div className="mb-6 flex items-center gap-2.5 px-2 font-display text-lg font-semibold">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm text-surface">
-          {mark}
+          <EmojiOrIcon value={mark} map={AVATAR_ICON_MAP} className="h-4 w-4" />
         </span>
         <span>{appName}</span>
       </div>
@@ -89,7 +96,7 @@ export function Sidebar({ appName, mark, linked }: { appName: string; mark: stri
                 className={`flex items-center gap-2.5 rounded-sm px-3 py-2.5 text-sm font-medium ${active ? 'bg-surface-alt text-text' : 'text-text-soft hover:text-text'
                   }`}
               >
-                <span className="text-base leading-none">{item.icon}</span>
+                <item.icon className="h-[18px] w-[18px] shrink-0" />
                 {item.label}
               </Link>
             );

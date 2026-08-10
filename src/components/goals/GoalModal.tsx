@@ -56,7 +56,7 @@ export function GoalModal({ goal, onClose }: { goal: Goal | null; onClose: () =>
                             min="0.01"
                             required
                             defaultValue={goal?.target}
-                            placeholder="0.00"
+                            placeholder="0"
                             className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
                         />
                     </div>

@@ -3,11 +3,11 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { TransactionModal } from '@/components/transactions/TransactionModal';
-import type { Account } from '@/lib/database.types';
+import type { Account, Envelope } from '@/lib/database.types';
 
 // Vive en el layout autenticado (no en la página de Transacciones), así que
 // aparece en cualquier pantalla de la app — Dashboard, Cuentas, Deudas, etc.
-export function GlobalAddButton({ accounts }: { accounts: Account[] }) {
+export function GlobalAddButton({ accounts, envelopes }: { accounts: Account[]; envelopes: Envelope[] }) {
     const [open, setOpen] = useState(false);
     const router = useRouter();
 
@@ -30,7 +30,9 @@ export function GlobalAddButton({ accounts }: { accounts: Account[] }) {
             >
                 +
             </button>
-            {open && <TransactionModal transaction={null} accounts={accounts} onClose={handleClose} />}
+            {open && (
+                <TransactionModal transaction={null} accounts={accounts} envelopes={envelopes} onClose={handleClose} />
+            )}
         </>
     );
 }

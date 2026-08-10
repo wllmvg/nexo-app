@@ -76,7 +76,7 @@ export function ReminderModal({
                                 min="0.01"
                                 required
                                 defaultValue={reminder?.amount}
-                                placeholder="0.00"
+                                placeholder="0"
                                 className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
                             />
                         </div>

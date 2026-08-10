@@ -2,7 +2,10 @@
 
 import { useState } from 'react';
 import { logOut } from '@/lib/actions/auth';
+import { BellIcon, XIcon, AlertTriangleIcon, AlertCircleIcon, EmojiOrIcon, AVATAR_ICON_MAP } from '@/components/icons';
 import type { Notification } from '@/lib/data/notifications';
+
+const NOTIF_ICONS = { alert: AlertTriangleIcon, warning: AlertCircleIcon, bell: BellIcon };
 
 export function Topbar({
   name,
@@ -40,7 +43,7 @@ export function Topbar({
           onClick={() => { setNotifOpen((v) => !v); setProfileOpen(false); }}
           className="relative flex h-[38px] w-[38px] items-center justify-center rounded-full border border-border bg-surface text-base"
         >
-          🔔
+          <BellIcon className="h-[18px] w-[18px]" />
           {visible.length > 0 && (
             <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-negative px-1 text-[10px] font-bold text-white">
               {visible.length}
@@ -56,19 +59,22 @@ export function Topbar({
             {visible.length === 0 ? (
               <p className="p-4 text-center text-sm text-text-soft">Todo al día — nada pendiente.</p>
             ) : (
-              visible.map((n) => (
-                <div key={n.id} className="flex items-start gap-2.5 border-b border-border px-4 py-3 last:border-b-0">
-                  <span className="text-base leading-none">{n.icon}</span>
-                  <span className="flex-1 text-[13px] leading-snug">{n.text}</span>
-                  <button
-                    onClick={() => dismiss(n.id)}
-                    className="shrink-0 p-0.5 text-text-soft hover:text-text"
-                    title="Descartar"
-                  >
-                    ✕
-                  </button>
-                </div>
-              ))
+              visible.map((n) => {
+                const NotifIcon = NOTIF_ICONS[n.icon];
+                return (
+                  <div key={n.id} className="flex items-start gap-2.5 border-b border-border px-4 py-3 last:border-b-0">
+                    <NotifIcon className={`h-[18px] w-[18px] shrink-0 ${n.level === 'alert' ? 'text-negative' : 'text-[#c8912a]'}`} />
+                    <span className="flex-1 text-[13px] leading-snug">{n.text}</span>
+                    <button
+                      onClick={() => dismiss(n.id)}
+                      className="shrink-0 p-0.5 text-text-soft hover:text-text"
+                      title="Descartar"
+                    >
+                      <XIcon />
+                    </button>
+                  </div>
+                );
+              })
             )}
           </div>
         )}
@@ -81,7 +87,7 @@ export function Topbar({
           className="flex items-center gap-2 rounded-full border border-border bg-surface py-1 pl-1 pr-3.5"
         >
           <span className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-primary text-[13px] text-surface">
-            {mark}
+            <EmojiOrIcon value={mark} map={AVATAR_ICON_MAP} className="h-4 w-4" />
           </span>
           <span className="text-[13.5px] font-semibold">{name}</span>
         </button>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { CheckIcon } from '@/components/icons';
 
 // Reemplaza el toggle "vincular/desvincular" del prototipo — acá el vínculo
 // es real (una segunda cuenta de verdad se unió con este código), así que
@@ -45,9 +46,9 @@ export function LinkSection({
                             type="button"
                             onClick={copy}
                             disabled={!inviteCode}
-                            className="rounded-sm bg-primary px-4 py-2.5 text-sm font-semibold text-surface disabled:opacity-60"
+                            className="flex items-center gap-1.5 rounded-sm bg-primary px-4 py-2.5 text-sm font-semibold text-surface disabled:opacity-60"
                         >
-                            {copied ? '✓ Copiado' : 'Copiar'}
+                            {copied ? <><CheckIcon className="h-4 w-4" /> Copiado</> : 'Copiar'}
                         </button>
                     </div>
                 </div>

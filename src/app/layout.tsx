@@ -14,9 +14,23 @@ export const metadata: Metadata = {
   description: 'Finanzas personales y de pareja',
 };
 
+// Corre antes del primer paint (bloqueante, en <head>) para que el modo
+// claro/oscuro esté listo sin parpadeo: usa lo guardado en localStorage si la
+// persona ya lo cambió a mano desde Configuración, si no sigue el sistema.
+const COLOR_MODE_SCRIPT = `(function(){
+  try {
+    var saved = localStorage.getItem('colorScheme');
+    var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.setAttribute('data-mode', dark ? 'dark' : 'light');
+  } catch (e) {}
+})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`${fredoka.variable} ${quicksand.variable} ${spaceMono.variable}`}>
+    <html lang="es" suppressHydrationWarning className={`${fredoka.variable} ${quicksand.variable} ${spaceMono.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: COLOR_MODE_SCRIPT }} />
+      </head>
       <body>{children}</body>
     </html>
   );

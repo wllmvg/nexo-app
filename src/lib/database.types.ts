@@ -3,7 +3,9 @@
 // el generado real (queda más preciso y se mantiene solo):
 //   npx supabase gen types typescript --project-id TU_PROJECT_ID > src/lib/database.types.ts
 
-export type Theme = 'sylveon' | 'minimal' | 'together' | 'spider' | 'kitty';
+export type Theme =
+    | 'sylveon' | 'minimal' | 'together' | 'spider' | 'kitty'
+    | 'lavanda' | 'bloom' | 'aurora' | 'nocturno' | 'carbono' | 'oceano';
 export type AccountType = 'debito' | 'credito';
 export type TxType = 'gasto' | 'ingreso';
 export type BudgetPeriod = 'mensual' | 'semanal';
@@ -12,6 +14,7 @@ export type ReminderFrequency = 'mensual' | 'unica';
 export type GoalMovementType = 'aporte' | 'retiro';
 export type IncomeFrequency = 'mensual' | 'quincenal' | 'semanal';
 export type CurrencyDecimals = 0 | 2;
+export type EnvelopeKind = 'ahorro' | 'presupuesto';
 
 export interface Household {
   id: string;
@@ -58,6 +61,18 @@ export interface Transaction {
   description: string;
   tags: string[];
   attachments: unknown[];
+  envelope_id: string | null;
+  created_at: string;
+}
+
+export interface Envelope {
+  id: string;
+  profile_id: string;
+  account_id: string;
+  name: string;
+  kind: EnvelopeKind;
+  budget_id: string | null;
+  balance: number;
   created_at: string;
 }
 
@@ -168,6 +183,7 @@ export interface Database {
       goals: Table<Goal>;
       goal_contributions: Table<GoalContribution>;
       income_sources: Table<IncomeSource>;
+      envelopes: Table<Envelope>;
     };
     Views: {
       household_status: { Row: { household_id: string; member_count: number; linked: boolean }; Relationships: [] };
