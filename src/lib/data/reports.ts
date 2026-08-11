@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { TRANSFER_CATEGORY } from '@/lib/categories';
 
 export type ReportData = {
     income: number;
@@ -24,7 +25,7 @@ export async function getReportData(profileId: string, monthStr: string): Promis
     const { start, end } = monthRangeFor(monthStr);
 
     const [{ data: txs }, { data: accounts }, { data: budgets }, { data: debts }] = await Promise.all([
-        supabase.from('transactions').select('*').eq('profile_id', profileId).gte('date', start).lt('date', end),
+        supabase.from('transactions').select('*').eq('profile_id', profileId).neq('category', TRANSFER_CATEGORY).gte('date', start).lt('date', end),
         supabase.from('accounts').select('id, name, icon').eq('profile_id', profileId),
         supabase.from('budgets').select('*').eq('profile_id', profileId).eq('period', 'mensual'),
         supabase.from('debts').select('id, title').eq('profile_id', profileId),

@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { TRANSFER_CATEGORY } from '@/lib/categories';
 import type { Transaction } from '@/lib/database.types';
 
 export type MonthTrend = {
@@ -36,6 +37,7 @@ export async function getTrendsData(profileId: string): Promise<TrendsResult> {
         .from('transactions')
         .select('*')
         .eq('profile_id', profileId)
+        .neq('category', TRANSFER_CATEGORY)
         .gte('date', earliest)
         .order('date', { ascending: false });
 

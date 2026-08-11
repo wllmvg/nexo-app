@@ -4,6 +4,7 @@
 // lib/categories.ts siguen siendo emoji real — no hay picker para esos, son
 // una taxonomía fija.
 import type { ComponentType, SVGProps } from 'react';
+import { TRANSFER_CATEGORY } from '@/lib/categories';
 
 type IconProps = SVGProps<SVGSVGElement>;
 
@@ -279,6 +280,7 @@ export const CATEGORY_ICON_MAP: Record<string, ComponentType<IconProps>> = {
     Freelance: LaptopIcon,
     Regalo: GiftIcon,
     'Otro ingreso': WalletIcon,
+    [TRANSFER_CATEGORY]: ArrowLeftRightIcon,
 };
 
 // ---- helper para pickers: valor guardado puede ser un emoji mapeado (se

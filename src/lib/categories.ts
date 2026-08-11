@@ -26,6 +26,15 @@ export function categoriesForType(type: 'gasto' | 'ingreso'): Record<string, str
     return type === 'ingreso' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
 }
 
+// Categoría reservada para las dos patas (gasto+ingreso) que genera una
+// transferencia entre cuentas propias — a propósito NO vive en
+// EXPENSE_CATEGORIES/INCOME_CATEGORIES (no debe poder elegirse a mano en un
+// movimiento normal ni aparecer como opción de presupuesto). Se usa también
+// para excluir transferencias de los totales de ingresos/gastos del período
+// (dashboard, reportes, tendencias) — mover plata entre tus cuentas no es ni
+// ingreso ni gasto real.
+export const TRANSFER_CATEGORY = 'Transferencia';
+
 // Paleta corta para el selector de color al crear una cuenta.
 export const ACCOUNT_COLORS = [
     '#ef93c4', '#8b9ef0', '#57b98c', '#caa25d', '#d8d0bd', '#c98a8a', '#dd6fa8', '#9ecca7',

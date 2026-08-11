@@ -41,11 +41,16 @@ const config: Config = {
         scaleIn: { from: { opacity: '0', transform: 'scale(.96)' }, to: { opacity: '1', transform: 'scale(1)' } },
         slideUp: { from: { transform: 'translateY(100%)' }, to: { transform: 'translateY(0)' } },
       },
+      // Sin fill-mode "both": el transform final (translateY(0)/scale(1)) no
+      // debe persistir después de terminar — un transform activo en un
+      // ancestro vuelve a ese ancestro el punto de referencia de sus
+      // descendientes position:fixed (en vez del viewport), lo que rompía el
+      // tooltip de WeekExpensesCard (posicionado con clientX/clientY).
       animation: {
-        'fade-in': 'fadeIn .2s ease both',
-        'fade-in-up': 'fadeInUp .25s ease both',
-        'scale-in': 'scaleIn .18s cubic-bezier(.2,.8,.2,1) both',
-        'slide-up': 'slideUp .22s cubic-bezier(.2,.8,.2,1) both',
+        'fade-in': 'fadeIn .2s ease',
+        'fade-in-up': 'fadeInUp .25s ease',
+        'scale-in': 'scaleIn .18s cubic-bezier(.2,.8,.2,1)',
+        'slide-up': 'slideUp .22s cubic-bezier(.2,.8,.2,1)',
       },
     },
   },

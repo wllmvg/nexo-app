@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
+import { TRANSFER_CATEGORY } from '@/lib/categories';
 import type { TxType } from '@/lib/database.types';
 
 export type ActionState = { error: string } | null;
@@ -136,6 +137,56 @@ export async function updateTransaction(_prevState: ActionState, formData: FormD
     if (error) return { error: error.message };
 
     revalidateTxPaths();
+    return null;
+}
+
+// Mover plata entre dos cuentas propias — dos transacciones (gasto en el
+// origen, ingreso en el destino) para que apply_transaction_balance() ajuste
+// ambos saldos sola, igual que cualquier otro movimiento. Categoría
+// TRANSFER_CATEGORY marca ambas patas para poder excluirlas de los totales
+// de ingresos/gastos del período (ver getMonthTotals, getReportData,
+// getTrendsData) — mover plata entre tus propias cuentas no es ni ingreso ni
+// gasto real, y contarlo como ambos infla las dos cifras sin motivo.
+export async function transferBetweenAccounts(_prevState: ActionState, formData: FormData): Promise<ActionState> {
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return { error: 'Tu sesión expiró. Vuelve a entrar.' };
+
+    const fromAccountId = String(formData.get('fromAccountId') ?? '');
+    const toAccountId = String(formData.get('toAccountId') ?? '');
+    const amountRaw = parseFloat(String(formData.get('amount') ?? '0')) || 0;
+    const date = String(formData.get('date') ?? '');
+
+    if (!fromAccountId || !toAccountId || amountRaw <= 0 || !date) {
+        return { error: 'Completa cuenta de origen, destino, monto y fecha.' };
+    }
+    if (fromAccountId === toAccountId) return { error: 'Elige dos cuentas distintas.' };
+
+    const { data: accounts } = await supabase
+        .from('accounts')
+        .select('id, name')
+        .eq('profile_id', user.id)
+        .in('id', [fromAccountId, toAccountId]);
+    const from = accounts?.find((a) => a.id === fromAccountId);
+    const to = accounts?.find((a) => a.id === toAccountId);
+    if (!from || !to) return { error: 'Elige cuentas tuyas.' };
+
+    const time = new Date().toTimeString().slice(0, 5);
+    const { error } = await supabase.from('transactions').insert([
+        {
+            profile_id: user.id, account_id: fromAccountId, type: 'gasto', category: TRANSFER_CATEGORY,
+            subcategory: '', amount: -amountRaw, date, time, description: `Transferencia a ${to.name}`, tags: ['transferencia'],
+        },
+        {
+            profile_id: user.id, account_id: toAccountId, type: 'ingreso', category: TRANSFER_CATEGORY,
+            subcategory: '', amount: amountRaw, date, time, description: `Transferencia desde ${from.name}`, tags: ['transferencia'],
+        },
+    ]);
+    if (error) return { error: error.message };
+
+    revalidateTxPaths();
+    revalidatePath('/reportes');
+    revalidatePath('/tendencias');
     return null;
 }
 

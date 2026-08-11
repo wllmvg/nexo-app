@@ -3,10 +3,10 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { AccountModal } from './AccountModal';
+import { TransferModal } from './TransferModal';
 import { deleteAccount } from '@/lib/actions/accounts';
 import { formatCurrency } from '@/lib/format';
-import { accountsBreakdownText } from '@/lib/accounts-utils';
-import { PencilIcon, XIcon, EmojiOrIcon, ACCOUNT_ICON_MAP } from '@/components/icons';
+import { PencilIcon, XIcon, ArrowLeftRightIcon, EmojiOrIcon, ACCOUNT_ICON_MAP } from '@/components/icons';
 import type { Account, Envelope, Profile } from '@/lib/database.types';
 
 export function AccountsClient({
@@ -19,13 +19,13 @@ export function AccountsClient({
     profile: Profile;
 }) {
     const [modalAccount, setModalAccount] = useState<Account | null | 'new'>(null);
+    const [transferOpen, setTransferOpen] = useState(false);
     const fmt = (n: number) => formatCurrency(n, profile);
 
     const envelopesTotal = envelopes.reduce((s, e) => s + Number(e.balance), 0);
     const tienesRaw = accounts.filter((a) => a.balance > 0).reduce((s, a) => s + a.balance, 0);
     const tienes = Math.max(0, tienesRaw - envelopesTotal);
     const debes = accounts.filter((a) => a.balance < 0).reduce((s, a) => s + Math.abs(a.balance), 0);
-    const tienesBreakdown = accountsBreakdownText(accounts, envelopes, fmt);
 
     async function handleDelete(id: string) {
         if (!confirm('¿Eliminar esta cuenta? También se borran sus movimientos.')) return;
@@ -39,19 +39,28 @@ export function AccountsClient({
                     <h1 className="font-display text-2xl font-semibold">Cuentas</h1>
                     <p className="text-sm text-text-soft">De dónde viene y hacia dónde va tu dinero</p>
                 </div>
-                <button
-                    onClick={() => setModalAccount('new')}
-                    className="rounded-sm bg-primary px-4 py-2.5 text-sm font-semibold text-surface"
-                >
-                    + Agregar cuenta
-                </button>
+                <div className="flex gap-2">
+                    {accounts.length >= 2 && (
+                        <button
+                            onClick={() => setTransferOpen(true)}
+                            className="flex items-center gap-1.5 rounded-sm border border-border bg-surface px-4 py-2.5 text-sm font-semibold"
+                        >
+                            <ArrowLeftRightIcon className="h-4 w-4" /> Transferir
+                        </button>
+                    )}
+                    <button
+                        onClick={() => setModalAccount('new')}
+                        className="rounded-sm bg-primary px-4 py-2.5 text-sm font-semibold text-surface"
+                    >
+                        + Agregar cuenta
+                    </button>
+                </div>
             </div>
 
             <div className="mb-4 grid grid-cols-2 gap-4">
                 <div className="rounded bg-surface border border-border p-5 shadow">
                     <h3 className="mb-3 text-[12.5px] font-semibold uppercase tracking-wide text-text-soft">Tienes</h3>
                     <div className="font-mono text-2xl font-bold text-positive">{fmt(tienes)}</div>
-                    {tienesBreakdown && <p className="mt-2 text-[11px] text-text-soft">{tienesBreakdown}</p>}
                     {envelopesTotal > 0 && (
                         <p className="mt-1 text-[11px] text-text-soft">
                             No incluye {fmt(envelopesTotal)} que tienes{' '}
@@ -101,6 +110,7 @@ export function AccountsClient({
             {modalAccount !== null && (
                 <AccountModal account={modalAccount === 'new' ? null : modalAccount} onClose={() => setModalAccount(null)} />
             )}
+            {transferOpen && <TransferModal accounts={accounts} onClose={() => setTransferOpen(false)} />}
         </div>
     );
 }

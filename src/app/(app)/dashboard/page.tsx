@@ -4,10 +4,10 @@ import { getAccounts, getMonthTotals, getRecentTransactions, getBudgetsWithSpent
 import { getEnvelopes } from '@/lib/data/envelopes';
 import { getGoalsWithContributions } from '@/lib/data/goals';
 import { formatCurrency } from '@/lib/format';
-import { accountsBreakdownText } from '@/lib/accounts-utils';
 import { goalBalance, nearestGoal } from '@/lib/goals-utils';
 import { StatCard } from '@/components/dashboard/StatCard';
 import { Donut } from '@/components/dashboard/Donut';
+import { WeekExpensesCard } from '@/components/dashboard/WeekExpensesCard';
 import { TargetIcon, ReceiptIcon, FlagIcon, EmojiOrIcon, ACCOUNT_ICON_MAP } from '@/components/icons';
 
 export default async function DashboardPage() {
@@ -35,12 +35,10 @@ export default async function DashboardPage() {
   const debes = accounts.filter((a) => a.balance < 0).reduce((s, a) => s + Math.abs(a.balance), 0);
   const totalSaved = envelopes.filter((e) => e.kind === 'ahorro').reduce((s, e) => s + Number(e.balance), 0);
   const fmt = (n: number) => formatCurrency(n, profile);
-  const tienesBreakdown = accountsBreakdownText(accounts, envelopes, fmt);
 
   const goal = nearestGoal(goals);
   const goalTotal = goal ? goalBalance(goal.contributions) : 0;
   const goalPct = goal ? Math.min(100, Math.round((goalTotal / goal.target) * 100)) : 0;
-  const weekMax = Math.max(1, ...weekExpenses.map((d) => d.amount));
 
   return (
     <div>
@@ -53,7 +51,7 @@ export default async function DashboardPage() {
 
       <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Link href="/cuentas" className="block transition-transform hover:-translate-y-0.5">
-          <StatCard title="Tienes" value={fmt(tienes)} tone="positive" sub={tienesBreakdown ?? undefined} />
+          <StatCard title="Tienes" value={fmt(tienes)} tone="positive" />
         </Link>
         <Link href="/deudas" className="block transition-transform hover:-translate-y-0.5">
           <StatCard title="Debes" value={fmt(debes)} tone="negative" />
@@ -163,27 +161,7 @@ export default async function DashboardPage() {
         )}
 
         {/* Últimos 7 días */}
-        <div className="rounded bg-surface border border-border p-5 shadow">
-          <h3 className="mb-3 text-[12.5px] font-semibold uppercase tracking-wide text-text-soft">Últimos 7 días</h3>
-          <div className="mb-1 font-mono text-lg font-bold text-negative">
-            {fmt(-weekExpenses.reduce((s, d) => s + d.amount, 0))}
-          </div>
-          <div className="flex h-11 items-end gap-1.5">
-            {weekExpenses.map((d) => (
-              <div
-                key={d.date}
-                className="flex-1 rounded-t-sm bg-negative opacity-55"
-                style={{ height: `${Math.max(4, (d.amount / weekMax) * 100)}%` }}
-                title={`${d.label} · ${fmt(-d.amount)}`}
-              />
-            ))}
-          </div>
-          <div className="mt-1 flex gap-1.5">
-            {weekExpenses.map((d) => (
-              <span key={d.date} className="flex-1 text-center text-[10px] text-text-soft">{d.label}</span>
-            ))}
-          </div>
-        </div>
+        <WeekExpensesCard data={weekExpenses} profile={profile} />
       </div>
 
       {/* Últimos movimientos */}
