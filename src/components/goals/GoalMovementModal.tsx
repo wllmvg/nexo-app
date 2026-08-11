@@ -26,8 +26,8 @@ export function GoalMovementModal({ goal, onClose }: { goal: GoalWithContributio
     }
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4">
-            <div className="w-full max-w-sm rounded bg-surface border border-border p-6">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4 animate-fade-in">
+            <div className="w-full max-w-sm rounded bg-surface border border-border p-6 animate-scale-in">
                 <h2 className="mb-4 font-display text-lg font-semibold">{goal.name}</h2>
 
                 <div className="mb-4 flex gap-2 rounded-sm bg-surface-alt p-1">

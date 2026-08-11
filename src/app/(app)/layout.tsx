@@ -8,6 +8,7 @@ import { Sidebar } from '@/components/layout/Sidebar';
 import { Topbar } from '@/components/layout/Topbar';
 import { MobileNav } from '@/components/layout/MobileNav';
 import { GlobalAddButton } from '@/components/layout/GlobalAddButton';
+import { PageTransition } from '@/components/layout/PageTransition';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, profile } = await getCurrentUserAndProfile();
@@ -29,7 +30,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <Sidebar appName={profile.app_name} mark={profile.mark} linked={linked} />
       <main className="flex-1 min-w-0 px-4 pb-24 pt-7 md:px-8 md:pb-8">
         <Topbar name={profile.name} mark={profile.mark} notifications={notifications} />
-        {children}
+        <PageTransition>{children}</PageTransition>
       </main>
       <MobileNav linked={linked} />
       <GlobalAddButton accounts={accounts} envelopes={envelopes} />

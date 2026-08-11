@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="nexoBlue" x1="15" y1="13" x2="15" y2="33" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4E9BFA" />
+      <stop offset="1" stop-color="#1D4FD8" />
+    </linearGradient>
+    <linearGradient id="nexoDiag" x1="15" y1="13" x2="34" y2="35" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2F6FEB" />
+      <stop offset="1" stop-color="#14C99A" />
+    </linearGradient>
+    <linearGradient id="nexoDot" x1="29" y1="8" x2="43" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#34E0B0" />
+      <stop offset="1" stop-color="#0FBF8F" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="44" height="44" rx="12" fill="#fff" />
+  <line x1="15" y1="13" x2="15" y2="33" stroke="url(#nexoBlue)" stroke-width="8" stroke-linecap="round" />
+  <line x1="15" y1="13" x2="34" y2="35" stroke="url(#nexoDiag)" stroke-width="8" stroke-linecap="round" />
+  <circle cx="36" cy="15" r="7" fill="url(#nexoDot)" />
+</svg>

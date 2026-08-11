@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useFormState, useFormStatus } from 'react-dom';
 import Link from 'next/link';
 import { signUp } from '@/lib/actions/auth';
-import { HeartIcon } from '@/components/icons';
+import { NexoMarkIcon, ChevronLeftIcon } from '@/components/icons';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -24,9 +24,12 @@ export default function SignupPage() {
   const [state, formAction] = useFormState(signUp, null);
 
   return (
-    <div data-theme="sylveon" className="flex min-h-screen flex-col items-center justify-center px-4 py-10">
-      <Link href="/" className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-surface">
-        <HeartIcon className="h-5 w-5" />
+    <div data-theme="sylveon" className="force-light animate-fade-in-up relative flex min-h-screen flex-col items-center justify-center px-4 py-10">
+      <Link href="/" className="absolute left-4 top-4 flex items-center gap-1 text-sm font-semibold text-text-soft hover:text-text">
+        <ChevronLeftIcon className="h-4 w-4" /> Volver
+      </Link>
+      <Link href="/" className="mb-4">
+        <NexoMarkIcon className="h-14 w-14" />
       </Link>
       <div className="w-full max-w-sm rounded bg-surface p-7 shadow border border-border">
         <h1 className="mb-1 text-center font-display text-xl font-semibold">Crea tu cuenta</h1>
@@ -41,14 +44,14 @@ export default function SignupPage() {
             onClick={() => setMode('crear')}
             className={`flex-1 rounded-sm py-2 text-sm font-semibold ${mode === 'crear' ? 'bg-primary text-surface' : 'text-text-soft'}`}
           >
-            Crear hogar
+            Personal
           </button>
           <button
             type="button"
             onClick={() => setMode('unirse')}
             className={`flex-1 rounded-sm py-2 text-sm font-semibold ${mode === 'unirse' ? 'bg-primary text-surface' : 'text-text-soft'}`}
           >
-            Unirme con código
+            En pareja
           </button>
         </div>
 

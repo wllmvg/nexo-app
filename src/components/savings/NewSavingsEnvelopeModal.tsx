@@ -28,8 +28,8 @@ export function NewSavingsEnvelopeModal({ accounts, onClose }: { accounts: Accou
     }, [state, onClose]);
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4">
-            <div className="w-full max-w-sm rounded bg-surface border border-border p-6">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4 animate-fade-in">
+            <div className="w-full max-w-sm rounded bg-surface border border-border p-6 animate-scale-in">
                 <h2 className="mb-2 font-display text-lg font-semibold">Nuevo apartado de ahorro</h2>
                 <p className="mb-4 text-sm text-text-soft">
                     El dinero que le pongas deja de contar en &quot;Tienes&quot; — sigue en tu cuenta, solo queda reservado.

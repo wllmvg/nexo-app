@@ -52,7 +52,7 @@ export function Topbar({
         </button>
 
         {notifOpen && (
-          <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-72 rounded-sm border border-border bg-surface shadow max-h-[70vh] overflow-y-auto">
+          <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-72 max-w-[88vw] rounded-sm border border-border bg-surface shadow max-h-[70vh] overflow-y-auto animate-scale-in origin-top-right">
             <div className="border-b border-border px-4 py-3 text-xs font-semibold uppercase tracking-wide text-text-soft">
               Notificaciones
             </div>
@@ -93,7 +93,7 @@ export function Topbar({
         </button>
 
         {profileOpen && (
-          <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-52 rounded-sm border border-border bg-surface p-2 shadow">
+          <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-52 max-w-[88vw] rounded-sm border border-border bg-surface p-2 shadow animate-scale-in origin-top-right">
             <form action={logOut}>
               <button
                 type="submit"

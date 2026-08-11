@@ -58,11 +58,11 @@ export function MobileNav({ linked }: { linked: boolean }) {
 
       {openGroup && (
         <div
-          className="fixed inset-0 z-50 flex items-end bg-black/50 md:hidden"
+          className="fixed inset-0 z-50 flex items-end bg-black/50 md:hidden animate-fade-in"
           onClick={() => setOpenGroupIdx(null)}
         >
           <div
-            className="w-full rounded-t-lg border-t border-border bg-surface p-2 pb-[calc(env(safe-area-inset-bottom,0px)+10px)]"
+            className="w-full rounded-t-lg border-t border-border bg-surface p-2 pb-[calc(env(safe-area-inset-bottom,0px)+10px)] animate-slide-up"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mx-auto mb-2 mt-1.5 h-1 w-10 rounded-full bg-border" />

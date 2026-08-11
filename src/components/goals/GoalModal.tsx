@@ -29,8 +29,8 @@ export function GoalModal({ goal, onClose }: { goal: Goal | null; onClose: () =>
     }, [state, onClose]);
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4">
-            <div className="my-8 w-full max-w-sm rounded bg-surface border border-border p-6">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4 animate-fade-in">
+            <div className="my-8 w-full max-w-sm rounded bg-surface border border-border p-6 animate-scale-in">
                 <h2 className="mb-4 font-display text-lg font-semibold">{isEdit ? 'Editar meta' : 'Nueva meta'}</h2>
 
                 <form action={formAction} onSubmit={() => { justSubmitted.current = true; }} className="space-y-4">

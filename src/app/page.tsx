@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getCurrentUserAndProfile } from '@/lib/data/profile';
 import {
-  HeartIcon, UsersIcon, LandmarkIcon, TargetIcon, PiggyBankIcon, RepeatIcon, BarChartIcon,
+  NexoMarkIcon, UsersIcon, LandmarkIcon, TargetIcon, PiggyBankIcon, RepeatIcon, BarChartIcon,
   UserIcon, ArrowLeftRightIcon, AlertCircleIcon, ReceiptIcon, FlagIcon,
 } from '@/components/icons';
 
@@ -34,20 +34,18 @@ export default async function LandingPage() {
   if (user) redirect('/dashboard');
 
   return (
-    <div data-theme="sylveon">
+    <div data-theme="sylveon" className="force-light animate-fade-in-up">
       <header className="sticky top-0 z-40 border-b border-border bg-surface/90 px-4 py-3 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between">
-          <div className="flex items-center gap-2 font-display text-lg font-semibold">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-surface">
-              <HeartIcon className="h-4 w-4" />
-            </span>
+        <div className="mx-auto flex max-w-5xl items-center">
+          <div className="flex flex-1 items-center gap-2 font-display text-lg font-semibold">
+            <NexoMarkIcon className="h-8 w-8" />
             Nexo
           </div>
-          <nav className="hidden items-center gap-6 text-sm font-medium text-text-soft sm:flex">
+          <nav className="hidden shrink-0 items-center gap-6 text-sm font-medium text-text-soft sm:flex">
             <a href="#como-funciona" className="hover:text-text">Cómo funciona</a>
             <a href="#funciones" className="hover:text-text">Funciones</a>
           </nav>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-1 items-center justify-end gap-2">
             <Link href="/login" className="rounded-sm px-3 py-2 text-sm font-semibold text-text-soft hover:text-text">
               Iniciar sesión
             </Link>
@@ -96,7 +94,7 @@ export default async function LandingPage() {
         </section>
 
         {/* Cómo funciona */}
-        <section id="como-funciona" className="py-14">
+        <section id="como-funciona" className="scroll-mt-20 py-14">
           <h2 className="mb-8 text-center font-display text-2xl font-semibold">Cómo funciona</h2>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map(({ Icon, title, desc }, i) => (
@@ -113,7 +111,7 @@ export default async function LandingPage() {
         </section>
 
         {/* Funciones */}
-        <section id="funciones" className="py-14">
+        <section id="funciones" className="scroll-mt-20 py-14">
           <h2 className="mb-8 text-center font-display text-2xl font-semibold">Todo lo que necesitas para ordenar tu plata</h2>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {FEATURES.map(({ Icon, label, desc }) => (

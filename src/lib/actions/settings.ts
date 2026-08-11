@@ -74,3 +74,55 @@ export async function updateCurrency(_prevState: ActionState, formData: FormData
     revalidateAll();
     return null;
 }
+
+// Para quien creó su cuenta como "Personal" y quiere vincularse después — el
+// mismo código que se pide en el signup, pero desde Configuración. Solo
+// mueve el household_id de ESTE perfil; las cuentas/transacciones (privadas,
+// por profile_id) no se tocan.
+export async function joinHousehold(_prevState: ActionState, formData: FormData): Promise<ActionState> {
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return { error: 'Tu sesión expiró. Vuelve a entrar.' };
+
+    const inviteCode = String(formData.get('inviteCode') ?? '').trim().toUpperCase();
+    if (!inviteCode) return { error: 'Ingresa un código de invitación.' };
+
+    const { data: profile } = await supabase.from('profiles').select('household_id').eq('id', user.id).single();
+    if (!profile) return { error: 'No se pudo determinar tu perfil.' };
+
+    const { data: status } = await supabase
+        .from('household_status')
+        .select('linked')
+        .eq('household_id', profile.household_id)
+        .maybeSingle();
+    if (status?.linked) return { error: 'Ya estás vinculado con alguien — desvincúlate primero.' };
+
+    const { data: foundId, error: findError } = await supabase.rpc('find_household_by_invite_code', { code: inviteCode });
+    if (findError || !foundId) return { error: 'Ese código de invitación no existe. Revísalo con tu pareja.' };
+    if (foundId === profile.household_id) return { error: 'Ese ya es tu propio código.' };
+
+    const { error } = await supabase.from('profiles').update({ household_id: foundId }).eq('id', user.id);
+    if (error) return { error: error.message };
+
+    revalidateAll();
+    return null;
+}
+
+// Desvincularse: te vas a un hogar nuevo, propio — el que dejas sigue
+// existiendo con tu (ex)pareja adentro. household_id nunca puede quedar en
+// null (la columna es not null), así que "desvincular" es literalmente
+// "múdate a un hogar recién creado", igual que crear cuenta como Personal.
+export async function unlinkHousehold(): Promise<{ error?: string }> {
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return { error: 'Tu sesión expiró. Vuelve a entrar.' };
+
+    const { data: created, error: createError } = await supabase.rpc('create_household_with_invite');
+    if (createError || !created || created.length === 0) return { error: 'No se pudo crear tu nuevo hogar.' };
+
+    const { error } = await supabase.from('profiles').update({ household_id: created[0].id }).eq('id', user.id);
+    if (error) return { error: error.message };
+
+    revalidateAll();
+    return {};
+}

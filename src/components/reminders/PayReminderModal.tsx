@@ -33,8 +33,8 @@ export function PayReminderModal({
     }
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4">
-            <div className="w-full max-w-sm rounded bg-surface border border-border p-6">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4 animate-fade-in">
+            <div className="w-full max-w-sm rounded bg-surface border border-border p-6 animate-scale-in">
                 <h2 className="mb-2 font-display text-lg font-semibold">Marcar como pagado</h2>
                 <p className="mb-4 text-sm text-text-soft">
                     {reminder.name} — se registrará el gasto en la cuenta que elijas.

@@ -297,3 +297,31 @@ export function EmojiOrIcon({
     const Icon = map[value];
     return Icon ? <Icon className={className} /> : <span className={className}>{value}</span>;
 }
+
+// ---- logomark de Nexo — reemplaza el mark genérico en login/signup/portada.
+// A color propio (degradados azul/verde), no es un ícono de línea de un solo
+// tono como el resto: no pasa por Svg/currentColor. ----
+export function NexoMarkIcon(props: SVGProps<SVGSVGElement>) {
+    return (
+        <svg viewBox="0 0 48 48" className="h-10 w-10" {...props}>
+            <defs>
+                <linearGradient id="nexoBlue" x1="15" y1="13" x2="15" y2="33" gradientUnits="userSpaceOnUse">
+                    <stop offset="0" stopColor="#4E9BFA" />
+                    <stop offset="1" stopColor="#1D4FD8" />
+                </linearGradient>
+                <linearGradient id="nexoDiag" x1="15" y1="13" x2="34" y2="35" gradientUnits="userSpaceOnUse">
+                    <stop offset="0" stopColor="#2F6FEB" />
+                    <stop offset="1" stopColor="#14C99A" />
+                </linearGradient>
+                <linearGradient id="nexoDot" x1="29" y1="8" x2="43" y2="22" gradientUnits="userSpaceOnUse">
+                    <stop offset="0" stopColor="#34E0B0" />
+                    <stop offset="1" stopColor="#0FBF8F" />
+                </linearGradient>
+            </defs>
+            <rect x={2} y={2} width={44} height={44} rx={12} fill="#fff" />
+            <line x1={15} y1={13} x2={15} y2={33} stroke="url(#nexoBlue)" strokeWidth={8} strokeLinecap="round" />
+            <line x1={15} y1={13} x2={34} y2={35} stroke="url(#nexoDiag)" strokeWidth={8} strokeLinecap="round" />
+            <circle cx={36} cy={15} r={7} fill="url(#nexoDot)" />
+        </svg>
+    );
+}

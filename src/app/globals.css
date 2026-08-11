@@ -2,6 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
+html {
+  scroll-behavior: smooth;
+}
+
 /* ============ THEME TOKENS (idénticos al prototipo original) ============ */
 [data-theme='sylveon'] {
   --bg: radial-gradient(120% 140% at 10% 0%, #fff0f8 0%, #fbeeff 45%, #f2ecff 100%);
@@ -20,6 +24,22 @@
   --radius: 22px;
   --radius-sm: 14px;
   --shadow: 0 10px 30px -12px rgba(221, 111, 168, 0.28);
+}
+
+/* Login, signup y portada — paleta propia (azul/verde del logomark), más
+   viva que el pastel de Sylveon. Selector más específico que
+   [data-theme='sylveon'] de arriba, así gana sin depender del orden. */
+[data-theme='sylveon'].force-light {
+  --bg: radial-gradient(120% 140% at 10% 0%, #ffffff 0%, #f2f7ff 45%, #eaf3ff 100%);
+  --surface: #ffffff;
+  --surface-alt: #f2f7ff;
+  --border: #dfe8fb;
+  --text: #142238;
+  --text-soft: #64748f;
+  --primary: #2f6feb;
+  --primary-dark: #1d4fd8;
+  --accent: #14c99a;
+  --shadow: 0 10px 30px -12px rgba(47, 111, 235, 0.28);
 }
 
 [data-theme='minimal'] {
@@ -222,8 +242,11 @@
    nocturno, carbono, oceano) sirven igual en cualquier modo — no necesitan
    variante. Los temas claros sí reciben una versión oscura para no
    deslumbrar de noche; la identidad de marca (primary/accent) se conserva,
-   solo cambian superficie/texto/bordes. */
-html[data-mode='dark'] [data-theme='sylveon'] {
+   solo cambian superficie/texto/bordes.
+   .force-light (login, signup, portada) se queda siempre en modo claro sin
+   importar el sistema — son páginas públicas sin perfil todavía, no hay
+   "tema del usuario" que respetar ahí. */
+html[data-mode='dark'] [data-theme='sylveon']:not(.force-light) {
   --bg: linear-gradient(160deg, #1f1522 0%, #221826 55%, #1c1420 100%);
   --surface: #241a26;
   --surface-alt: #2b1f2c;
@@ -287,6 +310,28 @@ html[data-mode='dark'] [data-theme='aurora'] {
   font-family: var(--font-body);
   transition: background 0.35s ease, color 0.35s ease;
   min-height: 100vh;
+}
+
+/* ============ MOVIMIENTO BASE ============ */
+/* Una sola regla en vez de "transition-*" repetido a mano en cada botón/link
+   del aplicativo — cualquier hover/focus/disabled ya anima solo. Los modales
+   y el contenido de página usan las utilidades animate-* de Tailwind (ver
+   tailwind.config.ts) donde hace falta una animación de entrada de verdad. */
+button, a, input, select, textarea, [role='button'] {
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease,
+    opacity .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+button:not(:disabled):active, [role='button']:not([aria-disabled='true']):active {
+  transform: scale(.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    transition-duration: .001ms !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 /* ============ CALCULADORA DE DIVISIÓN — slider bicolor ============ */
