@@ -99,7 +99,7 @@ export async function updateReminder(_prevState: ActionState, formData: FormData
     const { profileId, householdId } = await resolveScopeIds(user.id, scope);
     if (scope === 'pareja' && !householdId) return { error: 'No se pudo determinar tu hogar.' };
 
-    const { error } = await supabase
+    const { data: updated, error } = await supabase
         .from('payment_reminders')
         .update({
             profile_id: profileId,
@@ -113,8 +113,32 @@ export async function updateReminder(_prevState: ActionState, formData: FormData
             reminder_days_before: reminderDaysBefore,
             account_id: accountId,
         })
-        .eq('id', id);
+        .eq('id', id)
+        .select()
+        .single();
     if (error) return { error: error.message };
+
+    // Si el período actual (o el pago único) ya estaba pagado, la transacción
+    // que se creó al pagar quedó con el monto/categoría/nombre VIEJOS — sin
+    // esto, cambiar el monto acá no se reflejaba en lo ya pagado ni en el
+    // saldo de la cuenta. Solo toca TU transacción (ver tag reminder:<id> en
+    // payReminder) — si fue tu pareja quien pagó, no hay nada que ajustar acá.
+    if (reminderStatus(updated).paid) {
+        const { data: lastTx } = await supabase
+            .from('transactions')
+            .select('id')
+            .eq('profile_id', user.id)
+            .contains('tags', [`reminder:${id}`])
+            .order('created_at', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+        if (lastTx) {
+            await supabase
+                .from('transactions')
+                .update({ amount: -Math.abs(amount), category, description: name })
+                .eq('id', lastTx.id);
+        }
+    }
 
     revalidateReminderPaths();
     return null;
@@ -170,9 +194,56 @@ export async function payReminder(reminderId: string, accountId: string): Promis
         date: today,
         time: new Date().toTimeString().slice(0, 5),
         description: reminder.name,
-        tags: reminder.household_id ? ['recurrente', 'compartido'] : ['recurrente'],
+        // El tag `reminder:<id>` es lo único que conecta esta transacción con
+        // el recordatorio que la generó (no hay una columna reminder_id) —
+        // unpayReminder() lo usa para encontrar exactamente esta transacción
+        // y poder deshacer el pago.
+        tags: reminder.household_id ? ['recurrente', 'compartido', `reminder:${reminderId}`] : ['recurrente', `reminder:${reminderId}`],
     });
     if (txError) return { error: txError.message };
+
+    revalidateReminderPaths();
+    return {};
+}
+
+// Deshace el último pago que TÚ hiciste de este recordatorio (te equivocaste
+// de factura, pagaste de más, etc.): borra la transacción que se creó — el
+// trigger de Postgres revierte el saldo de la cuenta solo, es un reembolso
+// real, no solo visual — y vuelve a marcar el período (o el pago único) como
+// no pagado. Si tu pareja fue quien pagó, no vas a encontrar la transacción
+// (vive en SU cuenta, RLS no te deja verla) — cada quien deshace lo suyo,
+// igual criterio que payReminder.
+export async function unpayReminder(reminderId: string): Promise<{ error?: string }> {
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return { error: 'Tu sesión expiró. Vuelve a entrar.' };
+
+    const { data: reminder } = await supabase.from('payment_reminders').select('*').eq('id', reminderId).maybeSingle();
+    if (!reminder) return { error: 'Ese pago recurrente ya no existe.' };
+
+    const { data: lastTx } = await supabase
+        .from('transactions')
+        .select('id')
+        .eq('profile_id', user.id)
+        .contains('tags', [`reminder:${reminderId}`])
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+    if (!lastTx) return { error: 'No encontramos un pago tuyo de este recordatorio para deshacer.' };
+
+    const { error: txError } = await supabase.from('transactions').delete().eq('id', lastTx.id);
+    if (txError) return { error: txError.message };
+
+    if (reminder.frequency === 'mensual') {
+        const status = reminderStatus(reminder);
+        const period = status.iso.slice(0, 7);
+        const newPeriods = (reminder.paid_periods ?? []).filter((p: string) => p !== period);
+        const { error } = await supabase.from('payment_reminders').update({ paid_periods: newPeriods }).eq('id', reminderId);
+        if (error) return { error: error.message };
+    } else {
+        const { error } = await supabase.from('payment_reminders').update({ paid: false, paid_date: null }).eq('id', reminderId);
+        if (error) return { error: error.message };
+    }
 
     revalidateReminderPaths();
     return {};

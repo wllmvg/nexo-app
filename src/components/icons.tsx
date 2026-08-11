@@ -69,6 +69,14 @@ export function AlertCircleIcon(props: IconProps) {
     return <Svg {...props}><circle cx={12} cy={12} r={10} /><path d="M12 8v4" /><path d="M12 16h.01" /></Svg>;
 }
 
+export function ClockIcon(props: IconProps) {
+    return <Svg {...props}><circle cx={12} cy={12} r={10} /><path d="M12 6v6l4 2" /></Svg>;
+}
+
+export function CalendarIcon(props: IconProps) {
+    return <Svg {...props}><rect x={3} y={4} width={18} height={18} rx={2} /><path d="M16 2v4M8 2v4M3 10h18" /></Svg>;
+}
+
 export function EyeIcon(props: IconProps) {
     return <Svg {...props}><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z" /><circle cx={12} cy={12} r={3} /></Svg>;
 }

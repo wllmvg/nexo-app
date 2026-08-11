@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { AccountModal } from './AccountModal';
 import { TransferModal } from './TransferModal';
+import { ConfirmModal } from '@/components/shared/ConfirmModal';
 import { deleteAccount } from '@/lib/actions/accounts';
 import { formatCurrency } from '@/lib/format';
 import { PencilIcon, XIcon, ArrowLeftRightIcon, EmojiOrIcon, ACCOUNT_ICON_MAP } from '@/components/icons';
@@ -20,6 +21,7 @@ export function AccountsClient({
 }) {
     const [modalAccount, setModalAccount] = useState<Account | null | 'new'>(null);
     const [transferOpen, setTransferOpen] = useState(false);
+    const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
     const fmt = (n: number) => formatCurrency(n, profile);
 
     const envelopesTotal = envelopes.reduce((s, e) => s + Number(e.balance), 0);
@@ -28,8 +30,8 @@ export function AccountsClient({
     const debes = accounts.filter((a) => a.balance < 0).reduce((s, a) => s + Math.abs(a.balance), 0);
 
     async function handleDelete(id: string) {
-        if (!confirm('¿Eliminar esta cuenta? También se borran sus movimientos.')) return;
         await deleteAccount(id);
+        setConfirmDeleteId(null);
     }
 
     return (
@@ -100,7 +102,7 @@ export function AccountsClient({
                         <button onClick={() => setModalAccount(a)} className="p-1.5 text-text-soft hover:text-text" title="Editar">
                             <PencilIcon />
                         </button>
-                        <button onClick={() => handleDelete(a.id)} className="p-1.5 text-text-soft hover:text-negative" title="Eliminar">
+                        <button onClick={() => setConfirmDeleteId(a.id)} className="p-1.5 text-text-soft hover:text-negative" title="Eliminar">
                             <XIcon />
                         </button>
                     </div>
@@ -111,6 +113,13 @@ export function AccountsClient({
                 <AccountModal account={modalAccount === 'new' ? null : modalAccount} onClose={() => setModalAccount(null)} />
             )}
             {transferOpen && <TransferModal accounts={accounts} onClose={() => setTransferOpen(false)} />}
+            {confirmDeleteId && (
+                <ConfirmModal
+                    message="¿Eliminar esta cuenta? También se borran sus movimientos."
+                    onConfirm={() => handleDelete(confirmDeleteId)}
+                    onCancel={() => setConfirmDeleteId(null)}
+                />
+            )}
         </div>
     );
 }

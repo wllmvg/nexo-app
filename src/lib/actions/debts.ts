@@ -180,7 +180,10 @@ export async function payInstallment(debtId: string, installmentId: string): Pro
         date: today,
         time: new Date().toTimeString().slice(0, 5),
         description: `Cuota ${installment.number} — ${debt.title}`,
-        tags: [],
+        // El tag `debt-installment:<id>` conecta esta transacción con la
+        // cuota que la generó (no hay columna) — unpayInstallment() lo usa
+        // para encontrar exactamente esta transacción y deshacer el pago.
+        tags: [`debt-installment:${installmentId}`],
     });
     if (txError) return { error: txError.message };
 
@@ -189,6 +192,52 @@ export async function payInstallment(debtId: string, installmentId: string): Pro
     const { error: statusError } = await supabase
         .from('debts')
         .update({ status: allPaid ? 'pagada' : 'pagando' })
+        .eq('id', debtId);
+    if (statusError) return { error: statusError.message };
+
+    revalidateDebtPaths();
+    return {};
+}
+
+// Deshace el pago de una cuota (te equivocaste de factura, etc.): borra la
+// transacción que se creó — el trigger de Postgres revierte el saldo de la
+// cuenta solo — y vuelve a marcar la cuota como no pagada.
+export async function unpayInstallment(debtId: string, installmentId: string): Promise<{ error?: string }> {
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return { error: 'Tu sesión expiró. Vuelve a entrar.' };
+
+    const { data: debt } = await supabase.from('debts').select('id').eq('id', debtId).eq('profile_id', user.id).single();
+    if (!debt) return { error: 'Esa deuda ya no existe.' };
+
+    const { data: installment } = await supabase.from('debt_installments').select('*').eq('id', installmentId).single();
+    if (!installment) return { error: 'Esa cuota ya no existe.' };
+    if (!installment.paid) return { error: 'Esa cuota no está pagada.' };
+
+    const { data: lastTx } = await supabase
+        .from('transactions')
+        .select('id')
+        .eq('profile_id', user.id)
+        .contains('tags', [`debt-installment:${installmentId}`])
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+    if (!lastTx) return { error: 'No encontramos el gasto de esta cuota para deshacer.' };
+
+    const { error: txError } = await supabase.from('transactions').delete().eq('id', lastTx.id);
+    if (txError) return { error: txError.message };
+
+    const { error: instError } = await supabase
+        .from('debt_installments')
+        .update({ paid: false, paid_date: null })
+        .eq('id', installmentId);
+    if (instError) return { error: instError.message };
+
+    const { data: allInstallments } = await supabase.from('debt_installments').select('paid').eq('debt_id', debtId);
+    const anyPaid = (allInstallments ?? []).some((i) => i.paid);
+    const { error: statusError } = await supabase
+        .from('debts')
+        .update({ status: anyPaid ? 'pagando' : 'pendiente' })
         .eq('id', debtId);
     if (statusError) return { error: statusError.message };
 

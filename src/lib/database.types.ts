@@ -32,6 +32,8 @@ export interface Profile {
   custom_primary: string | null;
   currency_symbol: string;
   currency_decimals: CurrencyDecimals;
+  google_refresh_token: string | null;
+  google_calendar_id: string | null;
   created_at: string;
 }
 
@@ -111,6 +113,21 @@ export interface DebtInstallment {
   paid_date: string | null;
 }
 
+export type LoanStatus = 'pendiente' | 'pagado';
+
+export interface Loan {
+  id: string;
+  profile_id: string;
+  borrower: string;
+  description: string;
+  amount: number;
+  date_lent: string;
+  due_date: string | null;
+  status: LoanStatus;
+  paid_date: string | null;
+  created_at: string;
+}
+
 export interface PaymentReminder {
   id: string;
   profile_id: string | null;
@@ -179,6 +196,7 @@ export interface Database {
       budgets: Table<Budget>;
       debts: Table<Debt>;
       debt_installments: Table<DebtInstallment>;
+      loans: Table<Loan>;
       payment_reminders: Table<PaymentReminder>;
       goals: Table<Goal>;
       goal_contributions: Table<GoalContribution>;

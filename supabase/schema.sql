@@ -40,6 +40,13 @@ create table profiles (
   -- Colombia usa pesos sin decimales en el uso diario ($10.000, no
   -- $10.000,00) — por eso el default es 0, no 2.
   currency_decimals int not null default 0 check (currency_decimals in (0,2)),
+  -- Integración opcional con Google Calendar (ver lib/google-calendar.ts) —
+  -- null = no conectado. El refresh token vive en texto plano, protegido
+  -- solo por la misma RLS que el resto del perfil (nadie más puede leer tu
+  -- fila) — mismo nivel de protección que cualquier otro dato acá, no hay
+  -- una bóveda de secretos aparte todavía.
+  google_refresh_token text,
+  google_calendar_id text,
   created_at timestamptz not null default now()
 );
 
@@ -133,6 +140,26 @@ create table debt_installments (
   unique(debt_id, number)
 );
 create index debt_installments_debt_idx on debt_installments(debt_id);
+
+-- ============================================================================
+-- LOANS ("Me deben") — inverso de debts: dinero que EL USUARIO prestó a
+-- alguien más. Un solo pago total, no cuotas (a diferencia de debts) — al
+-- marcarlo pagado se registra un INGRESO en la cuenta que la persona elija
+-- en ese momento (ver actions/loans.ts payLoan), no en una cuenta fija.
+-- ============================================================================
+create table loans (
+  id uuid primary key default uuid_generate_v4(),
+  profile_id uuid not null references profiles(id) on delete cascade,
+  borrower text not null,
+  description text not null default '',
+  amount numeric(14,2) not null,
+  date_lent date not null default current_date,
+  due_date date,
+  status text not null default 'pendiente' check (status in ('pendiente','pagado')),
+  paid_date date,
+  created_at timestamptz not null default now()
+);
+create index loans_profile_idx on loans(profile_id);
 
 -- ============================================================================
 -- PAYMENT_REMINDERS (pagos recurrentes: suscripciones, recibos...)
@@ -255,6 +282,7 @@ alter table transactions enable row level security;
 alter table budgets enable row level security;
 alter table debts enable row level security;
 alter table debt_installments enable row level security;
+alter table loans enable row level security;
 alter table payment_reminders enable row level security;
 alter table goals enable row level security;
 alter table goal_contributions enable row level security;
@@ -315,6 +343,11 @@ create policy "Ver/editar cuotas de mis propias deudas"
   using (exists (select 1 from debts d where d.id = debt_id and d.profile_id = auth.uid()))
   with check (exists (select 1 from debts d where d.id = debt_id and d.profile_id = auth.uid()));
 
+create policy "Ver/editar solo mis propios préstamos"
+  on loans for all
+  using (profile_id = auth.uid())
+  with check (profile_id = auth.uid());
+
 -- ---------- payment_reminders (individual = privado, household = ambos ven) ----------
 create policy "Ver mis recordatorios y los compartidos de mi hogar"
   on payment_reminders for select
@@ -367,14 +400,23 @@ create policy "Ver/editar solo mis propios apartados"
 -- ============================================================================
 -- FUNCIÓN: crear hogar nuevo con código de invitación (para el signup "Crear hogar")
 -- ============================================================================
+-- Antes usaba md5(random())::text, que solo da caracteres hexadecimales
+-- (0-9a-f) — 16^6 ≈ 16.7 millones de combinaciones. Con un SaaS público,
+-- eso es adivinable por fuerza bruta contra el RPC (sin límite de intentos
+-- acá). Este alfabeto de 31 caracteres (sin 0/O/1/I/L, para que nadie
+-- confunda el código al escribirlo a mano) da 31^6 ≈ 887 millones — mismo
+-- largo de código, ~53x más difícil de adivinar.
 create or replace function generate_invite_code()
 returns text
 language plpgsql
 as $$
 declare
-  code text;
+  chars text := '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+  code text := '';
 begin
-  code := upper(substring(md5(random()::text) from 1 for 6));
+  for i in 1..6 loop
+    code := code || substring(chars from (floor(random() * length(chars)) + 1)::int for 1);
+  end loop;
   return code;
 end;
 $$;

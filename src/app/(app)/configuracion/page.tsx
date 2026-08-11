@@ -3,6 +3,7 @@ import { ThemeSection } from '@/components/settings/ThemeSection';
 import { ProfileInfoSection } from '@/components/settings/ProfileInfoSection';
 import { LinkSection } from '@/components/settings/LinkSection';
 import { CurrencySection } from '@/components/settings/CurrencySection';
+import { GoogleCalendarSection } from '@/components/settings/GoogleCalendarSection';
 import { SmartSplitInfoCard } from '@/components/settings/SmartSplitInfoCard';
 
 export default async function ConfiguracionPage() {
@@ -26,6 +27,7 @@ export default async function ConfiguracionPage() {
                 <ProfileInfoSection profile={profile} />
                 <LinkSection linked={linked} partnerName={partner?.name ?? null} inviteCode={inviteCode} />
                 <CurrencySection profile={profile} />
+                <GoogleCalendarSection connected={!!profile.google_refresh_token} />
                 <SmartSplitInfoCard />
             </div>
         </div>

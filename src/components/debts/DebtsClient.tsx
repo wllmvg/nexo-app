@@ -2,9 +2,11 @@
 
 import { useMemo, useState } from 'react';
 import { DebtModal } from './DebtModal';
-import { deleteDebt, payInstallment } from '@/lib/actions/debts';
+import { ConfirmModal } from '@/components/shared/ConfirmModal';
+import { deleteDebt, payInstallment, unpayInstallment } from '@/lib/actions/debts';
+import { addToGoogleCalendar } from '@/lib/actions/google';
 import { formatCurrency } from '@/lib/format';
-import { PencilIcon, XIcon, CheckIcon } from '@/components/icons';
+import { PencilIcon, XIcon, CheckIcon, CalendarIcon, Undo2Icon } from '@/components/icons';
 import type { Account, Profile } from '@/lib/database.types';
 import type { DebtWithInstallments } from '@/lib/data/debts';
 
@@ -21,6 +23,11 @@ export function DebtsClient({
 }) {
     const [modalDebt, setModalDebt] = useState<DebtWithInstallments | null | 'new'>(null);
     const [filter, setFilter] = useState<'activas' | 'pagadas'>('activas');
+    const [addedId, setAddedId] = useState<string | null>(null);
+    const [errorState, setErrorState] = useState<{ id: string; message: string } | null>(null);
+    const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+    const [confirmPay, setConfirmPay] = useState<{ debtId: string; installmentId: string; number: number } | null>(null);
+    const [confirmUnpay, setConfirmUnpay] = useState<{ debtId: string; installmentId: string; number: number } | null>(null);
     const fmt = (n: number) => formatCurrency(n, profile);
 
     const filtered = useMemo(
@@ -29,12 +36,34 @@ export function DebtsClient({
     );
 
     async function handleDelete(id: string) {
-        if (!confirm('¿Eliminar esta deuda?')) return;
         await deleteDebt(id);
+        setConfirmDeleteId(null);
     }
-    async function handlePay(debtId: string, installmentId: string, number: number) {
-        if (!confirm(`¿Marcar la cuota ${number} como pagada y registrar el gasto?`)) return;
-        await payInstallment(debtId, installmentId);
+    async function handlePay() {
+        if (!confirmPay) return;
+        await payInstallment(confirmPay.debtId, confirmPay.installmentId);
+        setConfirmPay(null);
+    }
+    async function handleUnpay() {
+        if (!confirmUnpay) return;
+        await unpayInstallment(confirmUnpay.debtId, confirmUnpay.installmentId);
+        setConfirmUnpay(null);
+    }
+
+    async function handleAddToCalendar(d: DebtWithInstallments, dueDate: string) {
+        if (!profile.google_refresh_token) {
+            window.location.href = '/api/google/connect';
+            return;
+        }
+        const res = await addToGoogleCalendar({
+            title: d.title,
+            description: `${fmt(d.total_amount)} · ${d.creditor}`,
+            date: dueDate,
+            monthly: false,
+        });
+        if (res.error) { setErrorState({ id: d.id, message: res.error }); return; }
+        setAddedId(d.id);
+        setTimeout(() => setAddedId(null), 2000);
     }
 
     return (
@@ -80,6 +109,10 @@ export function DebtsClient({
                     const remaining = Math.max(0, Math.round((d.total_amount - paidSum) * 100) / 100);
                     const nextIdx = d.installments.findIndex((i) => !i.paid);
                     const nextInstallment = nextIdx >= 0 ? d.installments[nextIdx] : null;
+                    // Solo la cuota pagada MÁS RECIENTE se puede deshacer (por si te
+                    // equivocaste) — las anteriores quedan fijas, igual criterio que
+                    // "editar" respeta lo ya pagado (ver updateDebt).
+                    const lastPaidIdx = paid.length === 0 ? -1 : (nextIdx === -1 ? d.installments.length - 1 : nextIdx - 1);
                     const badgeClass =
                         d.status === 'pagada'
                             ? 'bg-positive text-white'
@@ -100,14 +133,31 @@ export function DebtsClient({
                                     <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${badgeClass}`}>
                                         {STATUS_LABEL[d.status]}
                                     </span>
+                                    {nextInstallment && (
+                                        <button
+                                            onClick={() => handleAddToCalendar(d, nextInstallment.due_date)}
+                                            className="p-1 text-text-soft hover:text-text"
+                                            title="Agregar próxima cuota a Google Calendar"
+                                        >
+                                            <CalendarIcon />
+                                        </button>
+                                    )}
                                     <button onClick={() => setModalDebt(d)} className="p-1 text-text-soft hover:text-text" title="Editar">
                                         <PencilIcon />
                                     </button>
-                                    <button onClick={() => handleDelete(d.id)} className="p-1 text-text-soft hover:text-negative" title="Eliminar">
+                                    <button onClick={() => setConfirmDeleteId(d.id)} className="p-1 text-text-soft hover:text-negative" title="Eliminar">
                                         <XIcon />
                                     </button>
                                 </div>
                             </div>
+                            {addedId === d.id && (
+                                <p className="mb-2 flex items-center gap-1 text-[11px] text-positive">
+                                    <CheckIcon className="h-3 w-3" /> Agregado a tu calendario &quot;Nexo - Pagos&quot;
+                                </p>
+                            )}
+                            {errorState?.id === d.id && (
+                                <p className="mb-2 text-[11px] text-negative">{errorState.message}</p>
+                            )}
                             <div className="mb-2.5 flex flex-wrap gap-4 font-mono text-xs text-text-soft">
                                 <span>Total <b className="text-text">{fmt(d.total_amount)}</b></span>
                                 <span>Restante <b className="text-text">{fmt(remaining)}</b></span>
@@ -115,22 +165,35 @@ export function DebtsClient({
                                 <span>Vence <b className="text-text">{d.due_date ?? 'Sin fecha límite'}</b></span>
                             </div>
                             <div className="flex flex-wrap gap-1.5">
-                                {d.installments.map((i, idx) => (
-                                    <button
-                                        key={i.id}
-                                        disabled={i.paid || idx !== nextIdx}
-                                        onClick={() => handlePay(d.id, i.id, i.number)}
-                                        title={`Cuota ${i.number} · ${fmt(i.amount)} · vence ${i.due_date}`}
-                                        className={`flex h-7 w-7 items-center justify-center rounded-full border text-[11px] font-bold ${i.paid
-                                                ? 'border-positive bg-positive text-white'
-                                                : idx === nextIdx
-                                                    ? 'cursor-pointer border-primary bg-primary text-surface'
-                                                    : 'border-border text-text-soft'
-                                            }`}
-                                    >
-                                        {i.paid ? <CheckIcon className="h-3.5 w-3.5" /> : i.number}
-                                    </button>
-                                ))}
+                                {d.installments.map((i, idx) => {
+                                    const canUndo = i.paid && idx === lastPaidIdx;
+                                    return (
+                                        <button
+                                            key={i.id}
+                                            disabled={i.paid ? !canUndo : idx !== nextIdx}
+                                            onClick={() =>
+                                                i.paid
+                                                    ? setConfirmUnpay({ debtId: d.id, installmentId: i.id, number: i.number })
+                                                    : setConfirmPay({ debtId: d.id, installmentId: i.id, number: i.number })
+                                            }
+                                            title={
+                                                canUndo
+                                                    ? `Deshacer cuota ${i.number} · ${fmt(i.amount)}`
+                                                    : `Cuota ${i.number} · ${fmt(i.amount)} · vence ${i.due_date}`
+                                            }
+                                            className={`flex h-7 w-7 items-center justify-center rounded-full border text-[11px] font-bold ${i.paid
+                                                    ? canUndo
+                                                        ? 'cursor-pointer border-positive bg-positive text-white'
+                                                        : 'border-positive bg-positive text-white'
+                                                    : idx === nextIdx
+                                                        ? 'cursor-pointer border-primary bg-primary text-surface'
+                                                        : 'border-border text-text-soft'
+                                                }`}
+                                        >
+                                            {i.paid ? <CheckIcon className="h-3.5 w-3.5" /> : i.number}
+                                        </button>
+                                    );
+                                })}
                             </div>
                         </div>
                     );
@@ -143,6 +206,30 @@ export function DebtsClient({
                     accounts={accounts}
                     profile={profile}
                     onClose={() => setModalDebt(null)}
+                />
+            )}
+            {confirmDeleteId && (
+                <ConfirmModal
+                    message="¿Eliminar esta deuda?"
+                    onConfirm={() => handleDelete(confirmDeleteId)}
+                    onCancel={() => setConfirmDeleteId(null)}
+                />
+            )}
+            {confirmPay && (
+                <ConfirmModal
+                    message={`¿Marcar la cuota ${confirmPay.number} como pagada y registrar el gasto?`}
+                    confirmLabel="Marcar como pagada"
+                    danger={false}
+                    onConfirm={handlePay}
+                    onCancel={() => setConfirmPay(null)}
+                />
+            )}
+            {confirmUnpay && (
+                <ConfirmModal
+                    message={`¿Deshacer el pago de la cuota ${confirmUnpay.number}? Se borra el gasto y el dinero vuelve a tu cuenta.`}
+                    confirmLabel="Deshacer pago"
+                    onConfirm={handleUnpay}
+                    onCancel={() => setConfirmUnpay(null)}
                 />
             )}
         </div>

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { BudgetModal } from './BudgetModal';
 import { FundBudgetModal } from './FundBudgetModal';
 import { EnvelopeMovementModal } from '@/components/savings/EnvelopeMovementModal';
+import { ConfirmModal } from '@/components/shared/ConfirmModal';
 import { Undo2Icon, PencilIcon, XIcon, EmojiOrIcon, CATEGORY_ICON_MAP } from '@/components/icons';
 import { deleteBudget } from '@/lib/actions/budgets';
 import { formatCurrency } from '@/lib/format';
@@ -24,12 +25,13 @@ export function BudgetsClient({
     const [modalBudget, setModalBudget] = useState<Budget | null | 'new'>(null);
     const [fundingBudget, setFundingBudget] = useState<BudgetWithSpent | null>(null);
     const [movementEnvelope, setMovementEnvelope] = useState<Envelope | null>(null);
+    const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
     const fmt = (n: number) => formatCurrency(n, profile);
     const envelopeByBudgetId = new Map(envelopes.filter((e) => e.budget_id).map((e) => [e.budget_id as string, e]));
 
     async function handleDelete(id: string) {
-        if (!confirm('¿Eliminar este presupuesto?')) return;
         await deleteBudget(id);
+        setConfirmDeleteId(null);
     }
 
     return (
@@ -111,7 +113,7 @@ export function BudgetsClient({
                                     <button onClick={() => setModalBudget(b)} className="p-1.5 text-text-soft hover:text-text" title="Editar">
                                         <PencilIcon />
                                     </button>
-                                    <button onClick={() => handleDelete(b.id)} className="p-1.5 text-text-soft hover:text-negative" title="Eliminar">
+                                    <button onClick={() => setConfirmDeleteId(b.id)} className="p-1.5 text-text-soft hover:text-negative" title="Eliminar">
                                         <XIcon />
                                     </button>
                                 </div>
@@ -135,6 +137,13 @@ export function BudgetsClient({
             )}
             {movementEnvelope && (
                 <EnvelopeMovementModal envelope={movementEnvelope} initialMode="withdraw" onClose={() => setMovementEnvelope(null)} />
+            )}
+            {confirmDeleteId && (
+                <ConfirmModal
+                    message="¿Eliminar este presupuesto?"
+                    onConfirm={() => handleDelete(confirmDeleteId)}
+                    onCancel={() => setConfirmDeleteId(null)}
+                />
             )}
         </div>
     );

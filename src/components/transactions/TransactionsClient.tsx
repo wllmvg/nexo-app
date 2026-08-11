@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { TransactionModal } from './TransactionModal';
+import { ConfirmModal } from '@/components/shared/ConfirmModal';
 import { deleteTransaction } from '@/lib/actions/transactions';
 import { matchesSearch, groupByDay } from '@/lib/transactions-utils';
 import { ALL_CATEGORIES } from '@/lib/categories';
@@ -33,6 +34,7 @@ export function TransactionsClient({
     const [typeFilter, setTypeFilter] = useState<'' | TxType>('');
     const [categoryFilter, setCategoryFilter] = useState('');
     const [accountFilter, setAccountFilter] = useState('');
+    const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
     const fmt = (n: number) => formatCurrency(n, profile);
     const accountName = (id: string) => accounts.find((a) => a.id === id)?.name ?? '—';
@@ -50,8 +52,8 @@ export function TransactionsClient({
     const groups = useMemo(() => groupByDay(filtered), [filtered]);
 
     async function handleDelete(id: string) {
-        if (!confirm('¿Eliminar este movimiento?')) return;
         await deleteTransaction(id);
+        setConfirmDeleteId(null);
     }
 
     function jumpToDate(iso: string) {
@@ -170,7 +172,7 @@ export function TransactionsClient({
                                     <button onClick={() => setModalTx(t)} className="p-1.5 text-text-soft hover:text-text" title="Editar">
                                         <PencilIcon />
                                     </button>
-                                    <button onClick={() => handleDelete(t.id)} className="p-1.5 text-text-soft hover:text-negative" title="Eliminar">
+                                    <button onClick={() => setConfirmDeleteId(t.id)} className="p-1.5 text-text-soft hover:text-negative" title="Eliminar">
                                         <XIcon />
                                     </button>
                                 </div>
@@ -186,6 +188,13 @@ export function TransactionsClient({
                     accounts={accounts}
                     envelopes={envelopes}
                     onClose={() => setModalTx(null)}
+                />
+            )}
+            {confirmDeleteId && (
+                <ConfirmModal
+                    message="¿Eliminar este movimiento?"
+                    onConfirm={() => handleDelete(confirmDeleteId)}
+                    onCancel={() => setConfirmDeleteId(null)}
                 />
             )}
         </div>

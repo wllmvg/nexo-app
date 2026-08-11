@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { IncomeSourceModal } from './IncomeSourceModal';
 import { SplitCalculator } from './SplitCalculator';
+import { ConfirmModal } from '@/components/shared/ConfirmModal';
 import { deleteIncomeSource } from '@/lib/actions/income';
 import { monthlyEquivalent } from '@/lib/income-utils';
 import { formatCurrency } from '@/lib/format';
@@ -83,11 +84,12 @@ export function SharedExpensesClient({
     accounts: Account[];
 }) {
     const [modalSource, setModalSource] = useState<IncomeSource | null | 'new'>(null);
+    const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
     const fmt = (n: number) => formatCurrency(n, profile);
 
     async function handleDelete(id: string) {
-        if (!confirm('¿Eliminar esta fuente de ingreso?')) return;
         await deleteIncomeSource(id);
+        setConfirmDeleteId(null);
     }
 
     const myMonthly = monthlyEquivalent(mySources);
@@ -107,7 +109,7 @@ export function SharedExpensesClient({
                     editable
                     fmt={fmt}
                     onEdit={(s) => setModalSource(s)}
-                    onDelete={handleDelete}
+                    onDelete={setConfirmDeleteId}
                     onAdd={() => setModalSource('new')}
                 />
                 <IncomeColumn title={partnerName ?? 'Tu pareja'} sources={partnerSources} editable={false} fmt={fmt} />
@@ -123,6 +125,13 @@ export function SharedExpensesClient({
 
             {modalSource !== null && (
                 <IncomeSourceModal source={modalSource === 'new' ? null : modalSource} onClose={() => setModalSource(null)} />
+            )}
+            {confirmDeleteId && (
+                <ConfirmModal
+                    message="¿Eliminar esta fuente de ingreso?"
+                    onConfirm={() => handleDelete(confirmDeleteId)}
+                    onCancel={() => setConfirmDeleteId(null)}
+                />
             )}
         </div>
     );

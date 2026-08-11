@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { NewSavingsEnvelopeModal } from './NewSavingsEnvelopeModal';
 import { EnvelopeMovementModal } from './EnvelopeMovementModal';
+import { ConfirmModal } from '@/components/shared/ConfirmModal';
 import { deleteEnvelope } from '@/lib/actions/envelopes';
 import { formatCurrency } from '@/lib/format';
 import { ArrowLeftRightIcon, XIcon, EmojiOrIcon, ACCOUNT_ICON_MAP } from '@/components/icons';
@@ -19,12 +20,13 @@ export function EnvelopesSection({
 }) {
     const [newOpen, setNewOpen] = useState(false);
     const [movementEnvelope, setMovementEnvelope] = useState<Envelope | null>(null);
+    const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
     const fmt = (n: number) => formatCurrency(n, profile);
     const accountsById = new Map(accounts.map((a) => [a.id, a]));
 
     async function handleDelete(id: string) {
-        if (!confirm('¿Eliminar este apartado? El dinero que tenga vuelve a "Tienes".')) return;
         await deleteEnvelope(id);
+        setConfirmDeleteId(null);
     }
 
     return (
@@ -57,7 +59,7 @@ export function EnvelopesSection({
                                     <button onClick={() => setMovementEnvelope(e)} className="p-1 text-text-soft hover:text-text" title="Mover dinero">
                                         <ArrowLeftRightIcon />
                                     </button>
-                                    <button onClick={() => handleDelete(e.id)} className="p-1 text-text-soft hover:text-negative" title="Eliminar">
+                                    <button onClick={() => setConfirmDeleteId(e.id)} className="p-1 text-text-soft hover:text-negative" title="Eliminar">
                                         <XIcon />
                                     </button>
                                 </div>
@@ -70,6 +72,13 @@ export function EnvelopesSection({
             {newOpen && <NewSavingsEnvelopeModal accounts={accounts} onClose={() => setNewOpen(false)} />}
             {movementEnvelope && (
                 <EnvelopeMovementModal envelope={movementEnvelope} onClose={() => setMovementEnvelope(null)} />
+            )}
+            {confirmDeleteId && (
+                <ConfirmModal
+                    message='¿Eliminar este apartado? El dinero que tenga vuelve a "Tienes".'
+                    onConfirm={() => handleDelete(confirmDeleteId)}
+                    onCancel={() => setConfirmDeleteId(null)}
+                />
             )}
         </div>
     );

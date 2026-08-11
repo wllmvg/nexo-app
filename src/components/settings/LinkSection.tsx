@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useFormState, useFormStatus } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { joinHousehold, unlinkHousehold, type ActionState } from '@/lib/actions/settings';
+import { ConfirmModal } from '@/components/shared/ConfirmModal';
 import { CheckIcon } from '@/components/icons';
 
 function JoinButton() {
@@ -38,6 +39,7 @@ export function LinkSection({
     const justSubmitted = useRef(false);
     const [unlinking, setUnlinking] = useState(false);
     const [unlinkError, setUnlinkError] = useState<string | null>(null);
+    const [confirmOpen, setConfirmOpen] = useState(false);
 
     // linked/partnerName vienen del Server Component — sin refresh no se
     // verían hasta navegar a otra página.
@@ -55,11 +57,11 @@ export function LinkSection({
     }
 
     async function handleUnlink() {
-        if (!confirm('¿Desvincularte? Dejarás de compartir Metas y Gastos compartidos con tu pareja — cada quien queda en su propio hogar.')) return;
         setUnlinking(true);
         setUnlinkError(null);
         const res = await unlinkHousehold();
         setUnlinking(false);
+        setConfirmOpen(false);
         if (res.error) setUnlinkError(res.error);
         else router.refresh();
     }
@@ -75,7 +77,7 @@ export function LinkSection({
                     </p>
                     <button
                         type="button"
-                        onClick={handleUnlink}
+                        onClick={() => setConfirmOpen(true)}
                         disabled={unlinking}
                         className="rounded-sm border border-border bg-surface-alt px-4 py-2.5 text-sm font-semibold text-negative disabled:opacity-60"
                     >
@@ -121,6 +123,13 @@ export function LinkSection({
                         {joinState?.error && <p className="mt-2 text-sm text-negative">{joinState.error}</p>}
                     </div>
                 </div>
+            )}
+            {confirmOpen && (
+                <ConfirmModal
+                    message="¿Desvincularte? Dejarás de compartir Metas y Gastos compartidos con tu pareja — cada quien queda en su propio hogar."
+                    onConfirm={handleUnlink}
+                    onCancel={() => setConfirmOpen(false)}
+                />
             )}
         </div>
     );

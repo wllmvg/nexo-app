@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { GoalModal } from './GoalModal';
 import { GoalMovementModal } from './GoalMovementModal';
+import { ConfirmModal } from '@/components/shared/ConfirmModal';
 import { deleteGoal } from '@/lib/actions/goals';
 import { formatCurrency } from '@/lib/format';
 import { PencilIcon, XIcon } from '@/components/icons';
@@ -20,11 +21,12 @@ export function GoalsClient({
 }) {
     const [modalGoal, setModalGoal] = useState<Goal | null | 'new'>(null);
     const [movementGoal, setMovementGoal] = useState<GoalWithContributions | null>(null);
+    const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
     const fmt = (n: number) => formatCurrency(n, profile);
 
     async function handleDelete(id: string) {
-        if (!confirm('¿Eliminar esta meta? Se perderá el historial de aportes.')) return;
         await deleteGoal(id);
+        setConfirmDeleteId(null);
     }
 
     return (
@@ -74,7 +76,7 @@ export function GoalsClient({
                                     <button onClick={() => setModalGoal(g)} className="p-1 text-text-soft hover:text-text" title="Editar">
                                         <PencilIcon />
                                     </button>
-                                    <button onClick={() => handleDelete(g.id)} className="p-1 text-text-soft hover:text-negative" title="Eliminar">
+                                    <button onClick={() => setConfirmDeleteId(g.id)} className="p-1 text-text-soft hover:text-negative" title="Eliminar">
                                         <XIcon />
                                     </button>
                                 </div>
@@ -137,6 +139,13 @@ export function GoalsClient({
                 <GoalModal goal={modalGoal === 'new' ? null : modalGoal} onClose={() => setModalGoal(null)} />
             )}
             {movementGoal && <GoalMovementModal goal={movementGoal} onClose={() => setMovementGoal(null)} />}
+            {confirmDeleteId && (
+                <ConfirmModal
+                    message="¿Eliminar esta meta? Se perderá el historial de aportes."
+                    onConfirm={() => handleDelete(confirmDeleteId)}
+                    onCancel={() => setConfirmDeleteId(null)}
+                />
+            )}
         </div>
     );
 }
