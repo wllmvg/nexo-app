@@ -1,6 +1,7 @@
 'use server';
 
 import { redirect } from 'next/navigation';
+import { headers } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
 
 export type AuthFormState = { error?: string; message?: string } | null;
@@ -21,6 +22,19 @@ export async function logOut() {
   const supabase = createClient();
   await supabase.auth.signOut();
   redirect('/login');
+}
+
+// No confirma si el correo existe o no (mismo mensaje siempre) — evitar que
+// alguien use este formulario para averiguar qué correos están registrados.
+export async function requestPasswordReset(_prevState: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  const email = String(formData.get('email') ?? '').trim();
+  if (!email) return { error: 'Ingresa tu correo.' };
+
+  const supabase = createClient();
+  const origin = headers().get('origin');
+  await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${origin}/restablecer-password` });
+
+  return { message: 'Si ese correo tiene una cuenta, te llegó un link para restablecer tu contraseña.' };
 }
 
 type SignUpMode = 'crear' | 'unirse';

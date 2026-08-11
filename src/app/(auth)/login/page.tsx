@@ -44,7 +44,12 @@ export default function LoginPage() {
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-text-soft">Contraseña</label>
+            <div className="mb-1 flex items-center justify-between">
+              <label className="block text-xs font-semibold text-text-soft">Contraseña</label>
+              <Link href="/olvide-password" className="text-xs font-semibold text-primary-dark">
+                ¿Olvidaste tu contraseña?
+              </Link>
+            </div>
             <input
               name="password"
               type="password"

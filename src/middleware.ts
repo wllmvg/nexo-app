@@ -34,7 +34,13 @@ export async function middleware(request: NextRequest) {
 
   const isAuthRoute = request.nextUrl.pathname.startsWith('/login')
     || request.nextUrl.pathname.startsWith('/signup');
-  const isPublicRoute = request.nextUrl.pathname === '/' || isAuthRoute;
+  // /restablecer-password llega con el token de recuperación en el fragmento
+  // de la URL (#access_token=...), que nunca se manda al servidor — en el
+  // primer request todavía no hay sesión, así que no puede exigirse una acá.
+  const isPublicRoute = request.nextUrl.pathname === '/'
+    || request.nextUrl.pathname === '/olvide-password'
+    || request.nextUrl.pathname === '/restablecer-password'
+    || isAuthRoute;
 
   if (!user && !isPublicRoute) {
     return NextResponse.redirect(new URL('/login', request.url));
