@@ -126,3 +126,29 @@ export async function unlinkHousehold(): Promise<{ error?: string }> {
     revalidateAll();
     return {};
 }
+
+// "Empezar de cero con finanzas": borra todos los datos financieros
+// PRIVADOS del perfil (cuentas, transacciones, presupuestos, deudas,
+// préstamos, apartados, pagos recurrentes individuales, fuentes de ingreso)
+// — nunca el household_id (vínculo con la pareja), ni las Metas ni los
+// pagos recurrentes "en pareja" (household_id set), que son datos
+// COMPARTIDOS y borrarlos afectaría a la otra persona sin su permiso.
+// ponytail: deletes secuenciales, no una transacción atómica — si una falla
+// a mitad de camino queda un reset parcial; aceptable para un botón de
+// "borrar mis datos", no para dinero en movimiento real.
+export async function resetFinances(): Promise<{ error?: string }> {
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return { error: 'Tu sesión expiró. Vuelve a entrar.' };
+
+    // payment_reminders individuales primero — accounts los pone en null por
+    // on delete set null (no los borra), así que si no los borramos acá
+    // quedarían huérfanos apuntando a una cuenta que ya no existe.
+    for (const table of ['payment_reminders', 'debts', 'loans', 'budgets', 'income_sources', 'accounts'] as const) {
+        const { error } = await supabase.from(table).delete().eq('profile_id', user.id);
+        if (error) return { error: error.message };
+    }
+
+    revalidateAll();
+    return {};
+}

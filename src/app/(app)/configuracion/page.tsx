@@ -5,6 +5,7 @@ import { LinkSection } from '@/components/settings/LinkSection';
 import { CurrencySection } from '@/components/settings/CurrencySection';
 import { GoogleCalendarSection } from '@/components/settings/GoogleCalendarSection';
 import { SmartSplitInfoCard } from '@/components/settings/SmartSplitInfoCard';
+import { DangerZoneSection } from '@/components/settings/DangerZoneSection';
 
 export default async function ConfiguracionPage() {
     const { profile } = await getCurrentUserAndProfile();
@@ -29,6 +30,7 @@ export default async function ConfiguracionPage() {
                 <CurrencySection profile={profile} />
                 <GoogleCalendarSection connected={!!profile.google_refresh_token} />
                 <SmartSplitInfoCard />
+                <DangerZoneSection />
             </div>
         </div>
     );
