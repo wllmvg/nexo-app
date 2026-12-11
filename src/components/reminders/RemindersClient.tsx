@@ -77,7 +77,7 @@ export function RemindersClient({
                 </div>
                 <button
                     onClick={() => setModalReminder('new')}
-                    className="rounded-sm bg-primary px-4 py-2.5 text-sm font-semibold text-surface"
+                    className="btn-primary px-4 py-2.5 text-sm"
                 >
                     + Nuevo pago recurrente
                 </button>
@@ -107,27 +107,27 @@ export function RemindersClient({
                         >
                             <div className="mb-2 flex items-start justify-between gap-2">
                                 <div>
-                                    <div className="text-[14.5px] font-semibold">{r.name}</div>
+                                    <div className="text-[15px] font-semibold">{r.name}</div>
                                     <div className="flex items-center gap-1 text-xs text-text-soft">
                                         {r.frequency === 'mensual' ? 'Mensual' : 'Pago único'} · <EmojiOrIcon value={r.category} map={CATEGORY_ICON_MAP} className="h-3 w-3 shrink-0" /> {r.category}
                                     </div>
                                 </div>
                                 <div className="flex shrink-0 items-center gap-1">
                                     {status.paid ? (
-                                        <span className="flex items-center gap-1 rounded-full bg-positive px-2 py-0.5 text-[10px] font-bold text-white">
+                                        <span className="flex items-center gap-1 rounded-full bg-positive px-2 py-0.5 text-[11px] font-bold text-surface">
                                             <CheckIcon className="h-3 w-3" /> Pagado
                                         </span>
                                     ) : status.daysUntil < 0 ? (
-                                        <span className="flex items-center gap-1 rounded-full bg-negative px-2 py-0.5 text-[10px] font-bold text-white">
+                                        <span className="flex items-center gap-1 rounded-full bg-negative px-2 py-0.5 text-[11px] font-bold text-surface">
                                             <AlertTriangleIcon className="h-3 w-3" /> Vencido
                                         </span>
                                     ) : (
-                                        <span className="flex items-center gap-1 rounded-full border border-border bg-surface-alt px-2 py-0.5 text-[10px] font-bold text-text-soft">
+                                        <span className="flex items-center gap-1 rounded-full border border-border bg-surface-alt px-2 py-0.5 text-[11px] font-bold text-text-soft">
                                             <ClockIcon className="h-3 w-3" /> Por pagar
                                         </span>
                                     )}
                                     {r.scope === 'pareja' && (
-                                        <span className="rounded-full border border-border bg-surface-alt px-2 py-0.5 text-[10px] font-bold text-text-soft">
+                                        <span className="rounded-full border border-border bg-surface-alt px-2 py-0.5 text-[11px] font-bold text-text-soft">
                                             Pareja
                                         </span>
                                     )}
@@ -140,7 +140,7 @@ export function RemindersClient({
                                 </div>
                             </div>
                             <div className="mb-2 flex items-baseline justify-between">
-                                <span className="font-mono text-[15.5px] font-bold">{fmt(-r.amount)}</span>
+                                <span className="font-mono text-[15px] font-bold">{fmt(-r.amount)}</span>
                                 <span className={`text-xs ${soon ? 'font-bold text-negative' : 'text-text-soft'}`}>{dueLabel}</span>
                             </div>
                             {errorState?.id === r.id && (
@@ -158,7 +158,7 @@ export function RemindersClient({
                                     <div className="flex gap-1.5">
                                         <button
                                             onClick={() => setPayingReminder(r)}
-                                            className="flex-1 rounded-sm bg-primary py-2 text-xs font-semibold text-surface"
+                                            className="flex-1 btn-primary py-2 text-xs"
                                         >
                                             Marcar como pagado
                                         </button>

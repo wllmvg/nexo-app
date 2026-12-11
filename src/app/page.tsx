@@ -49,7 +49,7 @@ export default async function LandingPage() {
             <Link href="/login" className="rounded-sm px-3 py-2 text-sm font-semibold text-text-soft hover:text-text">
               Iniciar sesión
             </Link>
-            <Link href="/signup" className="rounded-sm bg-primary px-4 py-2 text-sm font-semibold text-surface">
+            <Link href="/signup" className="btn-primary px-4 py-2 text-sm">
               Crear cuenta
             </Link>
           </div>
@@ -70,7 +70,7 @@ export default async function LandingPage() {
             solo lo que decidan compartir.
           </p>
           <div className="mb-6 flex flex-wrap justify-center gap-3">
-            <Link href="/signup" className="rounded-sm bg-primary px-6 py-3 text-sm font-semibold text-surface">
+            <Link href="/signup" className="btn-primary px-6 py-3 text-sm">
               Crear cuenta gratis
             </Link>
             <a href="#como-funciona" className="rounded-sm border border-border bg-surface px-6 py-3 text-sm font-semibold">
@@ -131,7 +131,7 @@ export default async function LandingPage() {
           <p className="mb-6 max-w-md text-sm text-text-soft">
             Crea tu cuenta en menos de dos minutos. Invita a tu pareja cuando quieras.
           </p>
-          <Link href="/signup" className="rounded-sm bg-primary px-6 py-3 text-sm font-semibold text-surface">
+          <Link href="/signup" className="btn-primary px-6 py-3 text-sm">
             Crear cuenta gratis
           </Link>
         </section>

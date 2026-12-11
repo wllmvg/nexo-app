@@ -83,7 +83,7 @@ export function Sidebar({ appName, mark, linked }: { appName: string; mark: stri
       {groups.map((group, i) => (
         <div key={i}>
           {group.label && (
-            <div className="px-3 pb-1.5 pt-3.5 text-[10.5px] font-semibold uppercase tracking-wide text-text-soft/60">
+            <div className="px-3 pb-1.5 pt-3.5 text-[11px] font-semibold uppercase tracking-wide text-text-soft">
               {group.label}
             </div>
           )}
@@ -93,6 +93,7 @@ export function Sidebar({ appName, mark, linked }: { appName: string; mark: stri
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={active ? 'page' : undefined}
                 className={`flex items-center gap-2.5 rounded-sm px-3 py-2.5 text-sm font-medium ${active ? 'bg-surface-alt text-text' : 'text-text-soft hover:text-text'
                   }`}
               >

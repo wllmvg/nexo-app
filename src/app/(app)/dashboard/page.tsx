@@ -64,7 +64,7 @@ export default async function DashboardPage() {
       <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard title="Balance neto" value={fmt(tienes - debes)} tone={tienes - debes >= 0 ? 'positive' : 'negative'} sub="Lo que realmente te queda" />
         <div className="rounded bg-surface border border-border p-5 shadow">
-          <h3 className="mb-3 text-[12.5px] font-semibold uppercase tracking-wide text-text-soft">Este mes</h3>
+          <h3 className="mb-3 text-[13px] font-semibold uppercase tracking-wide text-text-soft">Este mes</h3>
           <div className="flex items-center gap-4">
             <Donut income={thisMonth.inc} expenses={thisMonth.out} />
             <div className="text-[13px]">
@@ -74,7 +74,7 @@ export default async function DashboardPage() {
           </div>
         </div>
         <div className="rounded bg-surface border border-border p-5 shadow">
-          <h3 className="mb-3 text-[12.5px] font-semibold uppercase tracking-wide text-text-soft">Mes pasado</h3>
+          <h3 className="mb-3 text-[13px] font-semibold uppercase tracking-wide text-text-soft">Mes pasado</h3>
           <div className="flex items-center gap-4">
             <Donut income={lastMonth.inc} expenses={lastMonth.out} />
             <div className="text-[13px]">
@@ -88,13 +88,13 @@ export default async function DashboardPage() {
       <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
         {/* Cuentas */}
         <div className="rounded bg-surface border border-border p-5 shadow">
-          <h3 className="mb-3 text-[12.5px] font-semibold uppercase tracking-wide text-text-soft">Tus cuentas</h3>
+          <h3 className="mb-3 text-[13px] font-semibold uppercase tracking-wide text-text-soft">Tus cuentas</h3>
           {accounts.length === 0 ? (
             <p className="text-sm text-text-soft">Aún no has agregado cuentas.</p>
           ) : (
             <div className="flex flex-col gap-3">
               {accounts.map((a) => (
-                <div key={a.id} className="flex items-center gap-2.5 text-[13.5px]">
+                <div key={a.id} className="flex items-center gap-2.5 text-sm">
                   <span
                     className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full"
                     style={{ background: `${a.color}22`, color: a.color }}
@@ -113,7 +113,7 @@ export default async function DashboardPage() {
 
         {/* Meta en pareja más cercana */}
         <div className="rounded bg-surface border border-border p-5 shadow">
-          <h3 className="mb-3 flex items-center gap-1.5 text-[12.5px] font-semibold uppercase tracking-wide text-text-soft">
+          <h3 className="mb-3 flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wide text-text-soft">
             <FlagIcon className="h-4 w-4" /> Meta en pareja más cercana
           </h3>
           {!goal ? (
@@ -137,13 +137,13 @@ export default async function DashboardPage() {
         {/* Presupuestos */}
         {budgets.length > 0 && (
           <div className="rounded bg-surface border border-border p-5 shadow">
-            <h3 className="mb-3 flex items-center gap-1.5 text-[12.5px] font-semibold uppercase tracking-wide text-text-soft">
+            <h3 className="mb-3 flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wide text-text-soft">
               <TargetIcon className="h-4 w-4" /> Presupuestos
             </h3>
             <div className="flex flex-col gap-3">
               {budgets.slice(0, 3).map((b) => {
                 const pct = Math.min(100, Math.round((b.spent / b.limit) * 100));
-                const barColor = pct >= 100 ? 'bg-negative' : pct >= 80 ? 'bg-[#e0b04b]' : 'bg-positive';
+                const barColor = pct >= 100 ? 'bg-negative' : pct >= 80 ? 'bg-warning' : 'bg-positive';
                 return (
                   <div key={b.id}>
                     <div className="mb-1 flex justify-between text-xs">
@@ -177,10 +177,10 @@ export default async function DashboardPage() {
           recentTx.map((t) => (
             <div key={t.id} className="flex items-center gap-3.5 border-b border-border px-5 py-3 last:border-b-0">
               <div className="flex-1 min-w-0">
-                <div className="text-[14.5px] font-semibold">{t.subcategory || t.category}</div>
+                <div className="text-[15px] font-semibold">{t.subcategory || t.category}</div>
                 <div className="text-xs text-text-soft">{t.date.split('-').reverse().join('/')}</div>
               </div>
-              <div className={`font-mono text-[14.5px] font-bold ${t.amount < 0 ? 'text-negative' : 'text-positive'}`}>
+              <div className={`font-mono text-[15px] font-bold ${t.amount < 0 ? 'text-negative' : 'text-positive'}`}>
                 {fmt(t.amount)}
               </div>
             </div>

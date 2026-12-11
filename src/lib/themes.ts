@@ -6,14 +6,14 @@ import type { Profile, Theme } from '@/lib/database.types';
 // El modo oscuro de cada tema (automático, según prefers-color-scheme) vive
 // también en globals.css — acá solo van los swatches de modo claro/base.
 export const THEMES: { id: Theme; label: string; swatches: string[] }[] = [
-    { id: 'sylveon', label: 'Sylveon', swatches: ['#ef93c4', '#8b9ef0', '#fff0f8'] },
+    { id: 'sylveon', label: 'Sylveon', swatches: ['#c93282', '#8b9ef0', '#fff0f8'] },
     { id: 'minimal', label: 'Minimalista', swatches: ['#d8d0bd', '#7c93a8', '#0a0a0a'] },
     { id: 'together', label: 'Nosotros', swatches: ['#caa25d', '#7c9cbf', '#2f1c2a'] },
     { id: 'spider', label: 'Arácnido', swatches: ['#e8434b', '#3d5ee0', '#0c0f1a'] },
-    { id: 'kitty', label: 'Kitty', swatches: ['#ff6f91', '#ffc93c', '#fff5f7'] },
-    { id: 'lavanda', label: 'Lavanda', swatches: ['#a78bfa', '#f0abfc', '#f7f4ff'] },
-    { id: 'bloom', label: 'Bloom', swatches: ['#ff8fa3', '#ffb677', '#fff3f0'] },
-    { id: 'aurora', label: 'Aurora', swatches: ['#2dd4bf', '#f472b6', '#eefdfb'] },
+    { id: 'kitty', label: 'Kitty', swatches: ['#c93256', '#ffc93c', '#fff5f7'] },
+    { id: 'lavanda', label: 'Lavanda', swatches: ['#7859d5', '#f0abfc', '#f7f4ff'] },
+    { id: 'bloom', label: 'Bloom', swatches: ['#cc334e', '#ffb677', '#fff3f0'] },
+    { id: 'aurora', label: 'Aurora', swatches: ['#207e72', '#f472b6', '#eefdfb'] },
     { id: 'nocturno', label: 'Nocturno', swatches: ['#6d8cff', '#7fd8d1', '#161c2c'] },
     { id: 'carbono', label: 'Carbono', swatches: ['#ff8a3d', '#4fa8e0', '#17181a'] },
     { id: 'oceano', label: 'Océano', swatches: ['#29b6d8', '#f0708a', '#0e2233'] },

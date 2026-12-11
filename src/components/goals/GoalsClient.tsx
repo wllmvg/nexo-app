@@ -38,7 +38,7 @@ export function GoalsClient({
                 </div>
                 <button
                     onClick={() => setModalGoal('new')}
-                    className="rounded-sm bg-primary px-4 py-2.5 text-sm font-semibold text-surface"
+                    className="btn-primary px-4 py-2.5 text-sm"
                 >
                     + Nueva meta
                 </button>
@@ -68,7 +68,7 @@ export function GoalsClient({
                         <div key={g.id} className="rounded bg-surface border border-border p-5 shadow">
                             <div className="mb-2.5 flex items-start justify-between gap-2">
                                 <div>
-                                    <div className="font-display text-[16.5px] font-semibold">{g.name}</div>
+                                    <div className="font-display text-base font-semibold">{g.name}</div>
                                     <div className="text-xs text-text-soft">{g.target_date ?? 'Sin fecha límite'}</div>
                                 </div>
                                 <div className="flex items-center gap-1.5">
@@ -109,7 +109,7 @@ export function GoalsClient({
 
                             <button
                                 onClick={() => setMovementGoal(g)}
-                                className="w-full rounded-sm bg-primary py-2 text-xs font-semibold text-surface"
+                                className="w-full btn-primary py-2 text-xs"
                             >
                                 Aportar / Retirar
                             </button>
@@ -117,7 +117,7 @@ export function GoalsClient({
                             {recent.length > 0 && (
                                 <div className="mt-3 border-t border-border pt-2.5">
                                     {recent.map((c) => (
-                                        <div key={c.id} className="flex justify-between py-1 text-[11.5px] text-text-soft">
+                                        <div key={c.id} className="flex justify-between py-1 text-xs text-text-soft">
                                             <span>
                                                 {c.type === 'retiro' ? 'Retiro' : 'Aporte'} ·{' '}
                                                 {c.profile_id === profile.id ? profile.name : partnerName ?? 'Pareja'}

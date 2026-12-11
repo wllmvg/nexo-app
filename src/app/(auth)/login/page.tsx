@@ -11,7 +11,7 @@ function SubmitButton() {
     <button
       type="submit"
       disabled={pending}
-      className="w-full rounded-sm bg-primary py-3 font-semibold text-surface disabled:opacity-60"
+      className="w-full btn-primary py-3"
     >
       {pending ? 'Entrando…' : 'Entrar'}
     </button>
@@ -40,7 +40,7 @@ export default function LoginPage() {
               name="email"
               type="email"
               required
-              className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
+              className="input"
             />
           </div>
           <div>
@@ -54,7 +54,7 @@ export default function LoginPage() {
               name="password"
               type="password"
               required
-              className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
+              className="input"
             />
           </div>
           {state?.error && <p className="text-sm text-negative">{state.error}</p>}

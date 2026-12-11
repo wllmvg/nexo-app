@@ -15,7 +15,7 @@ function SubmitButton() {
         <button
             type="submit"
             disabled={pending}
-            className="rounded-sm bg-primary px-4 py-2.5 text-sm font-semibold text-surface disabled:opacity-60"
+            className="btn-primary px-4 py-2.5 text-sm"
         >
             {pending ? 'Guardando…' : 'Guardar cambios'}
         </button>
@@ -55,7 +55,7 @@ export function ProfileInfoSection({ profile }: { profile: Profile }) {
                         required
                         defaultValue={profile.name}
                         maxLength={24}
-                        className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
+                        className="input"
                     />
                 </div>
                 <div>
@@ -81,7 +81,7 @@ export function ProfileInfoSection({ profile }: { profile: Profile }) {
                         required
                         defaultValue={profile.app_name}
                         maxLength={40}
-                        className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
+                        className="input"
                     />
                 </div>
                 {state?.error && <p className="text-sm text-negative">{state.error}</p>}

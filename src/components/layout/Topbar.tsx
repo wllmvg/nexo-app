@@ -41,11 +41,13 @@ export function Topbar({
       <div className="relative z-50">
         <button
           onClick={() => { setNotifOpen((v) => !v); setProfileOpen(false); }}
+          aria-label={visible.length > 0 ? `Notificaciones (${visible.length})` : 'Notificaciones'}
+          aria-expanded={notifOpen}
           className="relative flex h-[38px] w-[38px] items-center justify-center rounded-full border border-border bg-surface text-base"
         >
           <BellIcon className="h-[18px] w-[18px]" />
           {visible.length > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-negative px-1 text-[10px] font-bold text-white">
+            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-negative px-1 text-[11px] font-bold text-surface">
               {visible.length}
             </span>
           )}
@@ -63,12 +65,13 @@ export function Topbar({
                 const NotifIcon = NOTIF_ICONS[n.icon];
                 return (
                   <div key={n.id} className="flex items-start gap-2.5 border-b border-border px-4 py-3 last:border-b-0">
-                    <NotifIcon className={`h-[18px] w-[18px] shrink-0 ${n.level === 'alert' ? 'text-negative' : 'text-[#c8912a]'}`} />
+                    <NotifIcon className={`h-[18px] w-[18px] shrink-0 ${n.level === 'alert' ? 'text-negative' : 'text-warning'}`} />
                     <span className="flex-1 text-[13px] leading-snug">{n.text}</span>
                     <button
                       onClick={() => dismiss(n.id)}
-                      className="shrink-0 p-0.5 text-text-soft hover:text-text"
+                      className="shrink-0 rounded-sm p-1.5 -m-1 text-text-soft hover:text-text"
                       title="Descartar"
+                      aria-label="Descartar notificación"
                     >
                       <XIcon />
                     </button>
@@ -84,12 +87,13 @@ export function Topbar({
       <div className="relative z-50">
         <button
           onClick={() => { setProfileOpen((v) => !v); setNotifOpen(false); }}
+          aria-expanded={profileOpen}
           className="flex items-center gap-2 rounded-full border border-border bg-surface py-1 pl-1 pr-3.5"
         >
           <span className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-primary text-[13px] text-surface">
             <EmojiOrIcon value={mark} map={AVATAR_ICON_MAP} className="h-4 w-4" />
           </span>
-          <span className="text-[13.5px] font-semibold">{name}</span>
+          <span className="text-sm font-semibold">{name}</span>
         </button>
 
         {profileOpen && (

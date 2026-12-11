@@ -81,7 +81,7 @@ export function SplitCalculator({
                         value={amount}
                         onChange={(e) => setAmount(e.target.value)}
                         placeholder="0"
-                        className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
+                        className="input"
                     />
                 </div>
                 <div>
@@ -89,7 +89,7 @@ export function SplitCalculator({
                     <select
                         value={category}
                         onChange={(e) => setCategory(e.target.value)}
-                        className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
+                        className="input"
                     >
                         {EXPENSE_CATEGORY_KEYS.map((c) => (
                             <option key={c} value={c}>{c}</option>
@@ -105,7 +105,7 @@ export function SplitCalculator({
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="Ej: mercado del mes"
-                    className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
+                    className="input"
                 />
             </div>
 
@@ -147,7 +147,7 @@ export function SplitCalculator({
                 <select
                     value={accountId}
                     onChange={(e) => setAccountId(e.target.value)}
-                    className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
+                    className="input"
                 >
                     {accounts.length === 0 && <option value="">Agrega una cuenta primero</option>}
                     {accounts.map((a) => (
@@ -162,7 +162,7 @@ export function SplitCalculator({
             <button
                 onClick={handleSubmit}
                 disabled={pending}
-                className="w-full rounded-sm bg-primary py-2.5 text-sm font-semibold text-surface disabled:opacity-60"
+                className="w-full btn-primary py-2.5 text-sm"
             >
                 {pending ? 'Guardando…' : 'Registrar mi parte'}
             </button>

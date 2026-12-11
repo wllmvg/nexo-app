@@ -6,19 +6,22 @@ html {
   scroll-behavior: smooth;
 }
 
-/* ============ THEME TOKENS (idénticos al prototipo original) ============ */
+/* ============ THEME TOKENS ============ */
+/* En los temas claros, text-soft/primary/positive/negative están oscurecidos
+   para pasar 4.5:1 sobre surface y surface-alt (texto blanco del botón
+   incluido); su modo oscuro recupera los tonos pastel originales. */
 [data-theme='sylveon'] {
   --bg: radial-gradient(120% 140% at 10% 0%, #fff0f8 0%, #fbeeff 45%, #f2ecff 100%);
   --surface: #ffffff;
   --surface-alt: #fff6fb;
   --border: #f6d8ea;
   --text: #4a3244;
-  --text-soft: #a5809a;
-  --primary: #ef93c4;
-  --primary-dark: #dd6fa8;
+  --text-soft: #86687d;
+  --primary: #c93282;
+  --primary-dark: #ac2b70;
   --accent: #8b9ef0;
-  --positive: #57b98c;
-  --negative: #ea7797;
+  --positive: #347d5c;
+  --negative: #cd3660;
   --person-a: #ef93c4;
   --person-b: #8b9ef0;
   --radius: 22px;
@@ -105,12 +108,12 @@ html {
   --surface-alt: #fff0f4;
   --border: #ffd6e0;
   --text: #5a3a42;
-  --text-soft: #b98b96;
-  --primary: #ff6f91;
-  --primary-dark: #e85578;
+  --text-soft: #87656e;
+  --primary: #c93256;
+  --primary-dark: #ac2b4a;
   --accent: #ffc93c;
-  --positive: #5fb98c;
-  --negative: #ff6f91;
+  --positive: #357a58;
+  --negative: #c93256;
   --person-a: #ff6f91;
   --person-b: #ffc93c;
   --radius: 24px;
@@ -124,12 +127,12 @@ html {
   --surface-alt: #f7f4ff;
   --border: #e6ddfb;
   --text: #3a3252;
-  --text-soft: #9a8fc2;
-  --primary: #a78bfa;
-  --primary-dark: #8b5cf6;
+  --text-soft: #726a90;
+  --primary: #7859d5;
+  --primary-dark: #613cce;
   --accent: #f0abfc;
-  --positive: #6fbf8f;
-  --negative: #e08a9b;
+  --positive: #377c53;
+  --negative: #ca3754;
   --person-a: #a78bfa;
   --person-b: #f0abfc;
   --radius: 20px;
@@ -143,12 +146,12 @@ html {
   --surface-alt: #fff3f0;
   --border: #ffd9d0;
   --text: #5a2f3a;
-  --text-soft: #c08a95;
-  --primary: #ff8fa3;
-  --primary-dark: #e8637d;
+  --text-soft: #8c656d;
+  --primary: #cc334e;
+  --primary-dark: #b02c43;
   --accent: #ffb677;
-  --positive: #6fbf8f;
-  --negative: #e8637d;
+  --positive: #377c53;
+  --negative: #cc3552;
   --person-a: #ff8fa3;
   --person-b: #ffb677;
   --radius: 20px;
@@ -162,12 +165,12 @@ html {
   --surface-alt: #eefdfb;
   --border: #c9f3ec;
   --text: #204039;
-  --text-soft: #6fa89c;
-  --primary: #2dd4bf;
-  --primary-dark: #14b8a6;
+  --text-soft: #507970;
+  --primary: #207e72;
+  --primary-dark: #186158;
   --accent: #f472b6;
-  --positive: #3fae7a;
-  --negative: #e8637d;
+  --positive: #2e7f59;
+  --negative: #cd3956;
   --person-a: #2dd4bf;
   --person-b: #f472b6;
   --radius: 18px;
@@ -254,6 +257,10 @@ html[data-mode='dark'] [data-theme='sylveon']:not(.force-light) {
   --text: #f4e9f0;
   --text-soft: #b78fa8;
   --shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.5);
+  --primary: #ef93c4;
+  --primary-dark: #dd6fa8;
+  --positive: #57b98c;
+  --negative: #ea7797;
 }
 
 html[data-mode='dark'] [data-theme='kitty'] {
@@ -264,6 +271,10 @@ html[data-mode='dark'] [data-theme='kitty'] {
   --text: #f7e8ec;
   --text-soft: #c78f9c;
   --shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.5);
+  --primary: #ff6f91;
+  --primary-dark: #e85578;
+  --positive: #5fb98c;
+  --negative: #ff6f91;
 }
 
 html[data-mode='dark'] [data-theme='lavanda'] {
@@ -273,6 +284,11 @@ html[data-mode='dark'] [data-theme='lavanda'] {
   --border: #342a52;
   --text: #ece8fa;
   --shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.5);
+  --text-soft: #9a8fc2;
+  --primary: #a78bfa;
+  --primary-dark: #8b5cf6;
+  --positive: #6fbf8f;
+  --negative: #e08a9b;
 }
 
 html[data-mode='dark'] [data-theme='bloom'] {
@@ -282,6 +298,11 @@ html[data-mode='dark'] [data-theme='bloom'] {
   --border: #3d232a;
   --text: #f7e6e9;
   --shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.5);
+  --text-soft: #c08a95;
+  --primary: #ff8fa3;
+  --primary-dark: #e8637d;
+  --positive: #6fbf8f;
+  --negative: #e8637d;
 }
 
 html[data-mode='dark'] [data-theme='aurora'] {
@@ -291,6 +312,11 @@ html[data-mode='dark'] [data-theme='aurora'] {
   --border: #1e3a34;
   --text: #e6f7f3;
   --shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.5);
+  --text-soft: #6fa89c;
+  --primary: #2dd4bf;
+  --primary-dark: #14b8a6;
+  --positive: #3fae7a;
+  --negative: #e8637d;
 }
 
 /* Fuentes: se cargan vía next/font en layout.tsx y se exponen como variables */
@@ -305,6 +331,9 @@ html[data-mode='dark'] [data-theme='aurora'] {
    nunca hacia arriba. Ponerlo en body (ancestro del div [data-theme]) hacía
    que var(--bg) no resolviera a nada y el fondo se viera blanco por defecto. */
 [data-theme] {
+  /* Ámbar de "casi al límite" — igual en todos los temas; solo se usa en
+     barras, íconos y bordes (no como color de texto). */
+  --warning: #ad7a17;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
@@ -323,6 +352,24 @@ button, a, input, select, textarea, [role='button'] {
 }
 button:not(:disabled):active, [role='button']:not([aria-disabled='true']):active {
   transform: scale(.97);
+}
+
+/* Foco visible solo con teclado (no al hacer clic), del color del tema. */
+:focus-visible {
+  outline: 2px solid var(--primary-dark);
+  outline-offset: 2px;
+}
+
+/* ============ PIEZAS COMPARTIDAS ============ */
+/* Campo de formulario y botón principal — antes se repetían a mano en cada
+   formulario. Tamaño, ancho y márgenes siguen yendo como utilidades. */
+@layer components {
+  .input {
+    @apply w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm;
+  }
+  .btn-primary {
+    @apply rounded-sm bg-primary font-semibold text-surface disabled:opacity-60;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

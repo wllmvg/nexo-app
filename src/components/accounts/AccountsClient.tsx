@@ -52,7 +52,7 @@ export function AccountsClient({
                     )}
                     <button
                         onClick={() => setModalAccount('new')}
-                        className="rounded-sm bg-primary px-4 py-2.5 text-sm font-semibold text-surface"
+                        className="btn-primary px-4 py-2.5 text-sm"
                     >
                         + Agregar cuenta
                     </button>
@@ -61,7 +61,7 @@ export function AccountsClient({
 
             <div className="mb-4 grid grid-cols-2 gap-4">
                 <div className="rounded bg-surface border border-border p-5 shadow">
-                    <h3 className="mb-3 text-[12.5px] font-semibold uppercase tracking-wide text-text-soft">Tienes</h3>
+                    <h3 className="mb-3 text-[13px] font-semibold uppercase tracking-wide text-text-soft">Tienes</h3>
                     <div className="font-mono text-2xl font-bold text-positive">{fmt(tienes)}</div>
                     {envelopesTotal > 0 && (
                         <p className="mt-1 text-[11px] text-text-soft">
@@ -71,7 +71,7 @@ export function AccountsClient({
                     )}
                 </div>
                 <div className="rounded bg-surface border border-border p-5 shadow">
-                    <h3 className="mb-3 text-[12.5px] font-semibold uppercase tracking-wide text-text-soft">Debes</h3>
+                    <h3 className="mb-3 text-[13px] font-semibold uppercase tracking-wide text-text-soft">Debes</h3>
                     <div className="font-mono text-2xl font-bold text-negative">{fmt(debes)}</div>
                 </div>
             </div>
@@ -91,12 +91,12 @@ export function AccountsClient({
                             <EmojiOrIcon value={a.icon} map={ACCOUNT_ICON_MAP} className="h-5 w-5" />
                         </div>
                         <div className="min-w-0 flex-1">
-                            <div className="text-[14.5px] font-semibold">{a.name}</div>
+                            <div className="text-[15px] font-semibold">{a.name}</div>
                             <div className="text-xs text-text-soft">
                                 {a.type === 'credito' ? 'Deuda / crédito' : 'Cuenta'} · Saldo inicial {fmt(a.initial_balance)}
                             </div>
                         </div>
-                        <div className={`font-mono text-[15.5px] font-bold ${a.balance < 0 ? 'text-negative' : 'text-positive'}`}>
+                        <div className={`font-mono text-[15px] font-bold ${a.balance < 0 ? 'text-negative' : 'text-positive'}`}>
                             {fmt(a.balance)}
                         </div>
                         <button onClick={() => setModalAccount(a)} className="p-1.5 text-text-soft hover:text-text" title="Editar">

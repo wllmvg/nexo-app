@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { visibleNavGroups } from './Sidebar';
 import { HomeIcon, HeartIcon } from '@/components/icons';
 
@@ -18,6 +18,13 @@ export function MobileNav({ linked }: { linked: boolean }) {
   const activeGroupIdx = groups.findIndex((g) => g.items.some((i) => i.href === pathname));
   const openGroup = openGroupIdx !== null ? groups[openGroupIdx] : null;
 
+  useEffect(() => {
+    if (openGroupIdx === null) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpenGroupIdx(null);
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [openGroupIdx]);
+
   return (
     <>
       <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-border bg-surface px-1 pb-[calc(env(safe-area-inset-bottom,0px)+4px)] pt-1 md:hidden">
@@ -32,10 +39,13 @@ export function MobileNav({ linked }: { linked: boolean }) {
               <Link
                 key={single.href}
                 href={single.href}
-                className={`flex flex-1 flex-col items-center gap-0.5 px-1 py-2 text-center text-[10px] font-semibold ${isActive ? 'text-primary-dark' : 'text-text-soft'
+                aria-current={isActive ? 'page' : undefined}
+                className={`flex flex-1 flex-col items-center gap-0.5 px-1 py-1.5 text-center text-xs font-semibold ${isActive ? 'text-text' : 'text-text-soft'
                   }`}
               >
-                <GroupIcon className="h-5 w-5" />
+                <span className={`rounded-full px-3.5 py-0.5 ${isActive ? 'bg-surface-alt text-primary-dark' : ''}`}>
+                  <GroupIcon className="h-5 w-5" />
+                </span>
                 {groupLabel}
               </Link>
             );
@@ -46,10 +56,14 @@ export function MobileNav({ linked }: { linked: boolean }) {
               key={groupLabel}
               type="button"
               onClick={() => setOpenGroupIdx(idx)}
-              className={`flex flex-1 flex-col items-center gap-0.5 px-1 py-2 text-center text-[10px] font-semibold ${isActive ? 'text-primary-dark' : 'text-text-soft'
+              aria-haspopup="dialog"
+              aria-expanded={openGroupIdx === idx}
+              className={`flex flex-1 flex-col items-center gap-0.5 px-1 py-1.5 text-center text-xs font-semibold ${isActive ? 'text-text' : 'text-text-soft'
                 }`}
             >
-              <GroupIcon className="h-5 w-5" />
+              <span className={`rounded-full px-3.5 py-0.5 ${isActive ? 'bg-surface-alt text-primary-dark' : ''}`}>
+                <GroupIcon className="h-5 w-5" />
+              </span>
               {groupLabel}
             </button>
           );
@@ -62,6 +76,9 @@ export function MobileNav({ linked }: { linked: boolean }) {
           onClick={() => setOpenGroupIdx(null)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={openGroup.label ?? undefined}
             className="w-full rounded-t-lg border-t border-border bg-surface p-2 pb-[calc(env(safe-area-inset-bottom,0px)+10px)] animate-slide-up"
             onClick={(e) => e.stopPropagation()}
           >
@@ -73,6 +90,7 @@ export function MobileNav({ linked }: { linked: boolean }) {
                   key={item.href}
                   href={item.href}
                   onClick={() => setOpenGroupIdx(null)}
+                  aria-current={active ? 'page' : undefined}
                   className={`flex items-center gap-3 rounded-sm px-4 py-3 text-sm font-semibold ${active ? 'bg-surface-alt text-text' : 'text-text-soft'
                     }`}
                 >

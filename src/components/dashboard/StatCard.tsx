@@ -21,7 +21,7 @@ export function StatCard({
 
   return (
     <div className="rounded bg-surface border border-border p-5 shadow">
-      <h3 className="mb-3 flex items-center justify-between text-[12.5px] font-semibold uppercase tracking-wide text-text-soft">
+      <h3 className="mb-3 flex items-center justify-between text-[13px] font-semibold uppercase tracking-wide text-text-soft">
         {title}
         {maskable && (
           <button

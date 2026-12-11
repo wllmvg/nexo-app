@@ -71,7 +71,7 @@ export function TrendsClient({
                                         onMouseLeave={() => setHover(null)}
                                     />
                                 </div>
-                                <div className="text-[10.5px] font-semibold capitalize text-text-soft">{monthShortLabel(t.month)}</div>
+                                <div className="text-[11px] font-semibold capitalize text-text-soft">{monthShortLabel(t.month)}</div>
                             </div>
                         );
                     })}

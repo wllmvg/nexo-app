@@ -37,7 +37,7 @@ export function SavingsView({
             <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <StatCard title="Lo que tienes ahorrado" value={totalSavedText} tone="positive" maskable />
                 <div className="rounded bg-surface border border-border p-5 shadow">
-                    <div className="mb-1 text-[12px] font-semibold uppercase text-text-soft">Tasa de ahorro este mes</div>
+                    <div className="mb-1 text-xs font-semibold uppercase text-text-soft">Tasa de ahorro este mes</div>
                     <div className={`font-mono text-3xl font-bold ${current && current.savingsRate >= 0 ? 'text-positive' : 'text-negative'}`}>
                         {current ? current.savingsRate : 0}%
                     </div>
@@ -48,7 +48,7 @@ export function SavingsView({
                     )}
                 </div>
                 <div className="rounded bg-surface border border-border p-5 shadow">
-                    <div className="mb-1 text-[12px] font-semibold uppercase text-text-soft">Promedio últimos 6 meses</div>
+                    <div className="mb-1 text-xs font-semibold uppercase text-text-soft">Promedio últimos 6 meses</div>
                     <div className="font-mono text-3xl font-bold">{avgRate}%</div>
                     <div className="mt-2 text-xs text-text-soft">Sirve para ver la tendencia, no solo el mes actual</div>
                 </div>

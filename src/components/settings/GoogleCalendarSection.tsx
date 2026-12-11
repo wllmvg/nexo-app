@@ -41,7 +41,7 @@ export function GoogleCalendarSection({ connected }: { connected: boolean }) {
                         Conecta tu cuenta para poder agregar, de forma voluntaria, tus pagos recurrentes y deudas a un calendario
                         propio &quot;{NEXO_CALENDAR_NAME}&quot; — no descarga ningún archivo, se crea el evento directo en tu cuenta de Google.
                     </p>
-                    <a href="/api/google/connect" className="inline-block rounded-sm bg-primary px-4 py-2.5 text-sm font-semibold text-surface">
+                    <a href="/api/google/connect" className="inline-block btn-primary px-4 py-2.5 text-sm">
                         Conectar Google Calendar
                     </a>
                 </div>

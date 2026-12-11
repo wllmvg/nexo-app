@@ -44,14 +44,14 @@ export function CurrencySection({ profile }: { profile: Profile }) {
                         value={symbol}
                         onChange={(e) => setSymbol(e.target.value)}
                         maxLength={5}
-                        className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
+                        className="input"
                     />
                 </div>
                 <button
                     type="button"
                     onClick={saveSymbol}
                     disabled={pending}
-                    className="rounded-sm bg-primary px-4 py-2.5 text-sm font-semibold text-surface disabled:opacity-60"
+                    className="btn-primary px-4 py-2.5 text-sm"
                 >
                     Guardar
                 </button>

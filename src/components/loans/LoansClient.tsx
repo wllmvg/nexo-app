@@ -49,7 +49,7 @@ export function LoansClient({
                 </div>
                 <button
                     onClick={() => setModalLoan('new')}
-                    className="rounded-sm bg-primary px-4 py-2.5 text-sm font-semibold text-surface"
+                    className="btn-primary px-4 py-2.5 text-sm"
                 >
                     + Nuevo préstamo
                 </button>
@@ -84,16 +84,16 @@ export function LoansClient({
                     >
                         <div className="mb-2 flex items-start justify-between gap-2">
                             <div>
-                                <div className="text-[14.5px] font-semibold">{l.borrower}</div>
+                                <div className="text-[15px] font-semibold">{l.borrower}</div>
                                 <div className="text-xs text-text-soft">{l.description || l.date_lent}</div>
                             </div>
                             <div className="flex shrink-0 items-center gap-1">
                                 {l.status === 'pagado' ? (
-                                    <span className="flex items-center gap-1 rounded-full bg-positive px-2 py-0.5 text-[10px] font-bold text-white">
+                                    <span className="flex items-center gap-1 rounded-full bg-positive px-2 py-0.5 text-[11px] font-bold text-surface">
                                         <CheckIcon className="h-3 w-3" /> Pagado
                                     </span>
                                 ) : (
-                                    <span className="rounded-full border border-border bg-surface-alt px-2 py-0.5 text-[10px] font-bold text-text-soft">
+                                    <span className="rounded-full border border-border bg-surface-alt px-2 py-0.5 text-[11px] font-bold text-text-soft">
                                         Pendiente
                                     </span>
                                 )}
@@ -106,7 +106,7 @@ export function LoansClient({
                             </div>
                         </div>
                         <div className="mb-2 flex items-baseline justify-between">
-                            <span className="font-mono text-[15.5px] font-bold">{fmt(l.amount)}</span>
+                            <span className="font-mono text-[15px] font-bold">{fmt(l.amount)}</span>
                             <span className="text-xs text-text-soft">{l.due_date ?? 'Sin fecha límite'}</span>
                         </div>
                         {l.status === 'pagado' ? (
@@ -119,7 +119,7 @@ export function LoansClient({
                         ) : (
                             <button
                                 onClick={() => setPayingLoan(l)}
-                                className="w-full rounded-sm bg-primary py-2 text-xs font-semibold text-surface"
+                                className="w-full btn-primary py-2 text-xs"
                             >
                                 Marcar como pagado
                             </button>

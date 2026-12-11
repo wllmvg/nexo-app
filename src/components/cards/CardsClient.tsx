@@ -27,7 +27,7 @@ export function CardsClient({ cards, profile }: { cards: CardWithRecent[]; profi
                 </div>
                 <button
                     onClick={() => setModalOpen(true)}
-                    className="rounded-sm bg-primary px-4 py-2.5 text-sm font-semibold text-surface"
+                    className="btn-primary px-4 py-2.5 text-sm"
                 >
                     + Agregar tarjeta
                 </button>
@@ -59,7 +59,7 @@ export function CardsClient({ cards, profile }: { cards: CardWithRecent[]; profi
                                 <div className="mt-3.5 font-mono text-2xl font-bold">{fmt(c.balance)}</div>
                                 {c.credit_limit ? (
                                     <>
-                                        <div className="mt-0.5 text-[11.5px] opacity-80">
+                                        <div className="mt-0.5 text-xs opacity-80">
                                             Cupo disponible: {fmt(c.credit_limit - used)} de {fmt(c.credit_limit)}
                                         </div>
                                         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/25">
@@ -67,7 +67,7 @@ export function CardsClient({ cards, profile }: { cards: CardWithRecent[]; profi
                                         </div>
                                     </>
                                 ) : (
-                                    <div className="mt-0.5 text-[11.5px] opacity-80">Sin cupo definido</div>
+                                    <div className="mt-0.5 text-xs opacity-80">Sin cupo definido</div>
                                 )}
                                 {c.recentTransactions.length > 0 && (
                                     <div className="mt-3.5 flex flex-col gap-0.5 text-xs opacity-85">

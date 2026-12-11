@@ -5,6 +5,7 @@ import { useFormState, useFormStatus } from 'react-dom';
 import { createTransaction, updateTransaction, type ActionState } from '@/lib/actions/transactions';
 import { categoriesForType } from '@/lib/categories';
 import type { Account, Envelope, Transaction, TxType } from '@/lib/database.types';
+import { Modal } from '@/components/shared/Modal';
 
 function SubmitButton({ label }: { label: string }) {
     const { pending } = useFormStatus();
@@ -12,7 +13,7 @@ function SubmitButton({ label }: { label: string }) {
         <button
             type="submit"
             disabled={pending}
-            className="rounded-sm bg-primary px-4 py-2.5 text-sm font-semibold text-surface disabled:opacity-60"
+            className="btn-primary px-4 py-2.5 text-sm"
         >
             {pending ? 'Guardando…' : label}
         </button>
@@ -90,168 +91,166 @@ export function TransactionModal({
     }, [state, onClose]);
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/50 p-4 animate-fade-in">
-            <div className="my-8 w-full max-w-sm rounded bg-surface border border-border p-6 animate-scale-in">
-                <h2 className="mb-4 font-display text-lg font-semibold">
-                    {isEdit ? 'Editar movimiento' : 'Nuevo movimiento'}
-                </h2>
+        <Modal onClose={onClose}>
+            <h2 className="mb-4 font-display text-lg font-semibold">
+                {isEdit ? 'Editar movimiento' : 'Nuevo movimiento'}
+            </h2>
 
-                <form action={formAction} onSubmit={() => { justSubmitted.current = true; }} className="space-y-4">
-                    {transaction && <input type="hidden" name="id" value={transaction.id} />}
-                    <input type="hidden" name="type" value={type} />
+            <form action={formAction} onSubmit={() => { justSubmitted.current = true; }} className="space-y-4">
+                {transaction && <input type="hidden" name="id" value={transaction.id} />}
+                <input type="hidden" name="type" value={type} />
 
-                    <div className="flex gap-2 rounded-sm bg-surface-alt p-1">
-                        <button
-                            type="button"
-                            onClick={() => setType('gasto')}
-                            className={`flex-1 rounded-sm py-2 text-sm font-semibold ${type === 'gasto' ? 'bg-negative text-white' : 'text-text-soft'}`}
-                        >
-                            Gasto
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setType('ingreso')}
-                            className={`flex-1 rounded-sm py-2 text-sm font-semibold ${type === 'ingreso' ? 'bg-positive text-white' : 'text-text-soft'}`}
-                        >
-                            Ingreso
-                        </button>
-                    </div>
+                <div className="flex gap-2 rounded-sm bg-surface-alt p-1">
+                    <button
+                        type="button"
+                        onClick={() => setType('gasto')}
+                        className={`flex-1 rounded-sm py-2 text-sm font-semibold ${type === 'gasto' ? 'bg-negative text-surface' : 'text-text-soft'}`}
+                    >
+                        Gasto
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setType('ingreso')}
+                        className={`flex-1 rounded-sm py-2 text-sm font-semibold ${type === 'ingreso' ? 'bg-positive text-surface' : 'text-text-soft'}`}
+                    >
+                        Ingreso
+                    </button>
+                </div>
 
-                    <div className="grid grid-cols-2 gap-3">
-                        <div>
-                            <label className="mb-1 block text-xs font-semibold text-text-soft">Categoría</label>
-                            <select
-                                name="category"
-                                value={category}
-                                onChange={(e) => setCategory(e.target.value)}
-                                className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
-                            >
-                                {categoryKeys.map((c) => (
-                                    <option key={c} value={c}>{c}</option>
-                                ))}
-                            </select>
-                        </div>
-                        <div>
-                            <label className="mb-1 block text-xs font-semibold text-text-soft">Subcategoría</label>
-                            <select
-                                name="subcategory"
-                                value={subcategory}
-                                onChange={(e) => setSubcategory(e.target.value)}
-                                className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
-                            >
-                                {subcatOptions.map((s) => (
-                                    <option key={s} value={s}>{s}</option>
-                                ))}
-                            </select>
-                        </div>
-                    </div>
-
+                <div className="grid grid-cols-2 gap-3">
                     <div>
-                        <label className="mb-1 block text-xs font-semibold text-text-soft">Cuenta</label>
+                        <label className="mb-1 block text-xs font-semibold text-text-soft">Categoría</label>
                         <select
-                            name="accountId"
-                            required
-                            value={accountId}
-                            onChange={(e) => setAccountId(e.target.value)}
-                            className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
+                            name="category"
+                            value={category}
+                            onChange={(e) => setCategory(e.target.value)}
+                            className="input"
                         >
-                            {accounts.length === 0 && <option value="">Agrega una cuenta primero</option>}
-                            {accounts.map((a) => (
-                                <option key={a.id} value={a.id}>{a.name}</option>
+                            {categoryKeys.map((c) => (
+                                <option key={c} value={c}>{c}</option>
                             ))}
                         </select>
                     </div>
-
-                    {type === 'gasto' && matchingEnvelopes.length > 0 && (
-                        <div>
-                            <label className="mb-1 block text-xs font-semibold text-text-soft">¿Sale de un apartado?</label>
-                            <select
-                                name="envelopeId"
-                                value={envelopeId}
-                                onChange={(e) => setEnvelopeId(e.target.value)}
-                                className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
-                            >
-                                <option value="">No, de la cuenta normal</option>
-                                {matchingEnvelopes.map((e) => (
-                                    <option key={e.id} value={e.id}>{e.name}</option>
-                                ))}
-                            </select>
-                            <p className="mt-1 text-[11px] text-text-soft">
-                                Si eliges uno, el gasto sale de ese apartado y no vuelve a restar de &quot;Tienes&quot; (ya se había
-                                descontado al apartarlo).
-                            </p>
-                        </div>
-                    )}
-
-                    <div className="grid grid-cols-2 gap-3">
-                        <div>
-                            <label className="mb-1 block text-xs font-semibold text-text-soft">Valor</label>
-                            <input
-                                name="amount"
-                                type="number"
-                                step="0.01"
-                                min="0.01"
-                                required
-                                defaultValue={transaction ? Math.abs(transaction.amount) : undefined}
-                                placeholder="0.00"
-                                className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
-                            />
-                        </div>
-                        <div>
-                            <label className="mb-1 block text-xs font-semibold text-text-soft">Fecha</label>
-                            <input
-                                name="date"
-                                type="date"
-                                required
-                                defaultValue={transaction?.date ?? todayLocal()}
-                                className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
-                            />
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3">
-                        <div>
-                            <label className="mb-1 block text-xs font-semibold text-text-soft">Hora</label>
-                            <input
-                                name="time"
-                                type="time"
-                                defaultValue={transaction?.time ?? nowLocal()}
-                                className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
-                            />
-                        </div>
-                        <div>
-                            <label className="mb-1 block text-xs font-semibold text-text-soft">Etiquetas</label>
-                            <input
-                                name="tags"
-                                type="text"
-                                defaultValue={transaction?.tags?.join(', ')}
-                                placeholder="separadas, por, comas"
-                                className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
-                            />
-                        </div>
-                    </div>
-
                     <div>
-                        <label className="mb-1 block text-xs font-semibold text-text-soft">Descripción (opcional)</label>
+                        <label className="mb-1 block text-xs font-semibold text-text-soft">Subcategoría</label>
+                        <select
+                            name="subcategory"
+                            value={subcategory}
+                            onChange={(e) => setSubcategory(e.target.value)}
+                            className="input"
+                        >
+                            {subcatOptions.map((s) => (
+                                <option key={s} value={s}>{s}</option>
+                            ))}
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label className="mb-1 block text-xs font-semibold text-text-soft">Cuenta</label>
+                    <select
+                        name="accountId"
+                        required
+                        value={accountId}
+                        onChange={(e) => setAccountId(e.target.value)}
+                        className="input"
+                    >
+                        {accounts.length === 0 && <option value="">Agrega una cuenta primero</option>}
+                        {accounts.map((a) => (
+                            <option key={a.id} value={a.id}>{a.name}</option>
+                        ))}
+                    </select>
+                </div>
+
+                {type === 'gasto' && matchingEnvelopes.length > 0 && (
+                    <div>
+                        <label className="mb-1 block text-xs font-semibold text-text-soft">¿Sale de un apartado?</label>
+                        <select
+                            name="envelopeId"
+                            value={envelopeId}
+                            onChange={(e) => setEnvelopeId(e.target.value)}
+                            className="input"
+                        >
+                            <option value="">No, de la cuenta normal</option>
+                            {matchingEnvelopes.map((e) => (
+                                <option key={e.id} value={e.id}>{e.name}</option>
+                            ))}
+                        </select>
+                        <p className="mt-1 text-[11px] text-text-soft">
+                            Si eliges uno, el gasto sale de ese apartado y no vuelve a restar de &quot;Tienes&quot; (ya se había
+                            descontado al apartarlo).
+                        </p>
+                    </div>
+                )}
+
+                <div className="grid grid-cols-2 gap-3">
+                    <div>
+                        <label className="mb-1 block text-xs font-semibold text-text-soft">Valor</label>
                         <input
-                            name="description"
-                            type="text"
-                            defaultValue={transaction?.description}
-                            placeholder="Ej: almuerzo con amigos"
-                            className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm"
+                            name="amount"
+                            type="number"
+                            step="0.01"
+                            min="0.01"
+                            required
+                            defaultValue={transaction ? Math.abs(transaction.amount) : undefined}
+                            placeholder="0.00"
+                            className="input"
                         />
                     </div>
-
-                    {state?.error && <p className="text-sm text-negative">{state.error}</p>}
-
-                    <div className="flex justify-end gap-2 pt-2">
-                        <button type="button" onClick={onClose} className="px-3 py-2.5 text-sm font-semibold text-text-soft">
-                            Cancelar
-                        </button>
-                        <SubmitButton label={isEdit ? 'Guardar cambios' : 'Guardar'} />
+                    <div>
+                        <label className="mb-1 block text-xs font-semibold text-text-soft">Fecha</label>
+                        <input
+                            name="date"
+                            type="date"
+                            required
+                            defaultValue={transaction?.date ?? todayLocal()}
+                            className="input"
+                        />
                     </div>
-                </form>
-            </div>
-        </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                    <div>
+                        <label className="mb-1 block text-xs font-semibold text-text-soft">Hora</label>
+                        <input
+                            name="time"
+                            type="time"
+                            defaultValue={transaction?.time ?? nowLocal()}
+                            className="input"
+                        />
+                    </div>
+                    <div>
+                        <label className="mb-1 block text-xs font-semibold text-text-soft">Etiquetas</label>
+                        <input
+                            name="tags"
+                            type="text"
+                            defaultValue={transaction?.tags?.join(', ')}
+                            placeholder="separadas, por, comas"
+                            className="input"
+                        />
+                    </div>
+                </div>
+
+                <div>
+                    <label className="mb-1 block text-xs font-semibold text-text-soft">Descripción (opcional)</label>
+                    <input
+                        name="description"
+                        type="text"
+                        defaultValue={transaction?.description}
+                        placeholder="Ej: almuerzo con amigos"
+                        className="input"
+                    />
+                </div>
+
+                {state?.error && <p className="text-sm text-negative">{state.error}</p>}
+
+                <div className="flex justify-end gap-2 pt-2">
+                    <button type="button" onClick={onClose} className="px-3 py-2.5 text-sm font-semibold text-text-soft">
+                        Cancelar
+                    </button>
+                    <SubmitButton label={isEdit ? 'Guardar cambios' : 'Guardar'} />
+                </div>
+            </form>
+        </Modal>
     );
 }

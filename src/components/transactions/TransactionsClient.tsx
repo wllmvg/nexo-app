@@ -81,7 +81,7 @@ export function TransactionsClient({
                 </div>
                 <button
                     onClick={() => setModalTx('new')}
-                    className="rounded-sm bg-primary px-4 py-2.5 text-sm font-semibold text-surface"
+                    className="btn-primary px-4 py-2.5 text-sm"
                 >
                     + Nuevo
                 </button>
@@ -151,7 +151,7 @@ export function TransactionsClient({
                                         <EmojiOrIcon value={t.category} map={CATEGORY_ICON_MAP} className="h-4 w-4" />
                                     </div>
                                     <div className="min-w-0 flex-1">
-                                        <div className="text-[14.5px] font-semibold">{t.subcategory || t.category}</div>
+                                        <div className="text-[15px] font-semibold">{t.subcategory || t.category}</div>
                                         <div className="text-xs text-text-soft">
                                             {accountName(t.account_id)}
                                             {t.time ? ` · ${t.time}` : ''}
@@ -159,14 +159,14 @@ export function TransactionsClient({
                                         {t.tags.length > 0 && (
                                             <div className="mt-1 flex flex-wrap gap-1">
                                                 {t.tags.map((tag) => (
-                                                    <span key={tag} className="rounded-full border border-border bg-surface-alt px-2 py-0.5 text-[10.5px] text-text-soft">
+                                                    <span key={tag} className="rounded-full border border-border bg-surface-alt px-2 py-0.5 text-[11px] text-text-soft">
                                                         {tag}
                                                     </span>
                                                 ))}
                                             </div>
                                         )}
                                     </div>
-                                    <div className={`font-mono text-[14.5px] font-bold ${t.amount < 0 ? 'text-negative' : 'text-positive'}`}>
+                                    <div className={`font-mono text-[15px] font-bold ${t.amount < 0 ? 'text-negative' : 'text-positive'}`}>
                                         {fmt(t.amount)}
                                     </div>
                                     <button onClick={() => setModalTx(t)} className="p-1.5 text-text-soft hover:text-text" title="Editar">

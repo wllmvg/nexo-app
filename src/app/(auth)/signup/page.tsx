@@ -12,7 +12,7 @@ function SubmitButton() {
     <button
       type="submit"
       disabled={pending}
-      className="w-full rounded-sm bg-primary py-3 font-semibold text-surface disabled:opacity-60"
+      className="w-full btn-primary py-3"
     >
       {pending ? 'Creando cuenta…' : 'Crear cuenta'}
     </button>
@@ -60,25 +60,25 @@ export default function SignupPage() {
           <div>
             <label className="mb-1 block text-xs font-semibold text-text-soft">Nombre para mostrar</label>
             <input name="name" type="text" required maxLength={24}
-              className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm" />
+              className="input" />
           </div>
           {mode === 'unirse' && (
             <div>
               <label className="mb-1 block text-xs font-semibold text-text-soft">Código de invitación</label>
               <input name="inviteCode" type="text" required maxLength={6} placeholder="Ej: A3F9K2"
-                className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm uppercase tracking-widest" />
+                className="input uppercase tracking-widest" />
               <p className="mt-1 text-xs text-text-soft">Se lo pides a tu pareja — lo encuentra en Configuración una vez tenga su cuenta creada.</p>
             </div>
           )}
           <div>
             <label className="mb-1 block text-xs font-semibold text-text-soft">Correo</label>
             <input name="email" type="email" required
-              className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm" />
+              className="input" />
           </div>
           <div>
             <label className="mb-1 block text-xs font-semibold text-text-soft">Contraseña</label>
             <input name="password" type="password" required minLength={6}
-              className="w-full rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-sm" />
+              className="input" />
           </div>
           {state?.error && <p className="text-sm text-negative">{state.error}</p>}
           {state?.message && <p className="text-sm text-positive">{state.message}</p>}

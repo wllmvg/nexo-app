@@ -26,12 +26,14 @@ export function ReportsClient({ data, profile, month }: { data: ReportData; prof
                 <div className="flex items-center gap-2">
                     <button
                         onClick={() => goTo(shiftMonth(month, -1))}
+                        aria-label="Mes anterior"
                         className="rounded-sm border border-border bg-surface-alt px-3 py-2 text-sm font-bold"
                     >
                         <ChevronLeftIcon />
                     </button>
                     <button
                         onClick={() => goTo(shiftMonth(month, 1))}
+                        aria-label="Mes siguiente"
                         disabled={isCurrentMonth}
                         className="rounded-sm border border-border bg-surface-alt px-3 py-2 text-sm font-bold disabled:opacity-35"
                     >
@@ -105,7 +107,7 @@ export function ReportsClient({ data, profile, month }: { data: ReportData; prof
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {data.budgets.map((b) => {
                         const pct = Math.min(100, Math.round((b.spent / b.limit) * 100));
-                        const barColor = pct >= 100 ? 'bg-negative' : pct >= 80 ? 'bg-[#e0b04b]' : 'bg-positive';
+                        const barColor = pct >= 100 ? 'bg-negative' : pct >= 80 ? 'bg-warning' : 'bg-positive';
                         return (
                             <div key={b.id}>
                                 <div className="mb-1 flex justify-between text-xs">

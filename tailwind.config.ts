@@ -22,6 +22,7 @@ const config: Config = {
         negative: 'var(--negative)',
         'person-a': 'var(--person-a)',
         'person-b': 'var(--person-b)',
+        warning: 'var(--warning)',
       },
       borderRadius: {
         DEFAULT: 'var(--radius)',

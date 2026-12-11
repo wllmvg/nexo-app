@@ -15,7 +15,7 @@ export function WeekExpensesCard({ data, profile }: { data: DayExpense[]; profil
 
     return (
         <div className="relative rounded bg-surface border border-border p-5 shadow">
-            <h3 className="mb-3 text-[12.5px] font-semibold uppercase tracking-wide text-text-soft">Últimos 7 días</h3>
+            <h3 className="mb-3 text-[13px] font-semibold uppercase tracking-wide text-text-soft">Últimos 7 días</h3>
             <div className="mb-1 font-mono text-lg font-bold text-negative">
                 {fmt(-data.reduce((s, d) => s + d.amount, 0))}
             </div>
@@ -33,7 +33,7 @@ export function WeekExpensesCard({ data, profile }: { data: DayExpense[]; profil
             </div>
             <div className="mt-1 flex gap-1.5">
                 {data.map((d) => (
-                    <span key={d.date} className="flex-1 text-center text-[10px] text-text-soft">{d.label}</span>
+                    <span key={d.date} className="flex-1 text-center text-[11px] text-text-soft">{d.label}</span>
                 ))}
             </div>
 
@@ -47,10 +47,10 @@ export function WeekExpensesCard({ data, profile }: { data: DayExpense[]; profil
                     {hover.day.top.length > 0 && (
                         <div className="mt-1.5 border-t border-border pt-1.5">
                             {hover.day.top.map((t, i) => (
-                                <div key={i} className="text-[11.5px] text-text-soft">{t.label} — {fmt(-t.amount)}</div>
+                                <div key={i} className="text-xs text-text-soft">{t.label} — {fmt(-t.amount)}</div>
                             ))}
                             {hover.day.moreCount > 0 && (
-                                <div className="mt-0.5 text-[10.5px] italic text-text-soft opacity-75">Entre otros…</div>
+                                <div className="mt-0.5 text-[11px] italic text-text-soft opacity-75">Entre otros…</div>
                             )}
                         </div>
                     )}
