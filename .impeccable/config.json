@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "maquetas/oldeck-temas.html"
+        ],
+        "createdAt": "2026-12-04T22:50:27.154Z",
+        "reason": "user approved the plum/purple panel look ('me gusta') after seeing it; other themes are user-selectable"
+      },
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "maquetas/oldeck-temas.html"
+        ],
+        "createdAt": "2026-12-04T22:50:27.258Z",
+        "reason": "per-theme wallpapers follow the user's reference image and approved mockup"
+      },
+      {
+        "rule": "pulsing-dot",
+        "value": "*",
+        "files": [
+          "maquetas/oldeck-temas.html"
+        ],
+        "createdAt": "2026-12-04T22:50:27.375Z",
+        "reason": "the pulse sits on the ON AIR sign, which shows a genuinely live broadcast state"
+      }
+    ]
+  }
+}

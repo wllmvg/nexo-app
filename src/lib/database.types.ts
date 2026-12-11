@@ -34,6 +34,7 @@ export interface Profile {
   currency_decimals: CurrencyDecimals;
   google_refresh_token: string | null;
   google_calendar_id: string | null;
+  alexa_token_hash: string | null;
   created_at: string;
 }
 

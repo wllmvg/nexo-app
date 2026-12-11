@@ -554,3 +554,146 @@ drop trigger if exists transactions_envelope_balance_trigger on transactions;
 create trigger transactions_envelope_balance_trigger
   after insert or update or delete on transactions
   for each row execute function apply_envelope_balance();
+-- ============================================================================
+-- ALEXA — registrar gastos, préstamos ("me deben") y pagos mensuales por voz.
+-- La skill de Alexa llama estas funciones por la API de Supabase con la anon
+-- key + una clave personal que se genera en Configuración → Alexa. En la base
+-- solo vive el SHA-256 de esa clave; sin ella las funciones no hacen nada.
+-- Bloque idempotente: si tu base ya existe, pega SOLO desde aquí en el SQL Editor.
+-- ============================================================================
+alter table profiles add column if not exists alexa_token_hash text unique;
+
+-- Quién es el dueño de la clave; lanza error si no existe.
+create or replace function alexa_perfil(p_token text)
+returns uuid
+language plpgsql stable
+security definer
+set search_path = public, extensions
+as $$
+declare v_id uuid;
+begin
+  select id into v_id from profiles
+   where alexa_token_hash = encode(digest(coalesce(p_token, ''), 'sha256'), 'hex');
+  if v_id is null then raise exception 'token_invalido'; end if;
+  return v_id;
+end;
+$$;
+
+create or replace function alexa_normalizar(t text)
+returns text
+language sql immutable
+as $$ select translate(lower(trim(coalesce(t, ''))), 'áéíóúüñ', 'aeiouun') $$;
+
+-- Cuenta del usuario por nombre hablado ("nequi" → "Nequi 💜"); lanza error si no hay.
+create or replace function alexa_cuenta(p_perfil uuid, p_cuenta text)
+returns uuid
+language plpgsql stable
+security definer
+set search_path = public
+as $$
+declare v_id uuid;
+begin
+  select id into v_id from accounts
+   where profile_id = p_perfil
+     and alexa_normalizar(p_cuenta) <> ''
+     and alexa_normalizar(name) like '%' || alexa_normalizar(p_cuenta) || '%'
+   order by (alexa_normalizar(name) = alexa_normalizar(p_cuenta)) desc, created_at
+   limit 1;
+  if v_id is null then raise exception 'cuenta_no_encontrada'; end if;
+  return v_id;
+end;
+$$;
+
+-- Nombres de las cuentas, para que Alexa pregunte "¿de qué cuenta?".
+create or replace function alexa_cuentas(p_token text)
+returns jsonb
+language sql stable
+security definer
+set search_path = public
+as $$
+  select coalesce(jsonb_agg(name order by created_at), '[]'::jsonb)
+    from accounts where profile_id = alexa_perfil(p_token)
+$$;
+
+-- "Gasté 20 mil en comida de Nequi". Categoría desconocida o vacía → Otro.
+create or replace function alexa_gasto(p_token text, p_monto numeric, p_cuenta text, p_categoria text default '', p_descripcion text default '')
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_perfil uuid := alexa_perfil(p_token);
+  v_cuenta uuid;
+  v_ahora timestamp := now() at time zone 'America/Bogota';
+  v_cat text;
+begin
+  if p_monto is null or p_monto <= 0 or p_monto > 1000000000 then raise exception 'monto_invalido'; end if;
+  v_cuenta := alexa_cuenta(v_perfil, p_cuenta);
+  select c into v_cat from unnest(array['Comida','Transporte','Vivienda','Entretenimiento','Salud','Suscripciones','Compras','Deudas','Otro']) c
+   where alexa_normalizar(c) = alexa_normalizar(p_categoria);
+  insert into transactions (profile_id, account_id, type, category, subcategory, amount, date, time, description)
+  values (v_perfil, v_cuenta, 'gasto', coalesce(v_cat, 'Otro'), case when v_cat is null or v_cat = 'Otro' then 'General' else '' end,
+          -round(p_monto, 2), v_ahora::date, v_ahora::time, left(trim(coalesce(p_descripcion, '')), 200));
+  return jsonb_build_object('categoria', coalesce(v_cat, 'Otro'), 'cuenta', (select name from accounts where id = v_cuenta));
+end;
+$$;
+
+-- "Juan me debe 50 mil".
+create or replace function alexa_me_debe(p_token text, p_persona text, p_monto numeric, p_descripcion text default '')
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare v_perfil uuid := alexa_perfil(p_token);
+begin
+  if p_monto is null or p_monto <= 0 or p_monto > 1000000000 then raise exception 'monto_invalido'; end if;
+  if trim(coalesce(p_persona, '')) = '' then raise exception 'falta_persona'; end if;
+  insert into loans (profile_id, borrower, description, amount, date_lent, status)
+  values (v_perfil, left(initcap(trim(p_persona)), 80), left(trim(coalesce(p_descripcion, '')), 200), round(p_monto, 2),
+          (now() at time zone 'America/Bogota')::date, 'pendiente');
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+-- "Tengo que pagar 80 mil todos los 5 de cada mes para el internet, de Bancolombia".
+create or replace function alexa_pago_mensual(p_token text, p_nombre text, p_monto numeric, p_dia int, p_cuenta text, p_categoria text default '')
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_perfil uuid := alexa_perfil(p_token);
+  v_cuenta uuid;
+  v_cat text;
+begin
+  if p_monto is null or p_monto <= 0 or p_monto > 1000000000 then raise exception 'monto_invalido'; end if;
+  if p_dia is null or p_dia not between 1 and 31 then raise exception 'dia_invalido'; end if;
+  if trim(coalesce(p_nombre, '')) = '' then raise exception 'falta_nombre'; end if;
+  v_cuenta := alexa_cuenta(v_perfil, p_cuenta);
+  select c into v_cat from unnest(array['Comida','Transporte','Vivienda','Entretenimiento','Salud','Suscripciones','Compras','Deudas','Otro']) c
+   where alexa_normalizar(c) = alexa_normalizar(p_categoria);
+  insert into payment_reminders (profile_id, name, amount, category, frequency, due_day, account_id)
+  values (v_perfil, left(initcap(trim(p_nombre)), 80), round(p_monto, 2), coalesce(v_cat, 'Otro'), 'mensual', p_dia, v_cuenta);
+  return jsonb_build_object('cuenta', (select name from accounts where id = v_cuenta));
+end;
+$$;
+
+-- Los ayudantes internos no se pueden llamar desde la API; solo las 4 de Alexa.
+revoke execute on function alexa_perfil(text), alexa_cuenta(uuid, text) from public, anon, authenticated;
+grant execute on function alexa_cuentas(text), alexa_gasto(text, numeric, text, text, text),
+  alexa_me_debe(text, text, numeric, text), alexa_pago_mensual(text, text, numeric, int, text, text) to anon;
+
+-- Tiempo real: la web se actualiza sola cuando llega algo nuevo (RLS sigue aplicando).
+do $$
+declare t text;
+begin
+  foreach t in array array['transactions', 'loans', 'payment_reminders'] loop
+    begin
+      execute format('alter publication supabase_realtime add table %I', t);
+    exception when duplicate_object then null;
+    end;
+  end loop;
+end $$;

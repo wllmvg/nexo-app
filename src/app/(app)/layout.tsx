@@ -9,6 +9,7 @@ import { Topbar } from '@/components/layout/Topbar';
 import { MobileNav } from '@/components/layout/MobileNav';
 import { GlobalAddButton } from '@/components/layout/GlobalAddButton';
 import { PageTransition } from '@/components/layout/PageTransition';
+import { RealtimeRefresh } from '@/components/layout/RealtimeRefresh';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, profile } = await getCurrentUserAndProfile();
@@ -34,6 +35,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </main>
       <MobileNav linked={linked} />
       <GlobalAddButton accounts={accounts} envelopes={envelopes} />
+      <RealtimeRefresh />
     </div>
   );
 }

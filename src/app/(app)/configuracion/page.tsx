@@ -4,6 +4,7 @@ import { ProfileInfoSection } from '@/components/settings/ProfileInfoSection';
 import { LinkSection } from '@/components/settings/LinkSection';
 import { CurrencySection } from '@/components/settings/CurrencySection';
 import { GoogleCalendarSection } from '@/components/settings/GoogleCalendarSection';
+import { AlexaSection } from '@/components/settings/AlexaSection';
 import { SmartSplitInfoCard } from '@/components/settings/SmartSplitInfoCard';
 import { DangerZoneSection } from '@/components/settings/DangerZoneSection';
 
@@ -29,6 +30,7 @@ export default async function ConfiguracionPage() {
                 <LinkSection linked={linked} partnerName={partner?.name ?? null} inviteCode={inviteCode} />
                 <CurrencySection profile={profile} />
                 <GoogleCalendarSection connected={!!profile.google_refresh_token} />
+                <AlexaSection connected={!!profile.alexa_token_hash} />
                 <SmartSplitInfoCard />
                 <DangerZoneSection />
             </div>
