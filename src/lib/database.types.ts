@@ -122,6 +122,7 @@ export interface Loan {
   borrower: string;
   description: string;
   amount: number;
+  paid_amount: number;                    // abonos parciales; pendiente = amount - paid_amount
   date_lent: string;
   due_date: string | null;
   status: LoanStatus;

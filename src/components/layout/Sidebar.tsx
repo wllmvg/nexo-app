@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import type { ComponentType } from 'react';
 import {
   HomeIcon, ArrowLeftRightIcon, LandmarkIcon, CreditCardIcon, TargetIcon, PiggyBankIcon,
-  RepeatIcon, FlagIcon, UsersIcon, BarChartIcon, TrendingUpIcon, SettingsIcon,
+  RepeatIcon, CoinsIcon, FlagIcon, UsersIcon, BarChartIcon, TrendingUpIcon, SettingsIcon,
   EmojiOrIcon, AVATAR_ICON_MAP,
 } from '@/components/icons';
 
@@ -33,6 +33,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/presupuestos', label: 'Presupuestos', icon: TargetIcon },
       { href: '/ahorro', label: 'Ahorro', icon: PiggyBankIcon },
       { href: '/deudas', label: 'Pagos recurrentes', icon: RepeatIcon },
+      { href: '/prestamos', label: 'Me deben', icon: CoinsIcon },
     ],
   },
   {

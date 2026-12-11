@@ -106,7 +106,14 @@ export function LoansClient({
                             </div>
                         </div>
                         <div className="mb-2 flex items-baseline justify-between">
-                            <span className="font-mono text-[15px] font-bold">{fmt(l.amount)}</span>
+                            <span className="font-mono text-[15px] font-bold">
+                                {fmt(l.status === 'pagado' ? l.amount : l.amount - l.paid_amount)}
+                                {l.status !== 'pagado' && l.paid_amount > 0 && (
+                                    <span className="ml-2 font-sans text-xs font-normal text-text-soft">
+                                        de {fmt(l.amount)} · abonado {fmt(l.paid_amount)}
+                                    </span>
+                                )}
+                            </span>
                             <span className="text-xs text-text-soft">{l.due_date ?? 'Sin fecha límite'}</span>
                         </div>
                         {l.status === 'pagado' ? (

@@ -3,6 +3,7 @@ import { getCurrentUserAndProfile } from '@/lib/data/profile';
 import { getAccounts, getMonthTotals, getRecentTransactions, getBudgetsWithSpent, getWeekExpenses } from '@/lib/data/dashboard';
 import { getEnvelopes } from '@/lib/data/envelopes';
 import { getGoalsWithContributions } from '@/lib/data/goals';
+import { getLoans } from '@/lib/data/loans';
 import { formatCurrency } from '@/lib/format';
 import { goalBalance, nearestGoal } from '@/lib/goals-utils';
 import { StatCard } from '@/components/dashboard/StatCard';
@@ -14,7 +15,7 @@ export default async function DashboardPage() {
   const { profile } = await getCurrentUserAndProfile();
   if (!profile) return null; // el layout ya redirige si falta; esto es solo para TypeScript
 
-  const [accounts, thisMonth, lastMonth, recentTx, budgets, envelopes, weekExpenses, goals] = await Promise.all([
+  const [accounts, thisMonth, lastMonth, recentTx, budgets, envelopes, weekExpenses, goals, loans] = await Promise.all([
     getAccounts(profile.id),
     getMonthTotals(profile.id, 0),
     getMonthTotals(profile.id, -1),
@@ -23,6 +24,7 @@ export default async function DashboardPage() {
     getEnvelopes(profile.id),
     getWeekExpenses(profile.id),
     getGoalsWithContributions(profile.household_id),
+    getLoans(profile.id),
   ]);
 
   const envelopesTotal = envelopes.reduce((s, e) => s + Number(e.balance), 0);
@@ -34,6 +36,7 @@ export default async function DashboardPage() {
   const tienes = Math.max(0, tienesRaw - envelopesTotal);
   const debes = accounts.filter((a) => a.balance < 0).reduce((s, a) => s + Math.abs(a.balance), 0);
   const totalSaved = envelopes.filter((e) => e.kind === 'ahorro').reduce((s, e) => s + Number(e.balance), 0);
+  const teDeben = loans.filter((l) => l.status !== 'pagado').reduce((s, l) => s + Number(l.amount) - Number(l.paid_amount), 0);
   const fmt = (n: number) => formatCurrency(n, profile);
 
   const goal = nearestGoal(goals);
@@ -49,7 +52,7 @@ export default async function DashboardPage() {
         </p>
       </div>
 
-      <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Link href="/cuentas" className="block transition-transform hover:-translate-y-0.5">
           <StatCard title="Tienes" value={fmt(tienes)} tone="positive" />
         </Link>
@@ -58,6 +61,9 @@ export default async function DashboardPage() {
         </Link>
         <Link href="/ahorro" className="block transition-transform hover:-translate-y-0.5">
           <StatCard title="Lo que tienes ahorrado" value={fmt(totalSaved)} tone="positive" maskable />
+        </Link>
+        <Link href="/prestamos" className="block transition-transform hover:-translate-y-0.5">
+          <StatCard title="Te deben" value={fmt(teDeben)} tone="positive" />
         </Link>
       </div>
 

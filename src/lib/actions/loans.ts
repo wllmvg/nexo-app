@@ -7,6 +7,7 @@ export type ActionState = { error: string } | null;
 
 function revalidateLoanPaths() {
     revalidatePath('/deudas');
+    revalidatePath('/prestamos');
     revalidatePath('/dashboard');
     revalidatePath('/cuentas');
     revalidatePath('/transacciones');
@@ -106,7 +107,8 @@ export async function payLoan(id: string, accountId: string): Promise<{ error?: 
         type: 'ingreso',
         category: 'Otro ingreso',
         subcategory: 'Otro',
-        amount: Math.abs(Number(loan.amount)),
+        // Solo lo que falta: los abonos parciales (Alexa) ya tienen su propio ingreso.
+        amount: Math.abs(Number(loan.amount) - Number(loan.paid_amount)),
         date: today,
         time: new Date().toTimeString().slice(0, 5),
         description: `Préstamo devuelto — ${loan.borrower}`,
@@ -119,7 +121,7 @@ export async function payLoan(id: string, accountId: string): Promise<{ error?: 
 
     const { error: updError } = await supabase
         .from('loans')
-        .update({ status: 'pagado', paid_date: today })
+        .update({ status: 'pagado', paid_date: today, paid_amount: loan.amount })
         .eq('id', id)
         .eq('profile_id', user.id);
     if (updError) return { error: updError.message };
@@ -140,22 +142,20 @@ export async function unpayLoan(id: string): Promise<{ error?: string }> {
     if (!loan) return { error: 'Ese préstamo ya no existe.' };
     if (loan.status !== 'pagado') return { error: 'Ese préstamo no está pagado.' };
 
-    const { data: lastTx } = await supabase
+    // Todos los ingresos del préstamo: el pago final y los abonos parciales.
+    const { data: txs } = await supabase
         .from('transactions')
         .select('id')
         .eq('profile_id', user.id)
-        .contains('tags', [`loan:${id}`])
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
-    if (!lastTx) return { error: 'No encontramos el ingreso de este préstamo para deshacer.' };
+        .contains('tags', [`loan:${id}`]);
+    if (!txs?.length) return { error: 'No encontramos el ingreso de este préstamo para deshacer.' };
 
-    const { error: txError } = await supabase.from('transactions').delete().eq('id', lastTx.id);
+    const { error: txError } = await supabase.from('transactions').delete().in('id', txs.map((t) => t.id));
     if (txError) return { error: txError.message };
 
     const { error: updError } = await supabase
         .from('loans')
-        .update({ status: 'pendiente', paid_date: null })
+        .update({ status: 'pendiente', paid_date: null, paid_amount: 0 })
         .eq('id', id)
         .eq('profile_id', user.id);
     if (updError) return { error: updError.message };

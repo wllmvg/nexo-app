@@ -819,12 +819,77 @@ begin
 end;
 $$;
 
+-- Abonos parciales a un préstamo ("Juan me pagó 20 de los 50"). Pendiente = amount - paid_amount.
+alter table loans add column if not exists paid_amount numeric(14,2) not null default 0;
+
+-- "¿Cuánto me debe Juan?" / candidatos antes de marcar un pago. Solo pendientes.
+create or replace function alexa_prestamos(p_token text, p_persona text default '')
+returns jsonb
+language sql stable
+security definer
+set search_path = public
+as $$
+  select coalesce(jsonb_agg(jsonb_build_object('id', id, 'persona', borrower, 'monto', amount, 'pendiente', amount - paid_amount,
+                                               'descripcion', description, 'fecha', date_lent) order by date_lent, created_at), '[]'::jsonb)
+    from loans
+   where profile_id = alexa_perfil(p_token) and status <> 'pagado'
+     and (alexa_normalizar(p_persona) = '' or alexa_normalizar(borrower) like '%' || alexa_normalizar(p_persona) || '%')
+$$;
+
+-- "Juan ya me pagó" (después de confirmar): registra el ingreso en la cuenta y descuenta lo
+-- pendiente. Sin p_monto paga todo. Con p_persona solo sirve si esa persona tiene un único préstamo.
+create or replace function alexa_pagar_prestamo(p_token text, p_cuenta text, p_id uuid default null,
+                                                p_persona text default '', p_monto numeric default null)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_perfil uuid := alexa_perfil(p_token);
+  v_l loans;
+  v_cuenta uuid;
+  v_pendiente numeric;
+  v_monto numeric;
+  v_ahora timestamp := now() at time zone 'America/Bogota';
+begin
+  if p_id is not null then
+    select * into v_l from loans where id = p_id and profile_id = v_perfil and status <> 'pagado';
+  elsif alexa_normalizar(p_persona) <> '' then
+    if (select count(*) from loans where profile_id = v_perfil and status <> 'pagado'
+          and alexa_normalizar(borrower) like '%' || alexa_normalizar(p_persona) || '%') > 1 then
+      raise exception 'varios_prestamos';
+    end if;
+    select * into v_l from loans where profile_id = v_perfil and status <> 'pagado'
+       and alexa_normalizar(borrower) like '%' || alexa_normalizar(p_persona) || '%';
+  end if;
+  if v_l.id is null then raise exception 'prestamo_no_encontrado'; end if;
+  v_cuenta := alexa_cuenta(v_perfil, p_cuenta);
+  v_pendiente := v_l.amount - v_l.paid_amount;
+  v_monto := round(coalesce(p_monto, v_pendiente), 2);
+  if v_monto <= 0 then raise exception 'monto_invalido'; end if;
+  if v_monto > v_pendiente then raise exception 'monto_mayor_al_pendiente'; end if;
+
+  -- Misma marca loan:<id> que payLoan en la app, para que "Deshacer pago" lo encuentre.
+  insert into transactions (profile_id, account_id, type, category, subcategory, amount, date, time, description, tags)
+  values (v_perfil, v_cuenta, 'ingreso', 'Otro ingreso', 'Otro', v_monto, v_ahora::date, v_ahora::time,
+          'Préstamo devuelto — ' || v_l.borrower, array['loan:' || v_l.id]);
+  update loans set paid_amount = paid_amount + v_monto,
+                   status = case when v_monto = v_pendiente then 'pagado' else status end,
+                   paid_date = case when v_monto = v_pendiente then v_ahora::date else paid_date end
+   where id = v_l.id;
+  return jsonb_build_object('persona', v_l.borrower, 'cuenta', (select name from accounts where id = v_cuenta),
+                            'pagado', v_monto, 'pendiente', v_pendiente - v_monto);
+end;
+$$;
+
 -- Los ayudantes internos no se pueden llamar desde la API; solo las funciones de Alexa.
 revoke execute on function alexa_perfil(text), alexa_cuenta(uuid, text) from public, anon, authenticated;
 grant execute on function alexa_cuentas(text), alexa_gasto(text, numeric, text, text, text),
   alexa_me_debe(text, text, numeric, text), alexa_pago_mensual(text, text, numeric, int, text, text),
   alexa_categorias(text), alexa_resumen(text), alexa_saldo_cuenta(text, text), alexa_falta_pagar(text, text),
-  alexa_buscar_transacciones(text, text, date, boolean, int), alexa_borrar_transaccion(text, uuid) to anon;
+  alexa_buscar_transacciones(text, text, date, boolean, int), alexa_borrar_transaccion(text, uuid),
+  alexa_prestamos(text, text), alexa_pagar_prestamo(text, text, uuid, text, numeric) to anon;
 
 -- Tiempo real: la web se actualiza sola cuando llega algo nuevo (RLS sigue aplicando).
 do $$
