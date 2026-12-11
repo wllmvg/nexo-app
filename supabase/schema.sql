@@ -555,7 +555,8 @@ create trigger transactions_envelope_balance_trigger
   after insert or update or delete on transactions
   for each row execute function apply_envelope_balance();
 -- ============================================================================
--- ALEXA — registrar gastos, préstamos ("me deben") y pagos mensuales por voz.
+-- ALEXA — registrar gastos, préstamos ("me deben") y pagos mensuales por voz,
+-- consultar saldos / ahorro / lo que falta por pagar, y borrar movimientos.
 -- La skill de Alexa llama estas funciones por la API de Supabase con la anon
 -- key + una clave personal que se genera en Configuración → Alexa. En la base
 -- solo vive el SHA-256 de esa clave; sin ella las funciones no hacen nada.
@@ -632,9 +633,9 @@ begin
   v_cuenta := alexa_cuenta(v_perfil, p_cuenta);
   select c into v_cat from unnest(array['Comida','Transporte','Vivienda','Entretenimiento','Salud','Suscripciones','Compras','Deudas','Otro']) c
    where alexa_normalizar(c) = alexa_normalizar(p_categoria);
-  insert into transactions (profile_id, account_id, type, category, subcategory, amount, date, time, description)
+  insert into transactions (profile_id, account_id, type, category, subcategory, amount, date, time, description, tags)
   values (v_perfil, v_cuenta, 'gasto', coalesce(v_cat, 'Otro'), case when v_cat is null or v_cat = 'Otro' then 'General' else '' end,
-          -round(p_monto, 2), v_ahora::date, v_ahora::time, left(trim(coalesce(p_descripcion, '')), 200));
+          -round(p_monto, 2), v_ahora::date, v_ahora::time, left(trim(coalesce(p_descripcion, '')), 200), '{alexa}');
   return jsonb_build_object('categoria', coalesce(v_cat, 'Otro'), 'cuenta', (select name from accounts where id = v_cuenta));
 end;
 $$;
@@ -681,10 +682,149 @@ begin
 end;
 $$;
 
--- Los ayudantes internos no se pueden llamar desde la API; solo las 4 de Alexa.
+-- Las 9 categorías de gasto que entiende alexa_gasto (igual que EXPENSE_CATEGORIES).
+create or replace function alexa_categorias(p_token text)
+returns jsonb
+language sql stable
+security definer
+set search_path = public
+as $$
+  select case when alexa_perfil(p_token) is not null then
+    '["Comida","Transporte","Vivienda","Entretenimiento","Salud","Suscripciones","Compras","Deudas","Otro"]'::jsonb end
+$$;
+
+-- Mismos números que el dashboard: "tienes" = cuentas en positivo menos lo apartado,
+-- "debes" = cuentas en negativo, "ahorrado" = apartados de ahorro.
+create or replace function alexa_resumen(p_token text)
+returns jsonb
+language plpgsql stable
+security definer
+set search_path = public
+as $$
+declare
+  v_perfil uuid := alexa_perfil(p_token);
+  v_apartado numeric := coalesce((select sum(balance) from envelopes where profile_id = v_perfil), 0);
+begin
+  return jsonb_build_object(
+    'tienes', greatest(0, coalesce((select sum(balance) from accounts where profile_id = v_perfil and balance > 0), 0) - v_apartado),
+    'debes', coalesce((select sum(-balance) from accounts where profile_id = v_perfil and balance < 0), 0),
+    'ahorrado', coalesce((select sum(balance) from envelopes where profile_id = v_perfil and kind = 'ahorro'), 0),
+    'cuentas', coalesce((select jsonb_agg(jsonb_build_object('nombre', name, 'saldo', balance) order by created_at)
+                           from accounts where profile_id = v_perfil), '[]'::jsonb),
+    'ahorros', coalesce((select jsonb_agg(jsonb_build_object('nombre', name, 'saldo', balance) order by created_at)
+                           from envelopes where profile_id = v_perfil and kind = 'ahorro'), '[]'::jsonb));
+end;
+$$;
+
+-- "¿Cuánto tengo en Nequi?"
+create or replace function alexa_saldo_cuenta(p_token text, p_cuenta text)
+returns jsonb
+language sql stable
+security definer
+set search_path = public
+as $$
+  select jsonb_build_object('cuenta', name, 'saldo', balance)
+    from accounts where id = alexa_cuenta(alexa_perfil(p_token), p_cuenta)
+$$;
+
+-- "¿Cuánto me falta para pagar la moto?": deudas sin terminar, pagos recurrentes
+-- pendientes (este mes si es mensual) y metas del hogar. p_cosa vacío = todo lo pendiente.
+create or replace function alexa_falta_pagar(p_token text, p_cosa text default '')
+returns jsonb
+language plpgsql stable
+security definer
+set search_path = public
+as $$
+declare
+  v_perfil uuid := alexa_perfil(p_token);
+  v_hogar uuid := (select household_id from profiles where id = v_perfil);
+  v_mes text := to_char(now() at time zone 'America/Bogota', 'YYYY-MM');
+  v_q text := alexa_normalizar(p_cosa);
+begin
+  return coalesce((select jsonb_agg(x order by x->>'tipo', x->>'nombre') from (
+    select jsonb_build_object('tipo', 'deuda', 'nombre', d.title, 'falta',
+             greatest(0, d.total_amount - coalesce((select sum(i.amount) from debt_installments i where i.debt_id = d.id and i.paid), 0)),
+             'total', d.total_amount, 'fecha_limite', d.due_date) x
+      from debts d
+     where d.profile_id = v_perfil and d.status <> 'pagada'
+       and (v_q = '' or alexa_normalizar(d.title || ' ' || d.creditor || ' ' || d.description) like '%' || v_q || '%')
+    union all
+    select jsonb_build_object('tipo', 'pago_mensual', 'nombre', r.name, 'falta', r.amount, 'total', r.amount,
+             'dia', r.due_day, 'fecha_limite', r.due_date)
+      from payment_reminders r
+     where (r.profile_id = v_perfil or r.household_id = v_hogar)
+       and (case when r.frequency = 'mensual' then not (v_mes = any(r.paid_periods)) else not r.paid end)
+       and (v_q = '' or alexa_normalizar(r.name) like '%' || v_q || '%')
+    union all
+    select jsonb_build_object('tipo', 'meta', 'nombre', g.name, 'falta',
+             greatest(0, g.target - coalesce((select sum(case when c.type = 'aporte' then c.amount else -c.amount end)
+                                                 from goal_contributions c where c.goal_id = g.id), 0)),
+             'total', g.target, 'fecha_limite', g.target_date)
+      from goals g
+     where g.household_id = v_hogar
+       and (v_q = '' or alexa_normalizar(g.name) like '%' || v_q || '%')
+  ) t), '[]'::jsonb);
+end;
+$$;
+
+-- No se borran desde Alexa los movimientos atados a otra cosa (transferencias,
+-- devoluciones de préstamos, cuotas de deudas): descuadrarían esas pantallas.
+create or replace function alexa_borrable(p_tags text[])
+returns boolean
+language sql immutable
+as $$
+  select not exists (select 1 from unnest(p_tags) t
+                      where t = 'transferencia' or t like 'loan:%' or t like 'debt-installment:%')
+$$;
+
+-- Candidatos para "borra el gasto del almuerzo de hoy" o "borra el último" (p_solo_alexa = solo los que registró Alexa).
+create or replace function alexa_buscar_transacciones(p_token text, p_texto text default '', p_fecha date default null,
+                                                      p_solo_alexa boolean default false, p_limite int default 5)
+returns jsonb
+language sql stable
+security definer
+set search_path = public
+as $$
+  select coalesce(jsonb_agg(jsonb_build_object('id', t.id, 'tipo', t.type, 'monto', abs(t.amount), 'descripcion', t.description,
+                                               'categoria', t.category, 'cuenta', a.name, 'fecha', t.date, 'hora', to_char(t.time, 'HH24:MI'))
+                            order by t.date desc, t.time desc, t.created_at desc), '[]'::jsonb)
+    from (select * from transactions t
+           where t.profile_id = alexa_perfil(p_token)
+             and alexa_borrable(t.tags)
+             and (not p_solo_alexa or 'alexa' = any(t.tags))
+             and (p_fecha is null or t.date = p_fecha)
+             and (alexa_normalizar(p_texto) = ''
+                  or alexa_normalizar(t.description || ' ' || t.category || ' ' || t.subcategory) like '%' || alexa_normalizar(p_texto) || '%')
+           order by t.date desc, t.time desc, t.created_at desc
+           limit least(greatest(coalesce(p_limite, 5), 1), 20)) t
+    join accounts a on a.id = t.account_id
+$$;
+
+-- Borra por id, después de que Alexa confirme. El saldo de la cuenta se corrige solo (trigger).
+create or replace function alexa_borrar_transaccion(p_token text, p_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_perfil uuid := alexa_perfil(p_token);
+  v_t transactions;
+begin
+  select * into v_t from transactions where id = p_id and profile_id = v_perfil;
+  if v_t.id is null then raise exception 'transaccion_no_encontrada'; end if;
+  if not alexa_borrable(v_t.tags) then raise exception 'no_se_puede_borrar'; end if;
+  delete from transactions where id = p_id;
+  return jsonb_build_object('monto', abs(v_t.amount), 'descripcion', v_t.description);
+end;
+$$;
+
+-- Los ayudantes internos no se pueden llamar desde la API; solo las funciones de Alexa.
 revoke execute on function alexa_perfil(text), alexa_cuenta(uuid, text) from public, anon, authenticated;
 grant execute on function alexa_cuentas(text), alexa_gasto(text, numeric, text, text, text),
-  alexa_me_debe(text, text, numeric, text), alexa_pago_mensual(text, text, numeric, int, text, text) to anon;
+  alexa_me_debe(text, text, numeric, text), alexa_pago_mensual(text, text, numeric, int, text, text),
+  alexa_categorias(text), alexa_resumen(text), alexa_saldo_cuenta(text, text), alexa_falta_pagar(text, text),
+  alexa_buscar_transacciones(text, text, date, boolean, int), alexa_borrar_transaccion(text, uuid) to anon;
 
 -- Tiempo real: la web se actualiza sola cuando llega algo nuevo (RLS sigue aplicando).
 do $$

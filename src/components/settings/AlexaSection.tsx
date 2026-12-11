@@ -31,8 +31,8 @@ export function AlexaSection({ connected }: { connected: boolean }) {
         <div className="rounded bg-surface border border-border p-5 shadow">
             <h3 className="mb-3 font-display text-base font-semibold">🎙️ Alexa</h3>
             <p className="mb-3 text-sm text-text-soft">
-                Registra gastos, préstamos y pagos mensuales hablándole a tu Alexa. La skill necesita una clave personal:
-                quien la tenga puede registrar movimientos a tu nombre (no puede ver ni borrar nada).
+                Registra gastos, préstamos y pagos mensuales, pregunta tus saldos y borra movimientos hablándole a tu Alexa.
+                La skill necesita una clave personal: quien la tenga puede hacer todo eso a tu nombre, así que no la compartas.
             </p>
             {token && (
                 <div className="mb-3 rounded-sm border border-border bg-surface-alt p-3">
