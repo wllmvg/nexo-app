@@ -1,18 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { AccountModal } from '@/components/accounts/AccountModal';
+import { CardModal } from './CardModal';
+import { cardGradient } from '@/lib/card-style';
 import { formatCurrency } from '@/lib/format';
 import { EmojiOrIcon, ACCOUNT_ICON_MAP, PlusIcon } from '@/components/icons';
 import type { Profile } from '@/lib/database.types';
 import type { CardWithRecent } from '@/lib/data/cards';
-
-const GRADIENTS = [
-    'linear-gradient(135deg,#3d3d3d,#151515)',
-    'linear-gradient(135deg,#8b5cf6,#3730a3)',
-    'linear-gradient(135deg,#0ea5a5,#0b4a4a)',
-    'linear-gradient(135deg,#e8434b,#7a1620)',
-];
 
 export function CardsClient({ cards, profile }: { cards: CardWithRecent[]; profile: Profile }) {
     const [modalOpen, setModalOpen] = useState(false);
@@ -40,14 +34,14 @@ export function CardsClient({ cards, profile }: { cards: CardWithRecent[]; profi
             )}
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {cards.map((c, i) => {
+                {cards.map((c) => {
                     const used = Math.abs(c.balance);
                     const pct = c.credit_limit ? Math.min(100, Math.round((used / c.credit_limit) * 100)) : null;
                     return (
                         <div
                             key={c.id}
                             className="relative flex min-h-[170px] flex-col justify-between overflow-hidden rounded-[20px] p-5 text-white shadow"
-                            style={{ background: GRADIENTS[i % GRADIENTS.length] }}
+                            style={{ background: cardGradient(c.color) }}
                         >
                             <div className="pointer-events-none absolute -right-8 -top-8 h-36 w-36 rounded-full bg-white/10" />
                             <div className="flex items-start justify-between">
@@ -84,7 +78,7 @@ export function CardsClient({ cards, profile }: { cards: CardWithRecent[]; profi
                 })}
             </div>
 
-            {modalOpen && <AccountModal account={null} defaultType="credito" onClose={() => setModalOpen(false)} />}
+            {modalOpen && <CardModal profile={profile} onClose={() => setModalOpen(false)} />}
         </div>
     );
 }

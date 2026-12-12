@@ -17,8 +17,8 @@ export type NavItem = { href: string; label: string; icon: ComponentType<{ class
 export type NavGroup = { label: string | null; items: NavItem[]; icon?: ComponentType<{ className?: string }>; more?: boolean };
 
 // Se exporta para que MobileNav.tsx reutilice la misma lista — nunca dos
-// fuentes de verdad para la navegación. "Lo que debo" (/deudas) incluye las
-// deudas y los pagos recurrentes como pestañas de la misma página.
+// fuentes de verdad para la navegación. "Deudas" (/deudas) incluye las deudas
+// y los pagos recurrentes como pestañas; "Préstamos" es lo que prestaste.
 export const NAV_GROUPS: NavGroup[] = [
   { label: null, items: [{ href: '/dashboard', label: 'Inicio', icon: HomeIcon }] },
   {
@@ -28,8 +28,8 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/transacciones', label: 'Transacciones', icon: ArrowLeftRightIcon },
       { href: '/cuentas', label: 'Cuentas', icon: LandmarkIcon },
       { href: '/tarjetas', label: 'Tarjetas', icon: CreditCardIcon },
-      { href: '/deudas', label: 'Lo que debo', icon: RepeatIcon },
-      { href: '/prestamos', label: 'Me deben', icon: CoinsIcon },
+      { href: '/deudas', label: 'Deudas', icon: RepeatIcon },
+      { href: '/prestamos', label: 'Préstamos', icon: CoinsIcon },
     ],
   },
   {

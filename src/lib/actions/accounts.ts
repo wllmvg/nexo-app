@@ -37,6 +37,7 @@ export async function createAccount(_prevState: ActionState, formData: FormData)
     if (error) return { error: error.message };
 
     revalidatePath('/cuentas');
+    revalidatePath('/tarjetas');
     revalidatePath('/dashboard');
     return null;
 }
