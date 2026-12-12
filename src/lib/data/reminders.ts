@@ -4,7 +4,7 @@ import type { PaymentReminder } from '@/lib/database.types';
 export type ReminderWithScope = PaymentReminder & { scope: 'individual' | 'pareja' };
 
 // Combina los recordatorios individuales del perfil con los compartidos del
-// hogar (solo si `linked` — igual criterio que Metas y Gastos compartidos
+// hogar (solo si `linked` - igual criterio que Metas y Gastos compartidos
 // en el prototipo: si se "desvincula" el hogar, lo compartido deja de verse).
 export async function getVisibleReminders(
     profileId: string,

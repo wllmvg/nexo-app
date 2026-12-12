@@ -7,7 +7,7 @@ import { Modal } from '@/components/shared/Modal';
 
 // Pedir la cuenta EN ESTE momento (en vez de usar la guardada en el
 // recordatorio) es intencional: si el recordatorio es "en pareja" y lo creó
-// tu pareja, la cuenta guardada podría ser suya — y tú no puedes escribir
+// tu pareja, la cuenta guardada podría ser suya - y tú no puedes escribir
 // ahí. Siempre pagas desde una cuenta tuya, elegida aquí.
 export function PayReminderModal({
     reminder,
@@ -37,7 +37,7 @@ export function PayReminderModal({
         <Modal onClose={onClose}>
             <h2 className="mb-2 font-display text-lg font-semibold">Marcar como pagado</h2>
             <p className="mb-4 text-sm text-text-soft">
-                {reminder.name} — se registrará el gasto en la cuenta que elijas.
+                {reminder.name} - se registrará el gasto en la cuenta que elijas.
             </p>
 
             <label className="mb-1 block text-xs font-semibold text-text-soft">Cuenta desde donde pagas</label>

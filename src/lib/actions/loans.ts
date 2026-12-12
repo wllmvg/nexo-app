@@ -90,7 +90,7 @@ export async function deleteLoan(id: string): Promise<{ error?: string }> {
 }
 
 // Registra un abono (o el pago completo) como INGRESO en la cuenta que elija
-// la persona — el saldo de la cuenta lo actualiza el trigger de Postgres.
+// la persona - el saldo de la cuenta lo actualiza el trigger de Postgres.
 export async function payLoan(id: string, accountId: string, amount: number): Promise<{ error?: string }> {
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();
@@ -137,9 +137,9 @@ export async function payLoan(id: string, accountId: string, amount: number): Pr
         amount: value / 100,
         date: today,
         time: new Date().toTimeString().slice(0, 5),
-        description: `${full ? 'Préstamo devuelto' : 'Abono a préstamo'} — ${loan.borrower}`,
+        description: `${full ? 'Préstamo devuelto' : 'Abono a préstamo'} - ${loan.borrower}`,
         // El tag `loan:<id>` es lo único que conecta esta transacción con el
-        // préstamo que la generó (no hay columna loan_id) — unpayLoan() lo
+        // préstamo que la generó (no hay columna loan_id) - unpayLoan() lo
         // usa para encontrar exactamente esta transacción y deshacer el pago.
         tags: [`loan:${id}`],
     });
@@ -157,8 +157,8 @@ export async function payLoan(id: string, accountId: string, amount: number): Pr
 }
 
 // Deshace los pagos (te equivocaste de préstamo, de monto, etc.): borra los
-// ingresos que se crearon — el trigger de Postgres revierte el saldo de la
-// cuenta solo — y vuelve a marcar el préstamo como pendiente.
+// ingresos que se crearon - el trigger de Postgres revierte el saldo de la
+// cuenta solo - y vuelve a marcar el préstamo como pendiente.
 export async function unpayLoan(id: string): Promise<{ error?: string }> {
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();

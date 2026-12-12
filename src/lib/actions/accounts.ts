@@ -28,7 +28,7 @@ export async function createAccount(_prevState: ActionState, formData: FormData)
     if (!name) return { error: 'Ponle un nombre a la cuenta.' };
 
     // Si es tarjeta de crédito, el "saldo inicial" que pone la persona es
-    // "cuánto debes" — se guarda en negativo, igual que en el prototipo.
+    // "cuánto debes" - se guarda en negativo, igual que en el prototipo.
     const initialBalance = type === 'credito' ? -Math.abs(initialBalanceRaw) : initialBalanceRaw;
 
     const { error } = await supabase.from('accounts').insert({
@@ -64,7 +64,7 @@ export async function updateAccount(_prevState: ActionState, formData: FormData)
 
     if (!id || !name) return { error: 'Faltan datos.' };
 
-    // A propósito NO se permite editar el saldo inicial/actual desde aquí —
+    // A propósito NO se permite editar el saldo inicial/actual desde aquí -
     // el saldo vive del trigger de transacciones (ver 003_transaction_balance_
     // trigger.sql); editarlo a mano lo desincronizaría del historial real.
     const { error } = await supabase
@@ -86,7 +86,7 @@ export async function deleteAccount(id: string): Promise<{ error?: string }> {
     if (!user) return { error: 'Tu sesión expiró. Vuelve a entrar.' };
 
     // Ojo: esto borra en cascada las transacciones de esa cuenta (ver
-    // "on delete cascade" en schema.sql) — es intencional, no un descuido.
+    // "on delete cascade" en schema.sql) - es intencional, no un descuido.
     const { error } = await supabase.from('accounts').delete().eq('id', id).eq('profile_id', user.id);
     if (error) return { error: error.message };
 

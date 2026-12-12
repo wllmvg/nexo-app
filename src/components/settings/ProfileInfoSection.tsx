@@ -30,7 +30,7 @@ export function ProfileInfoSection({ profile }: { profile: Profile }) {
     const justSubmitted = useRef(false);
 
     // El nombre/ícono/nombre-de-app se muestran en Sidebar y Topbar (Server
-    // Components) — sin router.refresh() el cambio no se vería hasta navegar.
+    // Components) - sin router.refresh() el cambio no se vería hasta navegar.
     useEffect(() => {
         if (!justSubmitted.current) return;
         justSubmitted.current = false;

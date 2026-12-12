@@ -44,7 +44,7 @@ export async function createReminder(_prevState: ActionState, formData: FormData
     if (!name || amount <= 0 || !accountId) return { error: 'Completa nombre, monto y cuenta.' };
     if (frequency === 'mensual' && !dueDay) return { error: 'Elige el día del mes en que se paga.' };
 
-    // La cuenta configurada SIEMPRE debe ser tuya — nunca la de tu pareja, ni
+    // La cuenta configurada SIEMPRE debe ser tuya - nunca la de tu pareja, ni
     // aunque el alcance sea "en pareja": RLS no te deja escribir en cuentas
     // ajenas, y no debería, aunque estén vinculados.
     const { data: account } = await supabase.from('accounts').select('id').eq('id', accountId).eq('profile_id', user.id).maybeSingle();
@@ -119,10 +119,10 @@ export async function updateReminder(_prevState: ActionState, formData: FormData
     if (error) return { error: error.message };
 
     // Si el período actual (o el pago único) ya estaba pagado, la transacción
-    // que se creó al pagar quedó con el monto/categoría/nombre VIEJOS — sin
+    // que se creó al pagar quedó con el monto/categoría/nombre VIEJOS - sin
     // esto, cambiar el monto acá no se reflejaba en lo ya pagado ni en el
     // saldo de la cuenta. Solo toca TU transacción (ver tag reminder:<id> en
-    // payReminder) — si fue tu pareja quien pagó, no hay nada que ajustar acá.
+    // payReminder) - si fue tu pareja quien pagó, no hay nada que ajustar acá.
     if (reminderStatus(updated).paid) {
         const { data: lastTx } = await supabase
             .from('transactions')
@@ -156,7 +156,7 @@ export async function deleteReminder(id: string): Promise<{ error?: string }> {
     return {};
 }
 
-// Marca el período actual como pagado y crea la transacción real — SIEMPRE
+// Marca el período actual como pagado y crea la transacción real - SIEMPRE
 // desde una cuenta de quien está pagando en este momento (nunca la
 // `account_id` guardada en el recordatorio, que podría ser de la pareja y
 // RLS no dejaría escribir ahí de todos modos).
@@ -195,7 +195,7 @@ export async function payReminder(reminderId: string, accountId: string): Promis
         time: new Date().toTimeString().slice(0, 5),
         description: reminder.name,
         // El tag `reminder:<id>` es lo único que conecta esta transacción con
-        // el recordatorio que la generó (no hay una columna reminder_id) —
+        // el recordatorio que la generó (no hay una columna reminder_id) -
         // unpayReminder() lo usa para encontrar exactamente esta transacción
         // y poder deshacer el pago.
         tags: reminder.household_id ? ['recurrente', 'compartido', `reminder:${reminderId}`] : ['recurrente', `reminder:${reminderId}`],
@@ -207,11 +207,11 @@ export async function payReminder(reminderId: string, accountId: string): Promis
 }
 
 // Deshace el último pago que TÚ hiciste de este recordatorio (te equivocaste
-// de factura, pagaste de más, etc.): borra la transacción que se creó — el
+// de factura, pagaste de más, etc.): borra la transacción que se creó - el
 // trigger de Postgres revierte el saldo de la cuenta solo, es un reembolso
-// real, no solo visual — y vuelve a marcar el período (o el pago único) como
+// real, no solo visual - y vuelve a marcar el período (o el pago único) como
 // no pagado. Si tu pareja fue quien pagó, no vas a encontrar la transacción
-// (vive en SU cuenta, RLS no te deja verla) — cada quien deshace lo suyo,
+// (vive en SU cuenta, RLS no te deja verla) - cada quien deshace lo suyo,
 // igual criterio que payReminder.
 export async function unpayReminder(reminderId: string): Promise<{ error?: string }> {
     const supabase = createClient();

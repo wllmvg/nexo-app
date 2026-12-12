@@ -2,7 +2,7 @@ import { cache } from 'react';
 import { createClient } from '@/lib/supabase/server';
 import type { Profile } from '@/lib/database.types';
 
-// cache() de React deduplica esta consulta dentro de la misma request — el
+// cache() de React deduplica esta consulta dentro de la misma request - el
 // layout y la página del Dashboard la piden por separado, pero solo pega
 // contra Supabase una vez.
 export const getCurrentUserAndProfile = cache(async () => {
@@ -19,7 +19,7 @@ export const getCurrentUserAndProfile = cache(async () => {
   return { user, profile: profile as Profile | null };
 });
 
-// La otra persona del hogar (si ya se unió) — null si todavía estás solo.
+// La otra persona del hogar (si ya se unió) - null si todavía estás solo.
 export async function getPartnerProfile(householdId: string, myId: string) {
   const supabase = createClient();
   const { data } = await supabase

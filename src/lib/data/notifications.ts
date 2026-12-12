@@ -9,7 +9,7 @@ export type Notification = { id: string; icon: 'alert' | 'warning' | 'bell'; tex
 // Equivalente a generateInsights + generateReminderNotifications del
 // prototipo, fusionados en una sola función server-side: presupuestos
 // cerca/excedidos del límite, y pagos recurrentes por vencer (usa
-// reminderStatus() — el mismo cálculo, ya corregido, que usa la página de
+// reminderStatus() - el mismo cálculo, ya corregido, que usa la página de
 // Pagos recurrentes, así que la campana y la lista SIEMPRE coinciden).
 export async function getNotifications(profile: Profile): Promise<Notification[]> {
     const notifications: Notification[] = [];

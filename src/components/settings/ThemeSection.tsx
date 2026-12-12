@@ -24,13 +24,13 @@ function ColorModeToggle() {
             className="mb-4 flex items-center gap-2 rounded-sm border border-border bg-surface-alt px-3 py-2 text-xs font-semibold"
         >
             {mode === 'dark' ? <MoonIcon className="h-4 w-4" /> : <SunIcon className="h-4 w-4" />}
-            {mode === 'dark' ? 'Modo oscuro' : 'Modo claro'} — cambiar
+            {mode === 'dark' ? 'Modo oscuro' : 'Modo claro'} - cambiar
         </button>
     );
 }
 
 // El tema activo vive en profile.theme, que lee el layout (Server Component)
-// para poner data-theme en el <div> raíz — por eso, tras guardar, hace falta
+// para poner data-theme en el <div> raíz - por eso, tras guardar, hace falta
 // router.refresh() para que el cambio se vea sin recargar la página entera.
 export function ThemeSection({ profile }: { profile: Profile }) {
     const router = useRouter();

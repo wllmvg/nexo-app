@@ -1,4 +1,4 @@
-// Utilidades PURAS sobre pagos recurrentes — separadas de lib/data/reminders.ts
+// Utilidades PURAS sobre pagos recurrentes - separadas de lib/data/reminders.ts
 // (server-only) por la misma razón que transactions-utils.ts y debts-utils.ts.
 //
 import type { PaymentReminder } from '@/lib/database.types';

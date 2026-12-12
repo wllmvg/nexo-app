@@ -7,7 +7,7 @@ import type { Theme } from '@/lib/database.types';
 export type ActionState = { error: string } | null;
 
 // El tema y la moneda afectan a TODA la app (Sidebar, Topbar, y cualquier
-// fmt() en cualquier página) — se revalida explícitamente cada ruta ya
+// fmt() en cualquier página) - se revalida explícitamente cada ruta ya
 // construida, siguiendo el mismo patrón que el resto de las acciones (nunca
 // un comodín) para que quede claro qué se está invalidando.
 function revalidateAll() {
@@ -75,7 +75,7 @@ export async function updateCurrency(_prevState: ActionState, formData: FormData
     return null;
 }
 
-// Para quien creó su cuenta como "Personal" y quiere vincularse después — el
+// Para quien creó su cuenta como "Personal" y quiere vincularse después - el
 // mismo código que se pide en el signup, pero desde Configuración. Solo
 // mueve el household_id de ESTE perfil; las cuentas/transacciones (privadas,
 // por profile_id) no se tocan.
@@ -95,7 +95,7 @@ export async function joinHousehold(_prevState: ActionState, formData: FormData)
         .select('linked')
         .eq('household_id', profile.household_id)
         .maybeSingle();
-    if (status?.linked) return { error: 'Ya estás vinculado con alguien — desvincúlate primero.' };
+    if (status?.linked) return { error: 'Ya estás vinculado con alguien - desvincúlate primero.' };
 
     const { data: foundId, error: findError } = await supabase.rpc('find_household_by_invite_code', { code: inviteCode });
     if (findError || !foundId) return { error: 'Ese código de invitación no existe. Revísalo con tu pareja.' };
@@ -108,7 +108,7 @@ export async function joinHousehold(_prevState: ActionState, formData: FormData)
     return null;
 }
 
-// Desvincularse: te vas a un hogar nuevo, propio — el que dejas sigue
+// Desvincularse: te vas a un hogar nuevo, propio - el que dejas sigue
 // existiendo con tu (ex)pareja adentro. household_id nunca puede quedar en
 // null (la columna es not null), así que "desvincular" es literalmente
 // "múdate a un hogar recién creado", igual que crear cuenta como Personal.
@@ -130,10 +130,10 @@ export async function unlinkHousehold(): Promise<{ error?: string }> {
 // "Empezar de cero con finanzas": borra todos los datos financieros
 // PRIVADOS del perfil (cuentas, transacciones, presupuestos, deudas,
 // préstamos, apartados, pagos recurrentes individuales, fuentes de ingreso)
-// — nunca el household_id (vínculo con la pareja), ni las Metas ni los
+// - nunca el household_id (vínculo con la pareja), ni las Metas ni los
 // pagos recurrentes "en pareja" (household_id set), que son datos
 // COMPARTIDOS y borrarlos afectaría a la otra persona sin su permiso.
-// ponytail: deletes secuenciales, no una transacción atómica — si una falla
+// ponytail: deletes secuenciales, no una transacción atómica - si una falla
 // a mitad de camino queda un reset parcial; aceptable para un botón de
 // "borrar mis datos", no para dinero en movimiento real.
 export async function resetFinances(): Promise<{ error?: string }> {
@@ -141,7 +141,7 @@ export async function resetFinances(): Promise<{ error?: string }> {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { error: 'Tu sesión expiró. Vuelve a entrar.' };
 
-    // payment_reminders individuales primero — accounts los pone en null por
+    // payment_reminders individuales primero - accounts los pone en null por
     // on delete set null (no los borra), así que si no los borramos acá
     // quedarían huérfanos apuntando a una cuenta que ya no existe.
     for (const table of ['payment_reminders', 'debts', 'loans', 'budgets', 'income_sources', 'accounts'] as const) {

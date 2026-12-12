@@ -18,7 +18,7 @@ const OPTIONS: { id: Choice; label: string; Icon: typeof PlusIcon; tone: string 
 ];
 
 // Vive en el layout autenticado (no en la página de Transacciones), así que
-// aparece en cualquier pantalla de la app — Dashboard, Cuentas, Deudas, etc.
+// aparece en cualquier pantalla de la app - Dashboard, Cuentas, Deudas, etc.
 export function GlobalAddButton({ accounts, envelopes }: { accounts: Account[]; envelopes: Envelope[] }) {
     const [menu, setMenu] = useState(false);
     const [choice, setChoice] = useState<Choice | null>(null);
@@ -41,7 +41,7 @@ export function GlobalAddButton({ accounts, envelopes }: { accounts: Account[]; 
     }, [menu]);
 
     // router.refresh() vuelve a pedir los datos del servidor para la página
-    // actual — sin esto, si creas un movimiento desde, por ejemplo, Deudas, el
+    // actual - sin esto, si creas un movimiento desde, por ejemplo, Deudas, el
     // Dashboard no se enteraría del cambio hasta que navegaras a otro lado y
     // volvieras.
     function handleClose() {

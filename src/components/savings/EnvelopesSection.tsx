@@ -74,7 +74,7 @@ export function EnvelopesSection({
             <h2 className="mb-3 font-bold">Tus frascos</h2>
             {envelopes.length === 0 ? (
                 <p className="mb-5 rounded border border-border bg-surface p-8 text-center text-sm text-text-soft">
-                    Aún no tienes ahorros — crea uno para guardar plata que te sobre, sin que desaparezca de tus cuentas.
+                    Aún no tienes ahorros - crea uno para guardar plata que te sobre, sin que desaparezca de tus cuentas.
                 </p>
             ) : (
                 <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

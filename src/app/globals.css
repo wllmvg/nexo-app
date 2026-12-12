@@ -29,7 +29,7 @@ html {
   --shadow: 0 10px 30px -12px rgba(221, 111, 168, 0.28);
 }
 
-/* Login, signup y portada — paleta propia (azul/verde del logomark), más
+/* Login, signup y portada - paleta propia (azul/verde del logomark), más
    viva que el pastel de Sylveon. Selector más específico que
    [data-theme='sylveon'] de arriba, así gana sin depender del orden. */
 [data-theme='sylveon'].force-light {
@@ -45,7 +45,7 @@ html {
   --shadow: 0 10px 30px -12px rgba(47, 111, 235, 0.28);
 }
 
-/* Claridad — claro y limpio, un solo acento índigo. Contraste AA en ambos modos. */
+/* Claridad - claro y limpio, un solo acento índigo. Contraste AA en ambos modos. */
 [data-theme='claridad'] {
   --bg: #f6f7fb;
   --surface: #ffffff;
@@ -275,16 +275,16 @@ html[data-mode='dark'] [data-theme='claridad'] {
 /* ============ MODO OSCURO ============ */
 /* html[data-mode] lo pone un script inline en layout.tsx ANTES del primer
    paint (sin flash): usa la preferencia guardada en localStorage si existe,
-   si no sigue prefers-color-scheme del sistema — y el botón de Configuración
+   si no sigue prefers-color-scheme del sistema - y el botón de Configuración
    solo escribe esa misma preferencia. Un único mecanismo para "sigue el
    sistema" y "override manual", nada de reglas duplicadas por @media.
    Los temas que ya son oscuros de fondo (minimal, together, spider,
-   nocturno, carbono, oceano) sirven igual en cualquier modo — no necesitan
+   nocturno, carbono, oceano) sirven igual en cualquier modo - no necesitan
    variante. Los temas claros sí reciben una versión oscura para no
    deslumbrar de noche; la identidad de marca (primary/accent) se conserva,
    solo cambian superficie/texto/bordes.
    .force-light (login, signup, portada) se queda siempre en modo claro sin
-   importar el sistema — son páginas públicas sin perfil todavía, no hay
+   importar el sistema - son páginas públicas sin perfil todavía, no hay
    "tema del usuario" que respetar ahí. */
 html[data-mode='dark'] [data-theme='sylveon']:not(.force-light) {
   --bg: linear-gradient(160deg, #1f1522 0%, #221826 55%, #1c1420 100%);
@@ -369,12 +369,12 @@ html[data-mode='dark'] [data-theme='aurora'] {
   font-variant-numeric: tabular-nums;
 }
 
-/* El fondo/color va en [data-theme], no en body — --bg/--text se DEFINEN ahí,
+/* El fondo/color va en [data-theme], no en body - --bg/--text se DEFINEN ahí,
    y las custom properties de CSS solo cascadean hacia abajo (a descendientes),
    nunca hacia arriba. Ponerlo en body (ancestro del div [data-theme]) hacía
    que var(--bg) no resolviera a nada y el fondo se viera blanco por defecto. */
 [data-theme] {
-  /* Ámbar de "casi al límite" — igual en todos los temas; solo se usa en
+  /* Ámbar de "casi al límite" - igual en todos los temas; solo se usa en
      barras, íconos y bordes (no como color de texto). */
   --warning: #ad7a17;
   background: var(--bg);
@@ -401,7 +401,7 @@ html[data-mode='dark'] [data-theme='aurora'] {
 
 /* ============ MOVIMIENTO BASE ============ */
 /* Una sola regla en vez de "transition-*" repetido a mano en cada botón/link
-   del aplicativo — cualquier hover/focus/disabled ya anima solo. Los modales
+   del aplicativo - cualquier hover/focus/disabled ya anima solo. Los modales
    y el contenido de página usan las utilidades animate-* de Tailwind (ver
    tailwind.config.ts) donde hace falta una animación de entrada de verdad. */
 button, a, input, select, textarea, [role='button'] {
@@ -419,7 +419,7 @@ button:not(:disabled):active, [role='button']:not([aria-disabled='true']):active
 }
 
 /* ============ PIEZAS COMPARTIDAS ============ */
-/* Campo de formulario y botón principal — antes se repetían a mano en cada
+/* Campo de formulario y botón principal - antes se repetían a mano en cada
    formulario. Tamaño, ancho y márgenes siguen yendo como utilidades. */
 @layer components {
   .input {
@@ -439,9 +439,9 @@ button:not(:disabled):active, [role='button']:not([aria-disabled='true']):active
   }
 }
 
-/* ============ CALCULADORA DE DIVISIÓN — slider bicolor ============ */
+/* ============ CALCULADORA DE DIVISIÓN - slider bicolor ============ */
 /* El track completo se pinta con un degradado partido en --split-pct-a
-   (actualizado por JS al arrastrar) — así el lado derecho nunca se queda
+   (actualizado por JS al arrastrar) - así el lado derecho nunca se queda
    con el gris/negro por defecto del navegador (mismo fix que en el
    prototipo, portado acá). */
 .split-slider {

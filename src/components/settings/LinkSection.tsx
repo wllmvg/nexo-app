@@ -20,7 +20,7 @@ function JoinButton() {
     );
 }
 
-// Reemplaza el toggle "vincular/desvincular" del prototipo — acá el vínculo
+// Reemplaza el toggle "vincular/desvincular" del prototipo - acá el vínculo
 // es real (una segunda cuenta de verdad se unió con este código), así que
 // no hay nada que "activar": solo compartir/ingresar el código, o salir de
 // verdad del hogar compartido.
@@ -41,7 +41,7 @@ export function LinkSection({
     const [unlinkError, setUnlinkError] = useState<string | null>(null);
     const [confirmOpen, setConfirmOpen] = useState(false);
 
-    // linked/partnerName vienen del Server Component — sin refresh no se
+    // linked/partnerName vienen del Server Component - sin refresh no se
     // verían hasta navegar a otra página.
     useEffect(() => {
         if (!justSubmitted.current) return;
@@ -72,7 +72,7 @@ export function LinkSection({
             {linked ? (
                 <div>
                     <p className="mb-3 text-sm text-text-soft">
-                        Vinculado con <b className="text-text">{partnerName}</b> — comparten Metas, Gastos compartidos, y lo que
+                        Vinculado con <b className="text-text">{partnerName}</b> - comparten Metas, Gastos compartidos, y lo que
                         marques como &quot;en pareja&quot; en Pagos recurrentes.
                     </p>
                     <button
@@ -89,12 +89,12 @@ export function LinkSection({
                 <div className="flex flex-col gap-5">
                     <div>
                         <p className="mb-3 text-sm text-text-soft">
-                            Aún no se ha unido nadie a tu hogar. Comparte este código con tu pareja — lo ingresa al registrarse, en
+                            Aún no se ha unido nadie a tu hogar. Comparte este código con tu pareja - lo ingresa al registrarse, en
                             &quot;En pareja&quot;, o acá mismo desde su cuenta.
                         </p>
                         <div className="flex items-center gap-2">
                             <code className="flex-1 rounded-sm border border-border bg-surface-alt px-3 py-2.5 text-center text-lg font-bold tracking-widest">
-                                {inviteCode ?? '—'}
+                                {inviteCode ?? '-'}
                             </code>
                             <button
                                 type="button"
@@ -126,7 +126,7 @@ export function LinkSection({
             )}
             {confirmOpen && (
                 <ConfirmModal
-                    message="¿Desvincularte? Dejarás de compartir Metas y Gastos compartidos con tu pareja — cada quien queda en su propio hogar."
+                    message="¿Desvincularte? Dejarás de compartir Metas y Gastos compartidos con tu pareja - cada quien queda en su propio hogar."
                     onConfirm={handleUnlink}
                     onCancel={() => setConfirmOpen(false)}
                 />

@@ -1,6 +1,6 @@
 -- ============================================================================
--- NUESTRAS FINANZAS — esquema completo de Supabase (Postgres + RLS)
--- Consolidado a partir de schema.sql + las migraciones 002 a 006 — este
+-- NUESTRAS FINANZAS - esquema completo de Supabase (Postgres + RLS)
+-- Consolidado a partir de schema.sql + las migraciones 002 a 006 - este
 -- archivo por sí solo deja la base de datos en el estado actual completo,
 -- sin tener que correr las migraciones una por una.
 -- ============================================================================
@@ -14,7 +14,7 @@
 create extension if not exists "uuid-ossp";
 
 -- ============================================================================
--- HOUSEHOLDS (hogares) — reemplaza el switcher de demo Ella/Tú/Nosotros.
+-- HOUSEHOLDS (hogares) - reemplaza el switcher de demo Ella/Tú/Nosotros.
 -- Un household nace con 1 persona (invite_code generado) y pasa a estar
 -- "vinculado" en cuanto una segunda persona se une con ese código.
 -- ============================================================================
@@ -25,7 +25,7 @@ create table households (
 );
 
 -- ============================================================================
--- PROFILES — un registro por usuario de Supabase Auth (auth.users).
+-- PROFILES - un registro por usuario de Supabase Auth (auth.users).
 -- Reemplaza los objetos hardcodeados state.profiles.sylveon/minimal.
 -- ============================================================================
 create table profiles (
@@ -38,12 +38,12 @@ create table profiles (
   custom_primary text,                            -- color hex si theme='minimal' personalizado
   currency_symbol text not null default '$',
   -- Colombia usa pesos sin decimales en el uso diario ($10.000, no
-  -- $10.000,00) — por eso el default es 0, no 2.
+  -- $10.000,00) - por eso el default es 0, no 2.
   currency_decimals int not null default 0 check (currency_decimals in (0,2)),
-  -- Integración opcional con Google Calendar (ver lib/google-calendar.ts) —
+  -- Integración opcional con Google Calendar (ver lib/google-calendar.ts) -
   -- null = no conectado. El refresh token vive en texto plano, protegido
   -- solo por la misma RLS que el resto del perfil (nadie más puede leer tu
-  -- fila) — mismo nivel de protección que cualquier otro dato acá, no hay
+  -- fila) - mismo nivel de protección que cualquier otro dato acá, no hay
   -- una bóveda de secretos aparte todavía.
   google_refresh_token text,
   google_calendar_id text,
@@ -57,7 +57,7 @@ create view household_status as
   group by household_id;
 
 -- ============================================================================
--- ACCOUNTS — cuentas y tarjetas de cada persona
+-- ACCOUNTS - cuentas y tarjetas de cada persona
 -- ============================================================================
 create table accounts (
   id uuid primary key default uuid_generate_v4(),
@@ -94,7 +94,7 @@ create index transactions_profile_date_idx on transactions(profile_id, date desc
 create index transactions_account_idx on transactions(account_id);
 
 -- ============================================================================
--- BUDGETS (presupuestos) — mensual o semanal, por categoría y opcionalmente
+-- BUDGETS (presupuestos) - mensual o semanal, por categoría y opcionalmente
 -- acotado a una subcategoría específica, con nombre propio (ej. "Transporte
 -- U" solo para bus, sin mezclarse con un taxi ocasional que comparte
 -- categoría "Transporte" pero no subcategoría).
@@ -142,8 +142,8 @@ create table debt_installments (
 create index debt_installments_debt_idx on debt_installments(debt_id);
 
 -- ============================================================================
--- LOANS ("Me deben") — inverso de debts: dinero que EL USUARIO prestó a
--- alguien más. Un solo pago total, no cuotas (a diferencia de debts) — al
+-- LOANS ("Me deben") - inverso de debts: dinero que EL USUARIO prestó a
+-- alguien más. Un solo pago total, no cuotas (a diferencia de debts) - al
 -- marcarlo pagado se registra un INGRESO en la cuenta que la persona elija
 -- en ese momento (ver actions/loans.ts payLoan), no en una cuenta fija.
 -- ============================================================================
@@ -164,7 +164,7 @@ create index loans_profile_idx on loans(profile_id);
 -- ============================================================================
 -- PAYMENT_REMINDERS (pagos recurrentes: suscripciones, recibos...)
 -- Puede pertenecer a UNA persona (profile_id) o ser compartido (household_id)
--- — exactamente uno de los dos debe estar presente, nunca ambos ni ninguno.
+-- - exactamente uno de los dos debe estar presente, nunca ambos ni ninguno.
 -- ============================================================================
 create table payment_reminders (
   id uuid primary key default uuid_generate_v4(),
@@ -222,7 +222,7 @@ create view goal_balances as
   group by goal_id, profile_id;
 
 -- ============================================================================
--- INCOME_SOURCES — solo para la calculadora de "Gastos compartidos"
+-- INCOME_SOURCES - solo para la calculadora de "Gastos compartidos"
 -- ============================================================================
 create table income_sources (
   id uuid primary key default uuid_generate_v4(),
@@ -234,18 +234,18 @@ create table income_sources (
 );
 
 -- ============================================================================
--- ENVELOPES (apartados, "cajitas" al estilo Nu) — dinero que separas de
+-- ENVELOPES (apartados, "cajitas" al estilo Nu) - dinero que separas de
 -- "Tienes" para un propósito: ahorro libre, o un presupuesto específico. El
--- dinero sigue físicamente en tu cuenta real (no se mueve a ningún lado) —
+-- dinero sigue físicamente en tu cuenta real (no se mueve a ningún lado) -
 -- lo único que cambia es que deja de contarse como disponible en "Tienes".
 --
 -- Cómo funciona la contabilidad:
 --   - "Apartar" dinero (fondear): SOLO sube envelopes.balance, NO toca
---     accounts.balance ni crea una transacción — no gastaste nada, solo
+--     accounts.balance ni crea una transacción - no gastaste nada, solo
 --     etiquetaste esa plata como "ya tiene destino".
 --   - Un gasto que sale de un apartado (transactions.envelope_id set): SÍ es
 --     una transacción real, así que accounts.balance baja como siempre, Y
---     ADEMÁS envelopes.balance baja lo mismo — el efecto neto sobre "Tienes"
+--     ADEMÁS envelopes.balance baja lo mismo - el efecto neto sobre "Tienes"
 --     (accounts.balance sumado menos envelopes.balance sumado) es CERO,
 --     porque ya se había descontado de "Tienes" al apartarlo.
 -- ============================================================================
@@ -315,7 +315,7 @@ create policy "Crear mi propio perfil al registrarme"
   on profiles for insert
   with check (id = auth.uid());
 
--- ---------- accounts (privadas — nadie más las ve, ni la pareja) ----------
+-- ---------- accounts (privadas - nadie más las ve, ni la pareja) ----------
 create policy "Ver/editar solo mis propias cuentas"
   on accounts for all
   using (profile_id = auth.uid())
@@ -391,7 +391,7 @@ create policy "Actualizar solo mis propias fuentes de ingreso"
 create policy "Eliminar solo mis propias fuentes de ingreso"
   on income_sources for delete using (profile_id = auth.uid());
 
--- ---------- envelopes (privados — nadie más los ve, ni la pareja) ----------
+-- ---------- envelopes (privados - nadie más los ve, ni la pareja) ----------
 create policy "Ver/editar solo mis propios apartados"
   on envelopes for all
   using (profile_id = auth.uid())
@@ -401,10 +401,10 @@ create policy "Ver/editar solo mis propios apartados"
 -- FUNCIÓN: crear hogar nuevo con código de invitación (para el signup "Crear hogar")
 -- ============================================================================
 -- Antes usaba md5(random())::text, que solo da caracteres hexadecimales
--- (0-9a-f) — 16^6 ≈ 16.7 millones de combinaciones. Con un SaaS público,
+-- (0-9a-f) - 16^6 ≈ 16.7 millones de combinaciones. Con un SaaS público,
 -- eso es adivinable por fuerza bruta contra el RPC (sin límite de intentos
 -- acá). Este alfabeto de 31 caracteres (sin 0/O/1/I/L, para que nadie
--- confunda el código al escribirlo a mano) da 31^6 ≈ 887 millones — mismo
+-- confunda el código al escribirlo a mano) da 31^6 ≈ 887 millones - mismo
 -- largo de código, ~53x más difícil de adivinar.
 create or replace function generate_invite_code()
 returns text
@@ -458,7 +458,7 @@ $$;
 
 -- ============================================================================
 -- TRIGGER: crear el perfil automáticamente al crear el usuario de auth.
--- Evita depender de que haya sesión activa justo después de signUp() — que
+-- Evita depender de que haya sesión activa justo después de signUp() - que
 -- NO la hay si "Confirm email" está activado (el caso más común). El nombre
 -- y el household_id se guardan como metadata al momento del registro
 -- (auth.signUp({ options: { data: {...} } })) y este trigger los lee.
@@ -488,7 +488,7 @@ create trigger on_auth_user_created
 
 -- ============================================================================
 -- TRIGGER: mantiene accounts.balance sincronizado automáticamente con
--- transactions — así ningún código de la app (ni uno que se nos olvide
+-- transactions - así ningún código de la app (ni uno que se nos olvide
 -- escribir bien en el futuro) puede dejar el saldo descuadrado. Reemplaza
 -- tener que hacer "balance = balance + monto" a mano en cada Server Action.
 -- ============================================================================
@@ -502,7 +502,7 @@ begin
   if TG_OP = 'INSERT' then
     update accounts set balance = balance + NEW.amount where id = NEW.account_id;
   elsif TG_OP = 'UPDATE' then
-    -- revierte el efecto del monto/cuenta anterior, aplica el nuevo — funciona
+    -- revierte el efecto del monto/cuenta anterior, aplica el nuevo - funciona
     -- aunque se haya cambiado de cuenta o solo el monto.
     update accounts set balance = balance - OLD.amount where id = OLD.account_id;
     update accounts set balance = balance + NEW.amount where id = NEW.account_id;
@@ -520,7 +520,7 @@ create trigger transactions_balance_trigger
 
 -- ============================================================================
 -- TRIGGER: cuando un gasto queda ligado a un apartado (envelope_id), también
--- descuenta de ahí — además de la cuenta real, que ya se descuenta con el
+-- descuenta de ahí - además de la cuenta real, que ya se descuenta con el
 -- trigger de arriba (apply_transaction_balance).
 -- ============================================================================
 create or replace function apply_envelope_balance()
@@ -555,7 +555,7 @@ create trigger transactions_envelope_balance_trigger
   after insert or update or delete on transactions
   for each row execute function apply_envelope_balance();
 -- ============================================================================
--- ALEXA — registrar gastos, préstamos ("me deben") y pagos mensuales por voz,
+-- ALEXA - registrar gastos, préstamos ("me deben") y pagos mensuales por voz,
 -- consultar saldos / ahorro / lo que falta por pagar, y borrar movimientos.
 -- La skill de Alexa llama estas funciones por la API de Supabase con la anon
 -- key + una clave personal que se genera en Configuración → Alexa. En la base
@@ -873,7 +873,7 @@ begin
   -- Misma marca loan:<id> que payLoan en la app, para que "Deshacer pago" lo encuentre.
   insert into transactions (profile_id, account_id, type, category, subcategory, amount, date, time, description, tags)
   values (v_perfil, v_cuenta, 'ingreso', 'Otro ingreso', 'Otro', v_monto, v_ahora::date, v_ahora::time,
-          'Préstamo devuelto — ' || v_l.borrower, array['loan:' || v_l.id]);
+          'Préstamo devuelto - ' || v_l.borrower, array['loan:' || v_l.id]);
   update loans set paid_amount = paid_amount + v_monto,
                    status = case when v_monto = v_pendiente then 'pagado' else status end,
                    paid_date = case when v_monto = v_pendiente then v_ahora::date else paid_date end

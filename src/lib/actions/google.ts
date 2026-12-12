@@ -20,7 +20,7 @@ export async function disconnectGoogleCalendar(): Promise<{ error?: string }> {
     return {};
 }
 
-// Genérico a propósito — lo usan tanto Pagos recurrentes (evento mensual)
+// Genérico a propósito - lo usan tanto Pagos recurrentes (evento mensual)
 // como Deudas (evento único en la próxima cuota) sin duplicar la llamada a
 // Google en dos sitios.
 export async function addToGoogleCalendar(input: {
@@ -44,9 +44,9 @@ export async function addToGoogleCalendar(input: {
     try {
         refreshToken = decryptToken(profile.google_refresh_token);
     } catch {
-        // Token guardado antes de cifrar los tokens, o corrupto — no hay
+        // Token guardado antes de cifrar los tokens, o corrupto - no hay
         // forma de recuperarlo, hay que volver a vincular.
-        return { error: 'Tu conexión con Google quedó desactualizada — vuelve a conectarla en Configuración.' };
+        return { error: 'Tu conexión con Google quedó desactualizada - vuelve a conectarla en Configuración.' };
     }
 
     const result = await createGoogleCalendarEvent({
@@ -59,7 +59,7 @@ export async function addToGoogleCalendar(input: {
     });
     if ('error' in result) return result;
 
-    // Primera vez que se crea el calendario "Nexo - Pagos" — se guarda el id
+    // Primera vez que se crea el calendario "Nexo - Pagos" - se guarda el id
     // para reusarlo, así los próximos eventos van todos al mismo lugar.
     if (result.calendarId !== profile.google_calendar_id) {
         await supabase.from('profiles').update({ google_calendar_id: result.calendarId }).eq('id', user.id);

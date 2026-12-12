@@ -31,7 +31,7 @@ export function RemindersClient({
     const fmt = (n: number) => formatCurrency(n, profile);
 
     // Siempre se ven TODOS los pagos recurrentes, no solo los que están por
-    // vencer — antes se ocultaba cualquiera a más de reminder_days_before
+    // vencer - antes se ocultaba cualquiera a más de reminder_days_before
     // días, así que la mayor parte del mes la lista aparecía vacía aunque
     // hubiera pagos configurados. reminder_days_before sigue usándose para
     // decidir cuándo avisar en la campana de notificaciones (ver

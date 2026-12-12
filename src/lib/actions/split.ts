@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 
 // En el prototipo (todo en memoria), la calculadora creaba el gasto en la
 // cuenta de AMBAS personas a la vez. Acá con RLS de verdad eso no es posible
-// — no puedes escribir en la cuenta de tu pareja — así que esta acción solo
+// - no puedes escribir en la cuenta de tu pareja - así que esta acción solo
 // registra TU parte, en una cuenta tuya. Tu pareja hace lo mismo desde su
 // propia sesión cuando le toque.
 export async function createSplitTransaction(input: {

@@ -82,7 +82,7 @@ export async function updateDebt(_prevState: ActionState, formData: FormData): P
     const description = String(formData.get('description') ?? '').trim();
     const creditor = String(formData.get('creditor') ?? '').trim();
     // Cuando ya hay cuotas pagadas, estos dos campos representan lo que FALTA
-    // (ver DebtModal) — cuando no hay ninguna pagada, representan el total.
+    // (ver DebtModal) - cuando no hay ninguna pagada, representan el total.
     // La misma lógica de abajo sirve para ambos casos sin bifurcar.
     const amountInput = parseFloat(String(formData.get('totalAmount') ?? '0')) || 0;
     const countInput = Math.max(1, parseInt(String(formData.get('installmentsCount') ?? '1'), 10) || 1);
@@ -104,7 +104,7 @@ export async function updateDebt(_prevState: ActionState, formData: FormData): P
     const paidSum = paid.reduce((s, i) => s + Number(i.amount), 0);
     const unpaidIds = (existingInstallments ?? []).filter((i) => !i.paid).map((i) => i.id);
 
-    // Las cuotas ya pagadas NUNCA se tocan — solo se borran y regeneran las
+    // Las cuotas ya pagadas NUNCA se tocan - solo se borran y regeneran las
     // que faltan, con el nuevo monto/cantidad que haya puesto la persona.
     if (unpaidIds.length > 0) {
         const { error: delError } = await supabase.from('debt_installments').delete().in('id', unpaidIds);
@@ -148,7 +148,7 @@ export async function deleteDebt(id: string): Promise<{ error?: string }> {
     return {};
 }
 
-// Marca una cuota como pagada y crea la transacción real correspondiente —
+// Marca una cuota como pagada y crea la transacción real correspondiente -
 // el saldo de la cuenta lo actualiza el trigger de Postgres, no este código.
 export async function payInstallment(debtId: string, installmentId: string): Promise<{ error?: string }> {
     const supabase = createClient();
@@ -179,9 +179,9 @@ export async function payInstallment(debtId: string, installmentId: string): Pro
         amount: -Number(installment.amount),
         date: today,
         time: new Date().toTimeString().slice(0, 5),
-        description: `Cuota ${installment.number} — ${debt.title}`,
+        description: `Cuota ${installment.number} - ${debt.title}`,
         // El tag `debt-installment:<id>` conecta esta transacción con la
-        // cuota que la generó (no hay columna) — unpayInstallment() lo usa
+        // cuota que la generó (no hay columna) - unpayInstallment() lo usa
         // para encontrar exactamente esta transacción y deshacer el pago.
         tags: [`debt-installment:${installmentId}`],
     });
@@ -200,8 +200,8 @@ export async function payInstallment(debtId: string, installmentId: string): Pro
 }
 
 // Deshace el pago de una cuota (te equivocaste de factura, etc.): borra la
-// transacción que se creó — el trigger de Postgres revierte el saldo de la
-// cuenta solo — y vuelve a marcar la cuota como no pagada.
+// transacción que se creó - el trigger de Postgres revierte el saldo de la
+// cuenta solo - y vuelve a marcar la cuota como no pagada.
 export async function unpayInstallment(debtId: string, installmentId: string): Promise<{ error?: string }> {
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();

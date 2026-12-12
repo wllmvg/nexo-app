@@ -1,7 +1,7 @@
 // Set de iconos de línea (stroke, 24x24) que reemplaza los emojis de chrome
 // de la UI (nav, botones, badges) y los pickers de ícono de cuenta/avatar de
 // perfil (ver EmojiOrIcon más abajo). Los emojis de categoría en
-// lib/categories.ts siguen siendo emoji real — no hay picker para esos, son
+// lib/categories.ts siguen siendo emoji real - no hay picker para esos, son
 // una taxonomía fija.
 import type { ComponentType, SVGProps } from 'react';
 import { TRANSFER_CATEGORY } from '@/lib/categories';
@@ -317,7 +317,7 @@ export const CATEGORY_ICON_MAP: Record<string, ComponentType<IconProps>> = {
 
 // ---- helper para pickers: valor guardado puede ser un emoji mapeado (se
 // muestra como ícono SVG) o cualquier otro texto/emoji legado sin mapear
-// (se muestra tal cual) — así ningún dato existente en la base se rompe. ----
+// (se muestra tal cual) - así ningún dato existente en la base se rompe. ----
 
 export function EmojiOrIcon({
     value,
@@ -332,7 +332,7 @@ export function EmojiOrIcon({
     return Icon ? <Icon className={className} /> : <span className={className}>{value}</span>;
 }
 
-// ---- logomark de Nexo — reemplaza el mark genérico en login/signup/portada.
+// ---- logomark de Nexo - reemplaza el mark genérico en login/signup/portada.
 // A color propio (degradados azul/verde), no es un ícono de línea de un solo
 // tono como el resto: no pasa por Svg/currentColor. ----
 export function NexoMarkIcon(props: SVGProps<SVGSVGElement>) {

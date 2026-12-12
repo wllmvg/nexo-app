@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Modal } from '@/components/shared/Modal';
 
-// Reemplazo de window.confirm() con el diseño del aplicativo — mismo overlay
+// Reemplazo de window.confirm() con el diseño del aplicativo - mismo overlay
 // y card que el resto de los modales (DebtModal, PayReminderModal, etc).
 export function ConfirmModal({
     message,

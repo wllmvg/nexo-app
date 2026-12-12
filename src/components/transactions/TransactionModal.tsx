@@ -60,7 +60,7 @@ export function TransactionModal({
     const [envelopeId, setEnvelopeId] = useState(transaction?.envelope_id ?? '');
 
     // Un apartado solo se puede usar para pagar algo de LA MISMA cuenta de la
-    // que salió esa plata al apartarla — si no, "Tienes" quedaría descuadrado
+    // que salió esa plata al apartarla - si no, "Tienes" quedaría descuadrado
     // (verías el gasto restado de una cuenta, pero el apartado que se supone
     // que lo cubre estaría ligado a otra).
     const matchingEnvelopes = envelopes.filter((e) => e.account_id === accountId);
@@ -76,7 +76,7 @@ export function TransactionModal({
     }, [type]);
 
     // Si cambia el tipo (Gasto/Ingreso), la categoría anterior puede no existir
-    // en la nueva lista — se corrige sola en vez de dejar un valor inválido
+    // en la nueva lista - se corrige sola en vez de dejar un valor inválido
     // seleccionado (este era justo el bug que arreglamos en el prototipo).
     useEffect(() => {
         if (!categoryKeys.includes(category)) setCategory(categoryKeys[0] ?? '');

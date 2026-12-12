@@ -6,7 +6,7 @@ export default async function TendenciasPage() {
     const { profile } = await getCurrentUserAndProfile();
     if (!profile) return null;
 
-    const { trends, transactions } = await getTrendsData(profile.id);
+    const { months, transactions } = await getTrendsData(profile.id);
 
-    return <TrendsClient trends={trends} transactions={transactions} profile={profile} />;
+    return <TrendsClient months={months} transactions={transactions} profile={profile} />;
 }

@@ -77,7 +77,7 @@ export async function deleteGoal(id: string): Promise<{ error?: string }> {
 
 // Los aportes/retiros son un historial que solo crece (insert-only por
 // diseño en el esquema: no hay política de update/delete sobre
-// goal_contributions) — igual criterio que el prototipo, donde tampoco se
+// goal_contributions) - igual criterio que el prototipo, donde tampoco se
 // podían editar movimientos individuales del historial de una meta.
 export async function addContribution(_prevState: ActionState, formData: FormData): Promise<ActionState> {
     const supabase = createClient();

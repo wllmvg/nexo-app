@@ -15,7 +15,7 @@ export default async function AhorroPage() {
     ]);
 
     // Los apartados de tipo "presupuesto" se gestionan desde Presupuestos, no
-    // aquí — esta página solo muestra los de ahorro libre.
+    // aquí - esta página solo muestra los de ahorro libre.
     const savingsEnvelopes = envelopes.filter((e) => e.kind === 'ahorro');
 
     return <EnvelopesSection envelopes={savingsEnvelopes} accounts={accounts} profile={profile} data={data} />;

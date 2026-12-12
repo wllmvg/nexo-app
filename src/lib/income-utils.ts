@@ -1,4 +1,4 @@
-// Utilidad PURA — separada de lib/data/income.ts (server-only) por la misma
+// Utilidad PURA - separada de lib/data/income.ts (server-only) por la misma
 // razón que las demás *-utils.ts: para que un Client Component la use sin
 // arrastrar next/headers al bundle.
 import type { IncomeFrequency, IncomeSource } from '@/lib/database.types';

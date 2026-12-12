@@ -180,7 +180,7 @@ export interface IncomeSource {
 }
 
 // Forma completa de la base de datos, para tipar el cliente de Supabase.
-// Nota: cada tabla necesita "Relationships: []" — es parte del contrato que
+// Nota: cada tabla necesita "Relationships: []" - es parte del contrato que
 // espera @supabase/supabase-js internamente para inferir bien los tipos de
 // retorno de .select()/.insert()/etc. Si lo omites, TypeScript infiere `never`
 // en resultados encadenados (es justo el error que salió al buildear).

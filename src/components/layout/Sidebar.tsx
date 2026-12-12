@@ -16,7 +16,7 @@ export type NavItem = { href: string; label: string; icon: ComponentType<{ class
 // barra inferior móvil (en el menú lateral de PC se ve igual que los demás).
 export type NavGroup = { label: string | null; items: NavItem[]; icon?: ComponentType<{ className?: string }>; more?: boolean };
 
-// Se exporta para que MobileNav.tsx reutilice la misma lista — nunca dos
+// Se exporta para que MobileNav.tsx reutilice la misma lista - nunca dos
 // fuentes de verdad para la navegación. "Deudas" (/deudas) incluye las deudas
 // y los pagos recurrentes como pestañas; "Préstamos" es lo que prestaste.
 export const NAV_GROUPS: NavGroup[] = [
@@ -60,10 +60,10 @@ export const NAV_GROUPS: NavGroup[] = [
 ];
 
 // Igual criterio que LINKED_ONLY_VIEWS en el prototipo: Metas y Gastos
-// compartidos son información de pareja — si nadie se ha unido todavía a tu
+// compartidos son información de pareja - si nadie se ha unido todavía a tu
 // hogar, no tiene sentido mostrarlas en el menú. Las páginas en sí siguen
 // funcionando si se entra por URL directa (Metas funciona sola, para poder
-// empezar a ahorrar antes de que la pareja se una) — esto solo afecta si
+// empezar a ahorrar antes de que la pareja se una) - esto solo afecta si
 // aparecen o no en la navegación.
 const LINKED_ONLY_HREFS = ['/metas', '/gastos-compartidos'];
 

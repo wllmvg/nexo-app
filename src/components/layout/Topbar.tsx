@@ -19,7 +19,7 @@ export function Topbar({
 }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-  // Descartar es solo de esta sesión (en memoria) — no se guarda en la base
+  // Descartar es solo de esta sesión (en memoria) - no se guarda en la base
   // de datos, así que si recargas la página vuelven a aparecer. Es una
   // limitación consciente, no un bug: guardarlo de verdad necesitaría una
   // tabla nueva de "notificaciones descartadas" que no existe todavía.
@@ -62,7 +62,7 @@ export function Topbar({
               Notificaciones
             </div>
             {visible.length === 0 ? (
-              <p className="p-4 text-center text-sm text-text-soft">Todo al día — nada pendiente.</p>
+              <p className="p-4 text-center text-sm text-text-soft">Todo al día - nada pendiente.</p>
             ) : (
               visible.map((n) => {
                 const NotifIcon = NOTIF_ICONS[n.icon];

@@ -32,7 +32,7 @@ export function NewSavingsEnvelopeModal({ accounts, onClose }: { accounts: Accou
         <Modal onClose={onClose}>
             <h2 className="mb-2 font-display text-lg font-semibold">Nuevo ahorro</h2>
             <p className="mb-4 text-sm text-text-soft">
-                El dinero que le pongas deja de contar en &quot;Tienes&quot; — sigue en tu cuenta, solo queda reservado.
+                El dinero que le pongas deja de contar en &quot;Tienes&quot; - sigue en tu cuenta, solo queda reservado.
             </p>
 
             <form action={formAction} onSubmit={() => { justSubmitted.current = true; }} className="space-y-4">

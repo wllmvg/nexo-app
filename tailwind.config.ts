@@ -1,6 +1,6 @@
 import type { Config } from 'tailwindcss';
 
-// Los colores no son valores fijos — apuntan a las CSS custom properties
+// Los colores no son valores fijos - apuntan a las CSS custom properties
 // definidas por tema en src/app/globals.css (igual que el prototipo original
 // usaba var(--primary), var(--surface), etc.). Así "bg-primary" o
 // "text-text-soft" cambian solos según el tema activo, sin tocar componentes.
@@ -43,7 +43,7 @@ const config: Config = {
         slideUp: { from: { transform: 'translateY(100%)' }, to: { transform: 'translateY(0)' } },
       },
       // Sin fill-mode "both": el transform final (translateY(0)/scale(1)) no
-      // debe persistir después de terminar — un transform activo en un
+      // debe persistir después de terminar - un transform activo en un
       // ancestro vuelve a ese ancestro el punto de referencia de sus
       // descendientes position:fixed (en vez del viewport), lo que rompía el
       // tooltip de WeekExpensesCard (posicionado con clientX/clientY).

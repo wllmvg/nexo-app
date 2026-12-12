@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { visibleNavGroups } from './Sidebar';
 import { HomeIcon, LayoutGridIcon } from '@/components/icons';
 
-// Una pestaña por GRUPO (no por página) — Inicio navega directo; los de varios
+// Una pestaña por GRUPO (no por página) - Inicio navega directo; los de varios
 // ítems (Dinero, Ahorro, Pareja) abren una hoja inferior con sus páginas. Los
 // grupos marcados `more` (Análisis, Configuración) se juntan en la pestaña
 // "Más". "Pareja" desaparece por completo si `linked` es false (ver Sidebar.tsx).

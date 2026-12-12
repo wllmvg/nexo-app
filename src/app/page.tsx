@@ -24,7 +24,7 @@ const PAIN_POINTS = [
 
 const STEPS = [
   { Icon: UserIcon, title: 'Crea tu cuenta', desc: 'Sola, o únete con el código de invitación de tu pareja.' },
-  { Icon: LandmarkIcon, title: 'Agrega tus cuentas', desc: 'Débito, crédito, efectivo — las que uses de verdad.' },
+  { Icon: LandmarkIcon, title: 'Agrega tus cuentas', desc: 'Débito, crédito, efectivo - las que uses de verdad.' },
   { Icon: ArrowLeftRightIcon, title: 'Registra tus movimientos', desc: 'Gastos e ingresos, con categoría y cuenta de origen.' },
   { Icon: FlagIcon, title: 'Compartan lo que quieran', desc: 'Metas y gastos en pareja, sin dejar de controlar cada cuenta propia.' },
 ];
@@ -63,7 +63,7 @@ export default async function LandingPage() {
             <UsersIcon className="h-3.5 w-3.5" /> Para ti, o para los dos
           </span>
           <h1 className="mb-3 max-w-2xl font-display text-4xl font-semibold leading-tight sm:text-5xl">
-            Tu plata, bajo control — sin perder de vista la de los dos
+            Tu plata, bajo control - sin perder de vista la de los dos
           </h1>
           <p className="mb-8 max-w-lg text-sm text-text-soft sm:text-base">
             Cuentas, presupuestos, deudas y metas compartidas en un solo lugar. Cada quien controla las suyas; comparten
@@ -138,7 +138,7 @@ export default async function LandingPage() {
       </main>
 
       <footer className="border-t border-border px-4 py-6 text-center text-xs text-text-soft">
-        Nexo — finanzas personales y en pareja
+        Nexo - finanzas personales y en pareja
       </footer>
     </div>
   );

@@ -2,9 +2,9 @@ import type { CSSProperties } from 'react';
 import type { Profile, Theme } from '@/lib/database.types';
 
 // Muestras representativas de cada tema, para el selector de Configuración
-// — los valores reales viven en globals.css como CSS vars por [data-theme].
+// - los valores reales viven en globals.css como CSS vars por [data-theme].
 // El modo oscuro de cada tema (automático, según prefers-color-scheme) vive
-// también en globals.css — acá solo van los swatches de modo claro/base.
+// también en globals.css - acá solo van los swatches de modo claro/base.
 export const THEMES: { id: Theme; label: string; swatches: string[] }[] = [
     { id: 'claridad', label: 'Claridad', swatches: ['#3b5bdb', '#0f7b55', '#f6f7fb'] },
     { id: 'sylveon', label: 'Sylveon', swatches: ['#c93282', '#8b9ef0', '#fff0f8'] },
@@ -20,7 +20,7 @@ export const THEMES: { id: Theme; label: string; swatches: string[] }[] = [
     { id: 'oceano', label: 'Océano', swatches: ['#29b6d8', '#f0708a', '#0e2233'] },
 ];
 
-// Oscurece un color hex un porcentaje fijo — usado para derivar --primary-dark
+// Oscurece un color hex un porcentaje fijo - usado para derivar --primary-dark
 // del color personalizado del tema "Minimalista" sin pedirle dos colores a la
 // persona.
 function darken(hex: string, amount: number): string {
@@ -31,7 +31,7 @@ function darken(hex: string, amount: number): string {
 
 // El color personalizado del tema "Minimalista" se guarda en
 // profile.custom_primary pero no es parte de ningún [data-theme] fijo en
-// globals.css — se aplica acá como inline style que pisa las CSS vars del
+// globals.css - se aplica acá como inline style que pisa las CSS vars del
 // tema, directo en el div raíz (ver (app)/layout.tsx).
 export function themeStyleVars(profile: Pick<Profile, 'theme' | 'custom_primary'>): CSSProperties | undefined {
     if (!profile.custom_primary) return undefined;

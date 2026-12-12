@@ -14,7 +14,7 @@ function revalidateEnvelopePaths() {
     revalidatePath('/transacciones');
 }
 
-// Cuánto de una cuenta sigue SIN apartar — el saldo real de la cuenta menos
+// Cuánto de una cuenta sigue SIN apartar - el saldo real de la cuenta menos
 // lo que ya está comprometido en apartados que salen de ella. Sirve de tope
 // para no dejar apartar más plata de la que realmente hay disponible.
 async function getAvailableInAccount(accountId: string, profileId: string): Promise<number> {
@@ -138,7 +138,7 @@ export async function deleteEnvelope(id: string): Promise<{ error?: string }> {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { error: 'Tu sesión expiró. Vuelve a entrar.' };
 
-    // Al borrar el apartado, ese dinero vuelve solo a "Tienes" — no hace falta
+    // Al borrar el apartado, ese dinero vuelve solo a "Tienes" - no hace falta
     // ningún paso extra: "Tienes" se calcula restando los apartados que
     // EXISTEN, así que en cuanto este deja de existir, deja de restarse.
     const { error } = await supabase.from('envelopes').delete().eq('id', id).eq('profile_id', user.id);
@@ -148,7 +148,7 @@ export async function deleteEnvelope(id: string): Promise<{ error?: string }> {
     return {};
 }
 
-// Crea (si no existe) o suma al apartado ligado a un presupuesto — usado
+// Crea (si no existe) o suma al apartado ligado a un presupuesto - usado
 // desde el botón "Apartar" de cada tarjeta en Presupuestos.
 export async function fundBudgetEnvelope(
     budgetId: string,
@@ -176,7 +176,7 @@ export async function fundBudgetEnvelope(
         .maybeSingle();
 
     // Si ya existe el apartado, la cuenta queda fija a la que se usó la
-    // primera vez — no se puede "mezclar" plata apartada de dos cuentas
+    // primera vez - no se puede "mezclar" plata apartada de dos cuentas
     // distintas bajo el mismo apartado.
     const targetAccountId = existing ? existing.account_id : accountId;
     if (!targetAccountId) return { error: 'Elige una cuenta.' };

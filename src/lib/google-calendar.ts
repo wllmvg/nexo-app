@@ -1,4 +1,4 @@
-// Integración con Google Calendar vía REST directo (fetch) — la librería
+// Integración con Google Calendar vía REST directo (fetch) - la librería
 // oficial `googleapis` es un cliente completo de docenas de APIs de Google;
 // acá solo se necesitan 3 endpoints (token, calendars, events), así que
 // pedirlos a mano es menos código y menos dependencia que instalarla entera.
@@ -8,11 +8,11 @@ export const NEXO_CALENDAR_NAME = 'Nexo - Pagos';
 
 function requireEnv(name: string): string {
     const value = process.env[name];
-    if (!value) throw new Error(`Falta configurar ${name} — ver .env.local.example.`);
+    if (!value) throw new Error(`Falta configurar ${name} - ver .env.local.example.`);
     return value;
 }
 
-// scope acotado a "eventos" y a calendarios que la app misma crea — nunca
+// scope acotado a "eventos" y a calendarios que la app misma crea - nunca
 // pide acceso a los demás calendarios de la persona.
 export function googleAuthUrl(redirectUri: string, state: string): string {
     const params = new URLSearchParams({
@@ -22,7 +22,7 @@ export function googleAuthUrl(redirectUri: string, state: string): string {
         scope: 'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.app.created',
         access_type: 'offline',
         // Sin esto, Google solo manda refresh_token la PRIMERA vez que alguien
-        // autoriza la app — si se desconecta y vuelve a conectar, no llegaría
+        // autoriza la app - si se desconecta y vuelve a conectar, no llegaría
         // uno nuevo.
         prompt: 'consent',
         state,
@@ -47,7 +47,7 @@ export async function exchangeCodeForRefreshToken(code: string, redirectUri: str
     return data.refresh_token ?? null;
 }
 
-// El access token dura ~1h — se pide uno nuevo cada vez que hace falta en
+// El access token dura ~1h - se pide uno nuevo cada vez que hace falta en
 // vez de guardarlo con su expiración; para "agregar un evento" ocasional no
 // vale la pena la complejidad extra de cachearlo.
 async function getAccessToken(refreshToken: string): Promise<string | null> {
@@ -93,7 +93,7 @@ export async function createGoogleCalendarEvent(params: {
     monthly: boolean;
 }): Promise<{ calendarId: string } | { error: string }> {
     const accessToken = await getAccessToken(params.refreshToken);
-    if (!accessToken) return { error: 'No se pudo conectar con Google — vuelve a vincular tu cuenta en Configuración.' };
+    if (!accessToken) return { error: 'No se pudo conectar con Google - vuelve a vincular tu cuenta en Configuración.' };
 
     const calendarId = await findOrCreateCalendar(accessToken, params.existingCalendarId);
     if (!calendarId) return { error: `No se pudo crear el calendario "${NEXO_CALENDAR_NAME}".` };

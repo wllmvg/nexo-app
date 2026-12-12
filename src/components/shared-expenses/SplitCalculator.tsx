@@ -24,7 +24,7 @@ export function SplitCalculator({
 }) {
     const fmt = (n: number) => formatCurrency(n, profile);
     const totalIncome = myMonthlyIncome + partnerMonthlyIncome;
-    // Si nadie tiene ingresos configurados, cae a 50/50 por defecto — no hay
+    // Si nadie tiene ingresos configurados, cae a 50/50 por defecto - no hay
     // con qué calcular proporción.
     const autoPctMine = totalIncome > 0 ? (myMonthlyIncome / totalIncome) * 100 : 50;
 
@@ -57,7 +57,7 @@ export function SplitCalculator({
         if (res.error) {
             setError(res.error);
         } else {
-            setSuccess(`Listo — se registró tu parte (${fmt(myShare)}) en tu cuenta.`);
+            setSuccess(`Listo - se registró tu parte (${fmt(myShare)}) en tu cuenta.`);
             setAmount('');
             setDescription('');
             setHow('sueldo');

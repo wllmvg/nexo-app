@@ -36,7 +36,7 @@ export default async function DashboardPage() {
   const wallets = accounts.filter((a) => a.type !== 'credito');
   const envelopesTotal = envelopes.reduce((s, e) => s + Number(e.balance), 0);
   const tienesRaw = accounts.filter((a) => a.balance > 0).reduce((s, a) => s + a.balance, 0);
-  // "Tienes" es lo disponible de verdad — se le resta lo que ya está
+  // "Tienes" es lo disponible de verdad - se le resta lo que ya está
   // apartado (ahorro o presupuestos), aunque ese dinero siga físicamente en
   // la cuenta. Nunca debería dar negativo si todo se apartó respetando el
   // disponible de cada cuenta, pero se protege con Math.max por si acaso.

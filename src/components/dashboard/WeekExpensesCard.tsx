@@ -7,7 +7,7 @@ import type { DayExpense } from '@/lib/data/dashboard';
 
 // Tooltip que sigue el mouse, igual criterio que el prototipo (un solo nodo
 // flotante reutilizado por barra, position:fixed, en vez de un tooltip por
-// barra) — evita re-crear el popover 7 veces por render.
+// barra) - evita re-crear el popover 7 veces por render.
 export function WeekExpensesCard({ data, profile }: { data: DayExpense[]; profile: Pick<Profile, 'currency_symbol' | 'currency_decimals'> }) {
     const fmt = (n: number) => formatCurrency(n, profile);
     const [hover, setHover] = useState<{ x: number; y: number; day: DayExpense } | null>(null);
@@ -47,7 +47,7 @@ export function WeekExpensesCard({ data, profile }: { data: DayExpense[]; profil
                     {hover.day.top.length > 0 && (
                         <div className="mt-1.5 border-t border-border pt-1.5">
                             {hover.day.top.map((t, i) => (
-                                <div key={i} className="text-xs text-text-soft">{t.label} — {fmt(-t.amount)}</div>
+                                <div key={i} className="text-xs text-text-soft">{t.label} - {fmt(-t.amount)}</div>
                             ))}
                             {hover.day.moreCount > 0 && (
                                 <div className="mt-0.5 text-[11px] italic text-text-soft opacity-75">Entre otros…</div>

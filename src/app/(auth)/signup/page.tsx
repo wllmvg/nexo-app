@@ -67,7 +67,7 @@ export default function SignupPage() {
               <label className="mb-1 block text-xs font-semibold text-text-soft">Código de invitación</label>
               <input name="inviteCode" type="text" required maxLength={6} placeholder="Ej: A3F9K2"
                 className="input uppercase tracking-widest" />
-              <p className="mt-1 text-xs text-text-soft">Se lo pides a tu pareja — lo encuentra en Configuración una vez tenga su cuenta creada.</p>
+              <p className="mt-1 text-xs text-text-soft">Se lo pides a tu pareja - lo encuentra en Configuración una vez tenga su cuenta creada.</p>
             </div>
           )}
           <div>

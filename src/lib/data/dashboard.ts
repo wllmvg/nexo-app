@@ -5,9 +5,9 @@ import { getBudgetsWithSpent } from '@/lib/data/budgets';
 import { TRANSFER_CATEGORY } from '@/lib/categories';
 
 // Primer y último día del mes (offset=0 → mes actual), como límites reales
-// de fecha — más confiable que comparar strings "YYYY-MM-DD" a mano.
+// de fecha - más confiable que comparar strings "YYYY-MM-DD" a mano.
 // Nota: usa la hora del SERVIDOR (Vercel corre en UTC). El prototipo original
-// tuvo un bug real por esta mezcla de zonas horarias — para "hoy" visible al
+// tuvo un bug real por esta mezcla de zonas horarias - para "hoy" visible al
 // usuario (vencimientos) conviene calcularlo en el cliente o pasar la zona
 // horaria del usuario explícitamente, no asumir la del server.
 function monthRange(offset = 0) {
@@ -17,7 +17,7 @@ function monthRange(offset = 0) {
   return { start: start.toISOString().slice(0, 10), end: end.toISOString().slice(0, 10) };
 }
 
-// getAccounts y getBudgetsWithSpent viven en sus propios archivos — se
+// getAccounts y getBudgetsWithSpent viven en sus propios archivos - se
 // reexportan aquí solo para no romper nada que ya las importara desde
 // dashboard.ts.
 export { getAccounts, getBudgetsWithSpent };
@@ -64,7 +64,7 @@ const DOW_FULL = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes
 const MONTH_SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 // Gasto total por día de los últimos 7 días (hoy incluido), del más viejo al
-// más nuevo, con el top 3 de esa fecha — para la barra "Últimos 7 días" del
+// más nuevo, con el top 3 de esa fecha - para la barra "Últimos 7 días" del
 // dashboard y el tooltip que aparece al pasar el mouse sobre cada barra.
 export async function getWeekExpenses(profileId: string): Promise<DayExpense[]> {
   const supabase = createClient();

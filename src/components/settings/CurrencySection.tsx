@@ -60,7 +60,7 @@ export function CurrencySection({ profile }: { profile: Profile }) {
                 <div>
                     <div className="text-sm font-semibold">Mostrar decimales</div>
                     <div className="text-xs text-text-soft">
-                        Ej: {formatCurrency(50000, { currency_symbol: symbol, currency_decimals: decimals })} —{' '}
+                        Ej: {formatCurrency(50000, { currency_symbol: symbol, currency_decimals: decimals })} -{' '}
                         {decimals > 0 ? 'con decimales' : 'sin decimales'}
                     </div>
                 </div>

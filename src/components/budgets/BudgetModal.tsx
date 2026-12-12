@@ -32,7 +32,7 @@ export function BudgetModal({ budget, onClose }: { budget: Budget | null; onClos
     const [subcategory, setSubcategory] = useState(budget?.subcategory ?? '');
 
     // Si cambia la categoría, la subcategoría anterior puede no existir en la
-    // nueva lista — se resetea a "toda la categoría" en vez de dejar un valor
+    // nueva lista - se resetea a "toda la categoría" en vez de dejar un valor
     // inválido seleccionado.
     useEffect(() => {
         if (subcategory && !subcatOptions.includes(subcategory)) setSubcategory('');
@@ -96,7 +96,7 @@ export function BudgetModal({ budget, onClose }: { budget: Budget | null; onClos
                             ))}
                         </select>
                         <p className="mt-1 text-[11px] text-text-soft">
-                            Si eliges una subcategoría, solo se cuentan los gastos marcados con exactamente esa subcategoría — así
+                            Si eliges una subcategoría, solo se cuentan los gastos marcados con exactamente esa subcategoría - así
                             puedes tener un presupuesto de Transporte solo para bus, sin que un taxi ocasional se mezcle ahí.
                         </p>
                     </div>

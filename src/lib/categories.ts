@@ -1,4 +1,4 @@
-// Taxonomía de categorías — portada del prototipo. Separada en gasto/ingreso
+// Taxonomía de categorías - portada del prototipo. Separada en gasto/ingreso
 // a propósito: no tiene sentido categorizar un ingreso como "Comida", ni
 // presupuestar un ingreso.
 export const EXPENSE_CATEGORIES: Record<string, string[]> = {
@@ -27,11 +27,11 @@ export function categoriesForType(type: 'gasto' | 'ingreso'): Record<string, str
 }
 
 // Categoría reservada para las dos patas (gasto+ingreso) que genera una
-// transferencia entre cuentas propias — a propósito NO vive en
+// transferencia entre cuentas propias - a propósito NO vive en
 // EXPENSE_CATEGORIES/INCOME_CATEGORIES (no debe poder elegirse a mano en un
 // movimiento normal ni aparecer como opción de presupuesto). Se usa también
 // para excluir transferencias de los totales de ingresos/gastos del período
-// (dashboard, reportes, tendencias) — mover plata entre tus cuentas no es ni
+// (dashboard, reportes, tendencias) - mover plata entre tus cuentas no es ni
 // ingreso ni gasto real.
 export const TRANSFER_CATEGORY = 'Transferencia';
 
@@ -41,5 +41,5 @@ export const ACCOUNT_COLORS = [
 ];
 
 // Paleta corta de emojis para ícono de cuenta (equivalente simplificado del
-// selector del prototipo — sin popover flotante, directo en el modal).
+// selector del prototipo - sin popover flotante, directo en el modal).
 export const ACCOUNT_ICONS = ['💵', '🏦', '💳', '💰', '🪙', '🏧', '💼', '🐷', '🏠', '🚗', '✈️', '🎓'];

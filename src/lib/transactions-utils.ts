@@ -1,7 +1,7 @@
-// Utilidades PURAS (sin tocar Supabase ni next/headers) sobre transacciones —
+// Utilidades PURAS (sin tocar Supabase ni next/headers) sobre transacciones -
 // separadas a propósito de lib/data/transactions.ts, que sí es server-only.
 // Si un Client Component necesita filtrar/agrupar transacciones, importa de
-// AQUÍ, nunca del archivo de datos — si no, Next intenta meter código de
+// AQUÍ, nunca del archivo de datos - si no, Next intenta meter código de
 // servidor (next/headers) en el bundle del navegador y el build revienta.
 import type { Transaction } from '@/lib/database.types';
 

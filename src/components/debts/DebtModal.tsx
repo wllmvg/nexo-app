@@ -89,7 +89,7 @@ export function DebtModal({
 
                 {hasPaid && (
                     <div className="rounded-sm border border-dashed border-border bg-surface-alt p-3 text-xs text-text-soft">
-                        Ya pagaste {paid.length} {paid.length === 1 ? 'cuota' : 'cuotas'} por {fmt(paidSum)} — esas quedan
+                        Ya pagaste {paid.length} {paid.length === 1 ? 'cuota' : 'cuotas'} por {fmt(paidSum)} - esas quedan
                         exactamente como están, no se modifican. Lo que cambies aquí abajo solo regenera las cuotas que faltan.
                     </div>
                 )}

@@ -27,7 +27,7 @@ export async function createBudget(_prevState: ActionState, formData: FormData):
         return { error: 'Ponle un nombre, elige una categoría y un límite mayor a cero.' };
     }
 
-    // Ya NO se hace upsert por categoría — ahora puede haber varios
+    // Ya NO se hace upsert por categoría - ahora puede haber varios
     // presupuestos bajo la misma categoría, cada uno con su propia
     // subcategoría (o sin ninguna, para cubrir toda la categoría).
     const { error } = await supabase

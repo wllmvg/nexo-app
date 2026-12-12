@@ -25,7 +25,7 @@ export function GoogleCalendarSection({ connected }: { connected: boolean }) {
             {connected ? (
                 <div>
                     <p className="mb-3 text-sm text-text-soft">
-                        Conectado — lo que agregues desde Pagos recurrentes o Deudas cae en tu calendario &quot;{NEXO_CALENDAR_NAME}&quot;.
+                        Conectado - lo que agregues desde Pagos recurrentes o Deudas cae en tu calendario &quot;{NEXO_CALENDAR_NAME}&quot;.
                     </p>
                     <button
                         type="button"
@@ -39,7 +39,7 @@ export function GoogleCalendarSection({ connected }: { connected: boolean }) {
                 <div>
                     <p className="mb-3 text-sm text-text-soft">
                         Conecta tu cuenta para poder agregar, de forma voluntaria, tus pagos recurrentes y deudas a un calendario
-                        propio &quot;{NEXO_CALENDAR_NAME}&quot; — no descarga ningún archivo, se crea el evento directo en tu cuenta de Google.
+                        propio &quot;{NEXO_CALENDAR_NAME}&quot; - no descarga ningún archivo, se crea el evento directo en tu cuenta de Google.
                     </p>
                     <a href="/api/google/connect" className="inline-block btn-primary px-4 py-2.5 text-sm">
                         Conectar Google Calendar

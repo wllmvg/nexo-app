@@ -40,7 +40,7 @@ export function FundBudgetModal({
         <Modal onClose={onClose}>
             <h2 className="mb-2 font-display text-lg font-semibold">Separar dinero para {budgetName}</h2>
             <p className="mb-4 text-sm text-text-soft">
-                Ese dinero deja de contar en &quot;Tienes&quot; — queda reservado para gastos de este presupuesto. Cuando
+                Ese dinero deja de contar en &quot;Tienes&quot; - queda reservado para gastos de este presupuesto. Cuando
                 registres un gasto y elijas que sale de aquí, se descuenta de lo separado, no de &quot;Tienes&quot; otra vez.
             </p>
 

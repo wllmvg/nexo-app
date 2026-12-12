@@ -31,7 +31,7 @@ function revalidateTxPaths() {
 }
 
 // Un apartado solo puede usarse para pagar algo de la MISMA cuenta de la que
-// salió el dinero al apartarlo — si no, "Tienes" quedaría descuadrado.
+// salió el dinero al apartarlo - si no, "Tienes" quedaría descuadrado.
 async function validateEnvelope(envelopeId: string, accountId: string, profileId: string): Promise<string | null> {
     const supabase = createClient();
     const { data: envelope } = await supabase
@@ -59,7 +59,7 @@ export async function createTransaction(_prevState: ActionState, formData: FormD
     const time = String(formData.get('time') ?? '00:00');
     const description = String(formData.get('description') ?? '').trim();
     const tags = tagsFrom(formData);
-    // Solo los gastos pueden salir de un apartado — un ingreso no "gasta" nada.
+    // Solo los gastos pueden salir de un apartado - un ingreso no "gasta" nada.
     const envelopeId = type === 'gasto' ? (String(formData.get('envelopeId') ?? '').trim() || null) : null;
 
     if (!accountId || !category || amountRaw <= 0 || !date) {
@@ -70,9 +70,9 @@ export async function createTransaction(_prevState: ActionState, formData: FormD
         if (envelopeError) return { error: envelopeError };
     }
 
-    // El monto se guarda con signo: negativo=gasto, positivo=ingreso — igual
+    // El monto se guarda con signo: negativo=gasto, positivo=ingreso - igual
     // convención que el prototipo. El saldo de la cuenta se actualiza SOLO por
-    // el trigger de Postgres (apply_transaction_balance) — y si va ligado a un
+    // el trigger de Postgres (apply_transaction_balance) - y si va ligado a un
     // apartado, ese trigger de apartados (apply_envelope_balance) lo descuenta
     // de ahí también, no acá.
     const amount = type === 'gasto' ? -Math.abs(amountRaw) : Math.abs(amountRaw);
@@ -124,7 +124,7 @@ export async function updateTransaction(_prevState: ActionState, formData: FormD
     const amount = type === 'gasto' ? -Math.abs(amountRaw) : Math.abs(amountRaw);
 
     // Si cambia de cuenta, de monto o de apartado, los triggers de UPDATE en
-    // Postgres revierten el efecto viejo y aplican el nuevo — no hay que hacer
+    // Postgres revierten el efecto viejo y aplican el nuevo - no hay que hacer
     // nada especial acá, un solo UPDATE basta.
     const { error } = await supabase
         .from('transactions')
@@ -148,12 +148,12 @@ export async function updateTransaction(_prevState: ActionState, formData: FormD
     return null;
 }
 
-// Mover plata entre dos cuentas propias — dos transacciones (gasto en el
+// Mover plata entre dos cuentas propias - dos transacciones (gasto en el
 // origen, ingreso en el destino) para que apply_transaction_balance() ajuste
 // ambos saldos sola, igual que cualquier otro movimiento. Categoría
 // TRANSFER_CATEGORY marca ambas patas para poder excluirlas de los totales
 // de ingresos/gastos del período (ver getMonthTotals, getReportData,
-// getTrendsData) — mover plata entre tus propias cuentas no es ni ingreso ni
+// getTrendsData) - mover plata entre tus propias cuentas no es ni ingreso ni
 // gasto real, y contarlo como ambos infla las dos cifras sin motivo.
 export async function transferBetweenAccounts(_prevState: ActionState, formData: FormData): Promise<ActionState> {
     const supabase = createClient();

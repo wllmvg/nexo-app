@@ -37,7 +37,7 @@ export function TransactionsClient({
     const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
     const fmt = (n: number) => formatCurrency(n, profile);
-    const accountName = (id: string) => accounts.find((a) => a.id === id)?.name ?? '—';
+    const accountName = (id: string) => accounts.find((a) => a.id === id)?.name ?? '-';
 
     const filtered = useMemo(() => {
         return transactions.filter((t) => {
@@ -61,7 +61,7 @@ export function TransactionsClient({
         let el = document.getElementById(`tx-day-${iso}`);
         if (!el) {
             // Si ese día exacto no tiene movimientos, salta al grupo visible más
-            // cercano hacia atrás — mismo comportamiento que el prototipo.
+            // cercano hacia atrás - mismo comportamiento que el prototipo.
             const groupEls = Array.from(document.querySelectorAll<HTMLElement>('[data-tx-day]'));
             el = groupEls.find((g) => (g.dataset.txDay as string) <= iso) ?? groupEls[groupEls.length - 1] ?? null;
         }

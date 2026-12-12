@@ -22,7 +22,7 @@ export function DangerZoneSection() {
             <h3 className="mb-3 font-display text-base font-semibold text-negative">Empezar de cero</h3>
             <p className="mb-3 text-sm text-text-soft">
                 Borra cuentas, transacciones, presupuestos, ahorros, deudas, préstamos, pagos recurrentes individuales y
-                fuentes de ingreso — todo tu historial financiero. No toca el vínculo con tu pareja ni las Metas compartidas.
+                fuentes de ingreso - todo tu historial financiero. No toca el vínculo con tu pareja ni las Metas compartidas.
                 Esta acción no se puede deshacer.
             </p>
             <button

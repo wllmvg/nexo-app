@@ -5,7 +5,7 @@ import { fundEnvelope, withdrawFromEnvelope } from '@/lib/actions/envelopes';
 import type { Envelope } from '@/lib/database.types';
 import { Modal } from '@/components/shared/Modal';
 
-// Reutilizable para cualquier apartado (ahorro o presupuesto) — agregar
+// Reutilizable para cualquier apartado (ahorro o presupuesto) - agregar
 // dinero o devolverlo a "Tienes", en un solo modal.
 export function EnvelopeMovementModal({
     envelope,

@@ -3,7 +3,7 @@ import { cookies } from 'next/headers';
 import type { Database } from '@/lib/database.types';
 
 // Usar en Server Components, Server Actions y Route Handlers. Lee/escribe la
-// sesión desde las cookies de la petición — así RLS en Supabase sabe quién
+// sesión desde las cookies de la petición - así RLS en Supabase sabe quién
 // es auth.uid() sin que el cliente tenga que mandar el token a mano.
 export function createClient() {
   const cookieStore = cookies();

@@ -5,7 +5,7 @@ export type MonthSavings = {
     income: number;
     expenses: number;
     net: number;
-    savingsRate: number; // %, redondeado — 0 si no hubo ingresos ese mes
+    savingsRate: number; // %, redondeado - 0 si no hubo ingresos ese mes
 };
 
 function monthRangeFor(monthStr: string) {
@@ -20,7 +20,7 @@ function monthOffset(monthsAgo: number): string {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
-// Últimos 6 meses, más viejo primero — así el último elemento del arreglo
+// Últimos 6 meses, más viejo primero - así el último elemento del arreglo
 // es siempre "el mes actual" (útil para mostrarlo destacado en la vista).
 export async function getSavingsData(profileId: string): Promise<MonthSavings[]> {
     const supabase = createClient();

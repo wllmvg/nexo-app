@@ -189,7 +189,7 @@ export function ReminderModal({
                         ))}
                     </select>
                     <p className="mt-1 text-[11px] text-text-soft">
-                        Solo puedes elegir cuentas tuyas — al momento de pagar, quien lo pague elige desde su propia cuenta.
+                        Solo puedes elegir cuentas tuyas - al momento de pagar, quien lo pague elige desde su propia cuenta.
                     </p>
                 </div>
 

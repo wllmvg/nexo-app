@@ -3,7 +3,7 @@ import { Plus_Jakarta_Sans, Inter } from 'next/font/google';
 import './globals.css';
 
 // Plus Jakarta Sans para títulos, Inter para texto y cifras (con números
-// tabulares, ver .font-mono en globals.css). next/font las autohospeda — no
+// tabulares, ver .font-mono en globals.css). next/font las autohospeda - no
 // dependemos de Google Fonts en producción.
 const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakarta', weight: ['600', '700', '800'] });
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', weight: ['400', '500', '600', '700'] });

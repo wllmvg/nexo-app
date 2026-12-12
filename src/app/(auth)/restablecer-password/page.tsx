@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase/client';
 import { NexoMarkIcon } from '@/components/icons';
 
 // El link del correo trae el token de recuperación en el fragmento de la URL
-// (#access_token=...&type=recovery) — nunca llega al servidor, así que la
+// (#access_token=...&type=recovery) - nunca llega al servidor, así que la
 // sesión de recuperación solo existe en el cliente. Por eso este formulario
 // llama a supabase.auth.updateUser() directo con el cliente de navegador, en
 // vez de pasar por un Server Action como el resto del app.

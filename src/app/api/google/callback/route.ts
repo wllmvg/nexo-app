@@ -9,7 +9,7 @@ export async function GET(request: NextRequest) {
     const code = url.searchParams.get('code');
     if (!code) return NextResponse.redirect(`${origin}/configuracion?google=error`);
 
-    // Ver comentario en /api/google/connect — sin esto, el callback aceptaría
+    // Ver comentario en /api/google/connect - sin esto, el callback aceptaría
     // el "code" de la cuenta de Google de cualquiera, no solo la que esta
     // misma persona acaba de autorizar.
     const expectedState = request.cookies.get('google_oauth_state')?.value;
@@ -25,9 +25,9 @@ export async function GET(request: NextRequest) {
     const refreshToken = await exchangeCodeForRefreshToken(code, `${origin}/api/google/callback`);
     if (!refreshToken) return NextResponse.redirect(`${origin}/configuracion?google=error`);
 
-    // google_calendar_id se deja en null a propósito — se crea (o se
+    // google_calendar_id se deja en null a propósito - se crea (o se
     // encuentra) la primera vez que se agrega un evento de verdad, no acá.
-    // El refresh token se cifra antes de guardarlo — RLS ya evita que otro
+    // El refresh token se cifra antes de guardarlo - RLS ya evita que otro
     // usuario lo lea vía la app, esto protege además contra un leak directo
     // de la base de datos (ver lib/crypto.ts).
     const { error } = await supabase
