@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { logOut } from '@/lib/actions/auth';
 import { BellIcon, XIcon, AlertTriangleIcon, AlertCircleIcon, EmojiOrIcon, AVATAR_ICON_MAP } from '@/components/icons';
 import type { Notification } from '@/lib/data/notifications';
+import { ColorModeButton } from './ColorModeButton';
 
 const NOTIF_ICONS = { alert: AlertTriangleIcon, warning: AlertCircleIcon, bell: BellIcon };
 
@@ -37,6 +38,8 @@ export function Topbar({
 
   return (
     <div className="mb-4 flex items-center justify-end gap-2.5">
+      <ColorModeButton />
+
       {/* Campana de notificaciones */}
       <div className="relative z-50">
         <button

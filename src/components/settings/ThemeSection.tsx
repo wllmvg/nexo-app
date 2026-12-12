@@ -1,39 +1,26 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { setColorMode, useColorMode } from '@/lib/color-mode';
 import { useRouter } from 'next/navigation';
 import { updateTheme } from '@/lib/actions/settings';
 import { THEMES } from '@/lib/themes';
 import { SunIcon, MoonIcon } from '@/components/icons';
 import type { Profile, Theme } from '@/lib/database.types';
 
-type ColorMode = 'light' | 'dark';
-
-// El modo (claro/oscuro) es una preferencia de este dispositivo, no del
-// perfil — vive en localStorage, no en la base de datos. El script inline en
-// layout.tsx ya la aplicó (o siguió el sistema) antes del primer paint;
-// este botón solo la sobreescribe a mano y la deja fija hasta que se vuelva
-// a tocar.
+// Mismo interruptor que la barra superior (ver lib/color-mode.ts): comparten
+// estado, así que cambiar uno actualiza el otro.
 function ColorModeToggle() {
-    const [mode, setMode] = useState<ColorMode | null>(null);
-
-    useEffect(() => {
-        setMode((document.documentElement.getAttribute('data-mode') as ColorMode | null) ?? 'light');
-    }, []);
-
-    function toggle() {
-        const next: ColorMode = mode === 'dark' ? 'light' : 'dark';
-        setMode(next);
-        localStorage.setItem('colorScheme', next);
-        document.documentElement.setAttribute('data-mode', next);
-    }
-
+    const mode = useColorMode();
     if (!mode) return null;
 
     return (
         <button
             type="button"
-            onClick={toggle}
+            onClick={(e) => {
+                const r = e.currentTarget.getBoundingClientRect();
+                setColorMode(mode === 'dark' ? 'light' : 'dark', { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+            }}
             className="mb-4 flex items-center gap-2 rounded-sm border border-border bg-surface-alt px-3 py-2 text-xs font-semibold"
         >
             {mode === 'dark' ? <MoonIcon className="h-4 w-4" /> : <SunIcon className="h-4 w-4" />}

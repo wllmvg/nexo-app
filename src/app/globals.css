@@ -391,6 +391,14 @@ html[data-mode='dark'] [data-theme='aurora'] {
   .dash-w { grid-column: span var(--span); }
 }
 
+/* Cambio claro/oscuro: lo anima setColorMode (círculo que crece); el
+   crossfade por defecto del navegador se apaga para que no se mezcle. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 /* ============ MOVIMIENTO BASE ============ */
 /* Una sola regla en vez de "transition-*" repetido a mano en cada botón/link
    del aplicativo — cualquier hover/focus/disabled ya anima solo. Los modales
