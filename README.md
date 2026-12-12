@@ -4,91 +4,136 @@
 
 <h1>Nexo</h1>
 
-**Tus finanzas y las de tu pareja, claras y en un solo lugar.**
+**Para saber cuánta plata tienes de verdad, solo o en pareja.**
 
-[![versión 0.1](https://img.shields.io/badge/versión-0.1-2f6feb?style=flat-square)](package.json)
-[![Next.js 14](https://img.shields.io/badge/Next.js-14-111111?style=flat-square)](https://nextjs.org)
-[![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-2f8a5c?style=flat-square)](https://supabase.com)
-[![Funciona con Alexa](https://img.shields.io/badge/funciona%20con-Alexa-00a8e1?style=flat-square)](#funciona-con-alexa)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?style=flat-square)](tsconfig.json)
-[![PC y móvil](https://img.shields.io/badge/PC%20y%20móvil-adaptable-14c99a?style=flat-square)](#en-el-celular)
+[![Funciona con Alexa](https://img.shields.io/badge/funciona%20con-Alexa-00a8e1?style=flat-square)](#también-le-puedes-hablar-a-alexa)
+[![PC y celular](https://img.shields.io/badge/PC%20y%20celular-en%20el%20navegador-14c99a?style=flat-square)](#en-el-celular)
 
-**[Instalar](#instalación)** · **[En acción](#en-acción)** · **[Funciones](#funciones)** · **[Alexa](#funciona-con-alexa)** · **[En el celular](#en-el-celular)** · **[Privacidad](#privacidad)**
+**[Para qué sirve](#para-qué-sirve)** · **[Un mes con Nexo](#un-mes-con-nexo)** · **[Qué trae](#qué-trae)** · **[En pareja](#en-pareja)** · **[Alexa](#también-le-puedes-hablar-a-alexa)** · **[Preguntas](#preguntas-frecuentes)**
 
 <img src="docs/media/recorrido.gif" alt="Recorrido por Nexo: inicio, presupuestos, ahorro, deudas, reportes y tendencias" width="900">
 
 </div>
 
-Nexo es una aplicación web para llevar las finanzas personales y, si quieres, las de pareja. Cada persona tiene sus cuentas privadas y comparten solo lo que deciden: metas, gastos y algunos pagos. Responde la pregunta de todos los días: **cuánta plata tienes de verdad**, descontando lo que ya ahorraste o separaste. Y **funciona con Alexa**: puedes registrar un gasto o preguntar tus saldos hablando.
+Nexo es una app para llevar tus cuentas desde el computador o el celular. Anotas lo que entra y lo que sale, y ella te dice cuánto puedes gastar, qué debes y qué pagos se vienen.
 
-> **Estado:** versión temprana (0.x). Los pantallazos usan datos de ejemplo.
+Si tienes pareja, pueden vincularse. Cada quien sigue manejando lo suyo y comparten solo lo que de verdad es de los dos.
+
+> Está en una versión temprana (0.x). Las imágenes usan datos de ejemplo.
 
 ---
 
-## En acción
+## Para qué sirve
 
-<table>
-  <tr>
-    <td width="33%" align="center"><img src="docs/media/registrar.gif" alt="Registrar un gasto desde el celular" width="260"><br><b>Registrar en segundos.</b> El botón "+" está en todas las pantallas.</td>
-    <td width="67%">
-      <img src="docs/media/compartidos.gif" alt="Dividir una compra entre la pareja"><br>
-      <b>Dividir una compra.</b> Escribe cuánto costó y ves al instante cuánto pone cada uno.<br><br>
-      <img src="docs/media/tendencias.gif" alt="Comparar los gastos mes a mes"><br>
-      <b>Comparar meses.</b> Toca un mes y mira en qué subió o bajó el gasto.
-    </td>
-  </tr>
-</table>
+Abres la app del banco, ves que hay plata y gastas. Después te acuerdas de que de ahí salía el arriendo. Nexo está pensada para eso.
 
-## Funciones
+| Si te pasa esto | Con Nexo |
+|---|---|
+| Cobras y a los pocos días no sabes en qué se fue. | Anotas cada gasto y ves el mes por categorías. |
+| Ves saldo en la cuenta, pero parte ya tiene dueño. | La separas, y **Tienes** muestra solo lo que queda libre. |
+| Te acuerdas del recibo cuando llega el recargo. | La campana te avisa antes de que venza. |
+| Compraste a cuotas y ya perdiste la cuenta. | Ves cuáles pagaste, cuáles faltan y cuándo toca la próxima. |
+| Prestaste plata y no recuerdas cuánto te han devuelto. | Cada abono queda anotado. |
+| Dividir el mercado termina en cuentas en una servilleta. | La app calcula cuánto pone cada uno. |
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/media/presupuestos.png" alt="Presupuestos por categoría en forma de sobres"></td>
-    <td width="50%"><img src="docs/media/ahorro.png" alt="Ahorro en frascos con el total guardado"></td>
-  </tr>
-  <tr>
-    <td><b>Presupuestos como sobres.</b> Ves cuánto te queda en cada uno y puedes separar la plata para que no se gaste en otra cosa.</td>
-    <td><b>Ahorro en frascos.</b> Guarda lo que te sobra sin moverlo de tus cuentas y mira cuánto guardaste cada mes.</td>
-  </tr>
-  <tr>
-    <td><img src="docs/media/reportes.png" alt="Reporte del mes con gasto por categoría y por cuenta"></td>
-    <td><img src="docs/media/deudas.png" alt="Deudas con calendario y cuotas"></td>
-  </tr>
-  <tr>
-    <td><b>Reportes del mes.</b> Cuánto entró, cuánto salió y en qué.</td>
-    <td><b>Deudas y pagos recurrentes.</b> Cuotas en un calendario y avisos antes de cada vencimiento.</td>
-  </tr>
-  <tr>
-    <td><img src="docs/media/inicio.png" alt="Inicio con balance neto, lo que tienes y lo que debes"></td>
-    <td><img src="docs/media/guia.png" alt="Guía de uso dentro de la aplicación"></td>
-  </tr>
-  <tr>
-    <td><b>Inicio claro.</b> Balance, deudas, ahorro y cuentas de un vistazo.</td>
-    <td><b>Guía incluida.</b> Una página explica cada pantalla y qué significa cada número.</td>
-  </tr>
-</table>
+## Los números del inicio
 
-Y además:
+<img src="docs/media/inicio.png" alt="Inicio con balance neto, lo que tienes, lo que debes y tus cuentas">
 
-- **Cuentas y tarjetas:** débito, efectivo y crédito con cupo, corte, fecha de pago y cuotas.
-- **Préstamos:** lo que te deben, con abonos parciales.
-- **Metas en pareja:** cuánto ha aportado cada uno.
-- **Inicio a tu gusto:** mueve, agranda o quita bloques.
-- **Ajustes:** temas, tamaño de letra, mes que empieza el día que te pagan, categorías propias y PIN por dispositivo.
-- **Tus datos:** exporta a CSV o JSON, importa el extracto del banco o elimina la cuenta.
-- **Conexiones opcionales:** Google Calendar, Alexa y resumen semanal por correo.
+- **Tienes:** la plata de tus cuentas, menos lo que ahorraste o separaste.
+- **Debes:** lo que está en negativo, como el saldo usado de la tarjeta.
+- **Balance neto:** lo primero menos lo segundo.
+- **Ahorrado** y **Te deben:** lo que guardaste y lo que prestaste.
 
-## Funciona con Alexa
+Un ejemplo: tienes $ 1.000.000 en el banco y separas $ 300.000 para mercado. El banco sigue mostrando un millón, pero Nexo te dice que tienes $ 700.000.
 
-Di lo que gastaste mientras todavía te acuerdas. Con Alexa puedes:
+El inicio se puede acomodar: mueves los bloques, los agrandas o quitas los que no te interesan.
+
+## Un mes con Nexo
+
+**El día que te pagan.** Anotas el ingreso, separas lo del mercado y guardas algo en un frasco.
+
+**Cada vez que gastas.** Tocas el botón "+", pones el valor y la categoría, y listo.
+
+<div align="center">
+<img src="docs/media/registrar.gif" alt="Registrar un gasto desde el celular" width="280">
+</div>
+
+**Cuando vence un pago.** Lo marcas como pagado y el gasto queda registrado en la cuenta que elijas.
+
+**Al cerrar el mes.** Miras cuánto te quedó, en qué se fue y si gastaste más o menos que el mes anterior.
+
+<div align="center">
+<img src="docs/media/tendencias.gif" alt="Comparar los gastos mes a mes" width="800">
+</div>
+
+Si te pagan el 15, puedes hacer que tu mes empiece ese día.
+
+## Qué trae
+
+### Presupuestos
+
+<img src="docs/media/presupuestos.png" alt="Presupuestos por categoría en forma de sobres">
+
+Le pones un tope a cada categoría, por semana o por mes. Cada presupuesto es un sobre que muestra cuánto te queda y cambia de color cuando te acercas al límite. También puedes separar la plata para que no se te vaya en otra cosa.
+
+### Ahorro
+
+<img src="docs/media/ahorro.png" alt="Ahorro en frascos con el total guardado">
+
+Creas un frasco para el viaje, otro para imprevistos, los que quieras. La plata no sale de tu cuenta, solo deja de contar como disponible. Abajo ves cuánto te sobró cada mes.
+
+### Deudas y pagos que se repiten
+
+<img src="docs/media/deudas.png" alt="Deudas con calendario y cuotas">
+
+Las deudas van por cuotas, con su fecha en un calendario. El arriendo, los servicios y las suscripciones van aparte, como pagos recurrentes. Si quieres, los vencimientos también van a tu Google Calendar.
+
+### Reportes
+
+<img src="docs/media/reportes.png" alt="Reporte del mes con gasto por categoría y por cuenta">
+
+Cuánto entró, cuánto salió, en qué categorías y desde qué cuentas.
+
+### Y además
+
+- **Cuentas:** banco, efectivo, billeteras. Puedes pasar plata entre ellas sin que cuente como gasto.
+- **Tarjetas:** cupo, día de corte, fecha de pago y compras a cuotas.
+- **Préstamos:** quién te debe, cuánto y qué te ha abonado.
+- **A tu gusto:** temas de color, modo claro u oscuro, letra más grande y categorías propias.
+- **Privacidad en el celular:** puedes ocultar los montos o pedir un PIN al abrir.
+- **Tus datos:** los descargas cuando quieras, subes el extracto del banco en CSV o borras la cuenta.
+- **Guía incluida:** una página dentro de la app explica cada pantalla.
+
+<div align="center">
+<img src="docs/media/guia.png" alt="Guía de uso dentro de la aplicación" width="800">
+</div>
+
+## En pareja
+
+Uno le pasa su código al otro y quedan vinculados. Desde ahí aparecen dos secciones nuevas.
+
+**Gastos compartidos.** Escribes cuánto costó algo y eliges cómo repartirlo: según lo que gana cada uno, mitad y mitad o a tu manera. Cada quien anota su parte desde su propia cuenta.
+
+<div align="center">
+<img src="docs/media/compartidos.gif" alt="Dividir una compra entre la pareja" width="800">
+</div>
+
+**Metas.** Un apartamento, un carro, unas vacaciones. Los dos aportan y se ve cuánto lleva cada uno.
+
+¿Qué ve el otro? Las metas, los ingresos que usan para repartir y los pagos que marquen como "en pareja". Tus cuentas y tus movimientos, no.
+
+## También le puedes hablar a Alexa
+
+Sales de la tienda, llegas a la casa y se lo dices antes de que se te olvide.
 
 | | |
 |---|---|
-| **Registrar** | Un gasto, plata que te deben o un pago mensual. |
+| **Anotar** | Un gasto, plata que te deben o un pago mensual. |
 | **Preguntar** | Tus saldos, cuánto llevas gastado, qué te falta pagar y quién te debe. |
-| **Corregir** | Buscar y borrar un movimiento, o anotar que ya te pagaron un préstamo. |
+| **Corregir** | Borrar un movimiento o anotar que ya te pagaron. |
 
-Se activa en **Configuración > Conexiones**, donde generas una clave personal que puedes revocar cuando quieras. Las funciones que usa la voz vienen en [`supabase/schema.sql`](supabase/schema.sql); la skill de Alexa se configura aparte y no está en este repositorio.
+Se activa en **Configuración > Conexiones**. Ahí generas una clave personal y la puedes quitar cuando quieras. Ojo: quien tenga esa clave puede registrar cosas a tu nombre.
 
 ## En el celular
 
@@ -98,51 +143,21 @@ Se activa en **Configuración > Conexiones**, donde generas una clave personal q
 <img src="docs/media/movil-configuracion.png" alt="Configuración en el celular" width="260">
 </div>
 
-No hay que instalar nada: se usa en el navegador, con barra inferior y un botón para registrar un gasto desde cualquier pantalla.
+No hay que descargar nada de una tienda. Se abre en el navegador, con la barra abajo y el botón "+" siempre a mano.
 
-## Privacidad
+## Preguntas frecuentes
 
-- **Cada quien ve lo suyo.** Las reglas de la base de datos (Row Level Security) impiden que otra persona lea tus cuentas y movimientos.
-- **Compartido solo lo compartido:** metas, ingresos para el reparto y los pagos marcados "en pareja".
-- **Tu base de datos.** Nexo corre sobre tu propio proyecto de Supabase.
+**¿Se conecta con mi banco?**
+No. Los movimientos los anotas tú, o subes el extracto en un archivo CSV.
 
-## Instalación
+**¿Sirve si no tengo pareja?**
+Sí. Las secciones de pareja ni siquiera aparecen en el menú.
 
-Necesitas [Node.js](https://nodejs.org) 20 o superior y un proyecto de [Supabase](https://supabase.com).
+**¿Es obligatorio usar Alexa?**
+No, es un extra.
 
-1. Descarga el código e instala las dependencias.
+**¿Qué pasa si me desvinculo?**
+Dejan de compartir las metas y los gastos en pareja. Tus cuentas y movimientos siguen contigo.
 
-   ```bash
-   git clone https://github.com/wllmvg/nexo-app.git
-   cd nexo-app
-   npm install
-   ```
-
-2. En el SQL Editor de Supabase ejecuta [`supabase/schema.sql`](supabase/schema.sql) y después [`supabase/prefs.sql`](supabase/prefs.sql).
-
-3. Copia `.env.local.example` como `.env.local` y pon la URL y la clave `anon` de tu proyecto.
-
-4. Arranca la aplicación y abre `http://localhost:3000`.
-
-   ```bash
-   npm run dev
-   ```
-
-### Opcional
-
-| Función | Variables |
-|---|---|
-| Google Calendar | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `TOKEN_ENCRYPTION_KEY` |
-| Resumen semanal por correo ([Resend](https://resend.com) y cron de Vercel) | `CRON_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `EMAIL_FROM` |
-
-Cómo obtener cada una está explicado en [`.env.local.example`](.env.local.example).
-
-## Tecnología
-
-Next.js 14 (App Router y Server Actions), React 18, TypeScript, Tailwind CSS, Supabase (autenticación y Postgres) y Motion.
-
-```bash
-npm run typecheck
-npm run lint
-npm run build
-```
+**¿Puedo sacar mi información?**
+Sí, desde Configuración > Mis datos, en CSV o en una copia completa.
