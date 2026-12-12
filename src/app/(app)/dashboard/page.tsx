@@ -43,6 +43,8 @@ export default async function DashboardPage() {
   const totalSaved = envelopes.filter((e) => e.kind === 'ahorro').reduce((s, e) => s + Number(e.balance), 0);
   const teDeben = loans.filter((l) => l.status !== 'pagado').reduce((s, l) => s + Number(l.amount) - Number(l.paid_amount), 0);
   const fmt = (n: number) => formatCurrency(n, profile);
+  const cur = { currency_symbol: profile.currency_symbol, currency_decimals: profile.currency_decimals };
+  const money = (amount: number) => ({ amount, profile: cur });
 
   const goal = nearestGoal(goals);
   const goalTotal = goal ? goalBalance(goal.contributions) : 0;
@@ -66,11 +68,11 @@ export default async function DashboardPage() {
 
   // Cada bloque del inicio. DashboardGrid decide orden, ancho y cuáles se ven.
   const widgets: Record<string, ReactNode> = {
-    balance: <StatCard large title="Balance neto" value={fmt(tienes - debes)} tone={tienes - debes >= 0 ? 'positive' : 'negative'} sub="Lo que realmente te queda: lo que tienes menos lo que debes" />,
-    tienes: link('/cuentas', <StatCard title="Tienes" value={fmt(tienes)} tone="positive" />),
-    debes: link('/deudas', <StatCard title="Debes" value={fmt(debes)} tone="negative" />),
-    ahorrado: link('/ahorro', <StatCard title="Ahorrado" value={fmt(totalSaved)} tone="positive" maskable />),
-    tedeben: link('/prestamos', <StatCard title="Te deben" value={fmt(teDeben)} tone="positive" />),
+    balance: <StatCard large title="Balance neto" value={fmt(tienes - debes)} money={money(tienes - debes)} tone={tienes - debes >= 0 ? 'positive' : 'negative'} sub="Lo que realmente te queda: lo que tienes menos lo que debes" />,
+    tienes: link('/cuentas', <StatCard title="Tienes" value={fmt(tienes)} money={money(tienes)} tone="positive" />),
+    debes: link('/deudas', <StatCard title="Debes" value={fmt(debes)} money={money(debes)} tone="negative" />),
+    ahorrado: link('/ahorro', <StatCard title="Ahorrado" value={fmt(totalSaved)} money={money(totalSaved)} tone="positive" maskable />),
+    tedeben: link('/prestamos', <StatCard title="Te deben" value={fmt(teDeben)} money={money(teDeben)} tone="positive" />),
     mes: month('Este mes', thisMonth),
     mespasado: month('Mes pasado', lastMonth),
     cuentas: (

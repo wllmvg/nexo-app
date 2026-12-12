@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { motion, AnimatePresence, MotionConfig } from 'motion/react';
 import { PlusIcon, MinusIcon, XIcon, GripIcon } from '@/components/icons';
 
 type Item = { id: string; w: number }; // w = columnas de 12
@@ -20,6 +21,7 @@ export function DashboardGrid({
   const [items, setItems] = useState(() => valid(defaults));
   const [edit, setEdit] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [dragId, setDragId] = useState<string | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: string; kind: 'move' | 'size'; left: number } | null>(null);
 
@@ -48,6 +50,7 @@ export function DashboardGrid({
     e.currentTarget.setPointerCapture(e.pointerId);
     const card = (e.currentTarget.closest('[data-wid]') as HTMLElement).getBoundingClientRect();
     drag.current = { id, kind, left: card.left };
+    if (kind === 'move') setDragId(id);
   };
   const move = (e: React.PointerEvent<HTMLElement>) => {
     const d = drag.current;
@@ -67,7 +70,7 @@ export function DashboardGrid({
       return n;
     });
   };
-  const end = () => { drag.current = null; };
+  const end = () => { drag.current = null; setDragId(null); };
 
   const hidden = Object.keys(widgets).filter((id) => !items.some((i) => i.id === id));
   const btn = 'flex h-9 min-w-[36px] items-center justify-center rounded-sm border border-border bg-surface px-2 text-sm font-bold text-text hover:bg-surface-alt';
@@ -90,13 +93,20 @@ export function DashboardGrid({
         </button>
       </div>
 
+      <MotionConfig reducedMotion="user">
       <div ref={gridRef} className="grid grid-cols-12 gap-4">
+        <AnimatePresence initial={false}>
         {items.map(({ id, w }) => (
-          <div
+          <motion.div
             key={id}
             data-wid={id}
-            style={{ '--span': w } as React.CSSProperties}
-            className={`dash-w relative ${edit ? 'rounded outline outline-2 outline-dashed outline-primary' : ''}`}
+            layout="position"
+            initial={{ opacity: 0, scale: 0.94 }}
+            animate={{ opacity: 1, scale: dragId === id ? 1.03 : 1 }}
+            exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.15 } }}
+            transition={{ type: 'spring', stiffness: 520, damping: 38 }}
+            style={{ '--span': w, zIndex: dragId === id ? 20 : undefined } as React.CSSProperties}
+            className={`dash-w relative ${edit ? 'rounded outline outline-2 outline-dashed outline-primary' : ''} ${dragId === id ? 'rounded shadow-2xl' : ''}`}
           >
             <div className={`h-full [&>*]:h-full ${edit ? 'pointer-events-none select-none' : ''}`}>{widgets[id]}</div>
             {edit && (
@@ -132,9 +142,11 @@ export function DashboardGrid({
                 </div>
               </>
             )}
-          </div>
+          </motion.div>
         ))}
+        </AnimatePresence>
       </div>
+      </MotionConfig>
       {items.length === 0 && <p className="py-10 text-center text-text-soft">No hay bloques. Pulsa Personalizar y agrega los que quieras.</p>}
     </div>
   );

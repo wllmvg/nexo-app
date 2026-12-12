@@ -883,13 +883,38 @@ begin
 end;
 $$;
 
+-- "¿Cuánto he gastado este mes / esta semana / hoy?" Mismo criterio que el dashboard:
+-- todos los gastos menos las transferencias. Semana desde el lunes, mes desde el día 1.
+create or replace function alexa_gastado(p_token text, p_periodo text default 'mes')
+returns jsonb
+language plpgsql stable
+security definer
+set search_path = public
+as $$
+declare
+  v_perfil uuid := alexa_perfil(p_token);
+  v_hoy date := (now() at time zone 'America/Bogota')::date;
+  v_desde date := case p_periodo when 'dia' then v_hoy
+                                 when 'semana' then date_trunc('week', v_hoy)::date
+                                 when 'mes' then date_trunc('month', v_hoy)::date end;
+begin
+  if v_desde is null then raise exception 'periodo_invalido'; end if;
+  return (select jsonb_build_object('total', coalesce(sum(total), 0), 'desde', v_desde,
+                   'por_categoria', coalesce(jsonb_agg(jsonb_build_object('categoria', category, 'total', total) order by total desc), '[]'::jsonb))
+            from (select category, sum(-amount) total from transactions
+                   where profile_id = v_perfil and type = 'gasto' and category <> 'Transferencia'
+                     and date between v_desde and v_hoy
+                   group by category) c);
+end;
+$$;
+
 -- Los ayudantes internos no se pueden llamar desde la API; solo las funciones de Alexa.
 revoke execute on function alexa_perfil(text), alexa_cuenta(uuid, text) from public, anon, authenticated;
 grant execute on function alexa_cuentas(text), alexa_gasto(text, numeric, text, text, text),
   alexa_me_debe(text, text, numeric, text), alexa_pago_mensual(text, text, numeric, int, text, text),
   alexa_categorias(text), alexa_resumen(text), alexa_saldo_cuenta(text, text), alexa_falta_pagar(text, text),
   alexa_buscar_transacciones(text, text, date, boolean, int), alexa_borrar_transaccion(text, uuid),
-  alexa_prestamos(text, text), alexa_pagar_prestamo(text, text, uuid, text, numeric) to anon;
+  alexa_prestamos(text, text), alexa_pagar_prestamo(text, text, uuid, text, numeric), alexa_gastado(text, text) to anon;
 
 -- Tiempo real: la web se actualiza sola cuando llega algo nuevo (RLS sigue aplicando).
 do $$
