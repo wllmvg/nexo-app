@@ -44,7 +44,7 @@ export function seed(now = new Date()): Db {
     ({ id: id(6, n), profile_id: DEMO_USER_ID, account_id: id(3, cuenta), name, kind, balance, budget_id, created_at: stamp });
 
   return {
-    profiles: [{ ...perfil, id: DEMO_USER_ID, name: 'Felipe', mark: '⭐' }, { ...perfil, id: PARTNER, name: 'Mateo', mark: '🌙' }],
+    profiles: [{ ...perfil, id: DEMO_USER_ID, name: 'Felipe', mark: '⭐' }, { ...perfil, id: PARTNER, name: 'Sofia', mark: '🌙' }],
     households: [{ id: HOME, invite_code: 'DEMO24', created_at: stamp }],
     household_status: [{ household_id: HOME, member_count: 2, linked: true }],
     accounts: [
