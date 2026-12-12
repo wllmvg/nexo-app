@@ -1,3 +1,4 @@
+import { parsePrefs } from '@/lib/prefs';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { getCurrentUserAndProfile } from '@/lib/data/profile';
@@ -22,10 +23,10 @@ export default async function DashboardPage() {
 
   const [accounts, thisMonth, lastMonth, recentTx, budgets, envelopes, weekExpenses, goals, loans] = await Promise.all([
     getAccounts(profile.id),
-    getMonthTotals(profile.id, 0),
-    getMonthTotals(profile.id, -1),
+    getMonthTotals(profile.id, 0, parsePrefs(profile.prefs).monthStartDay),
+    getMonthTotals(profile.id, -1, parsePrefs(profile.prefs).monthStartDay),
     getRecentTransactions(profile.id, 4),
-    getBudgetsWithSpent(profile.id),
+    getBudgetsWithSpent(profile.id, parsePrefs(profile.prefs).monthStartDay),
     getEnvelopes(profile.id),
     getWeekExpenses(profile.id),
     getGoalsWithContributions(profile.household_id),

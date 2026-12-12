@@ -1,7 +1,7 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import { headers } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
 
 export type AuthFormState = { error?: string; message?: string } | null;
@@ -15,7 +15,8 @@ export async function logIn(_prevState: AuthFormState, formData: FormData): Prom
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return { error: error.message };
 
-  redirect('/dashboard');
+  const chosen = cookies().get('startPage')?.value;
+  redirect(chosen === '/transacciones' || chosen === '/presupuestos' ? chosen : '/dashboard');
 }
 
 export async function changePassword(_prevState: AuthFormState, formData: FormData): Promise<AuthFormState> {
@@ -38,7 +39,13 @@ export async function changePassword(_prevState: AuthFormState, formData: FormDa
 
 export async function logOut() {
   const supabase = createClient();
-  await supabase.auth.signOut();
+  await supabase.auth.signOut({ scope: 'local' });
+  redirect('/login');
+}
+
+export async function logOutEverywhere() {
+  const supabase = createClient();
+  await supabase.auth.signOut({ scope: 'global' });
   redirect('/login');
 }
 

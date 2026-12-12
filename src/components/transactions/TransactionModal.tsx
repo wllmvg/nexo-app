@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useFormState, useFormStatus } from 'react-dom';
 import { createTransaction, updateTransaction, type ActionState } from '@/lib/actions/transactions';
-import { categoriesForType } from '@/lib/categories';
+import { useCategories, usePrefs } from '@/components/shared/PrefsProvider';
 import type { Account, Envelope, Transaction, TxType } from '@/lib/database.types';
 import { installmentsOf } from '@/lib/card-installments';
 import { Modal } from '@/components/shared/Modal';
@@ -51,12 +51,13 @@ export function TransactionModal({
     const justSubmitted = useRef(false);
 
     const [type, setType] = useState<TxType>(transaction?.type ?? defaultType ?? 'gasto');
-    const categories = categoriesForType(type);
+    const categories = useCategories(type, transaction?.type === type ? transaction.category : undefined);
+    const { defaultAccountId } = usePrefs();
     const categoryKeys = Object.keys(categories);
     const [category, setCategory] = useState<string>(transaction?.category ?? categoryKeys[0] ?? '');
     const subcatOptions = categories[category] ?? [];
     const [subcategory, setSubcategory] = useState(transaction?.subcategory ?? subcatOptions[0] ?? '');
-    const [accountId, setAccountId] = useState(transaction?.account_id ?? accounts[0]?.id ?? '');
+    const [accountId, setAccountId] = useState(transaction?.account_id ?? (accounts.some((a) => a.id === defaultAccountId) ? defaultAccountId : accounts[0]?.id) ?? '');
     const [envelopeId, setEnvelopeId] = useState(transaction?.envelope_id ?? '');
 
     // Un apartado solo se puede usar para pagar algo de LA MISMA cuenta de la

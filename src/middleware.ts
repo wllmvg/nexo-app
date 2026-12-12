@@ -38,6 +38,7 @@ export async function middleware(request: NextRequest) {
   // de la URL (#access_token=...), que nunca se manda al servidor - en el
   // primer request todavía no hay sesión, así que no puede exigirse una acá.
   const isPublicRoute = request.nextUrl.pathname === '/'
+    || request.nextUrl.pathname === '/api/cron/weekly' // se protege con CRON_SECRET
     || request.nextUrl.pathname === '/olvide-password'
     || request.nextUrl.pathname === '/restablecer-password'
     || isAuthRoute;
@@ -45,8 +46,11 @@ export async function middleware(request: NextRequest) {
   if (!user && !isPublicRoute) {
     return NextResponse.redirect(new URL('/login', request.url));
   }
-  if (user && isAuthRoute) {
-    return NextResponse.redirect(new URL('/dashboard', request.url));
+  // "Abrir la app en" (Configuración). Solo rutas de la lista, nunca el valor crudo.
+  const chosen = request.cookies.get('startPage')?.value;
+  const startPage = ['/transacciones', '/presupuestos'].includes(chosen ?? '') ? chosen! : '/dashboard';
+  if (user && (isAuthRoute || (chosen && request.nextUrl.pathname === '/'))) {
+    return NextResponse.redirect(new URL(startPage, request.url));
   }
 
   return response;

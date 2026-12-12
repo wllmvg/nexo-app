@@ -485,3 +485,9 @@ button:not(:disabled):active, [role='button']:not([aria-disabled='true']):active
   border: 3px solid var(--text);
   cursor: grab;
 }
+/* "Menos animaciones" (Configuración) y candado con PIN. */
+html[data-calm] *, html[data-calm] *::before, html[data-calm] *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
+html[data-locked] [data-app] { visibility: hidden; }

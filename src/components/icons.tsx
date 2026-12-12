@@ -329,7 +329,9 @@ export function EmojiOrIcon({
     className?: string;
 }) {
     const Icon = map[value];
-    return Icon ? <Icon className={className} /> : <span className={className}>{value}</span>;
+    if (Icon) return <Icon className={className} />;
+    // Una categoría propia es texto: se muestra un punto, no su nombre repetido.
+    return <span className={className}>{value.length > 4 ? '•' : value}</span>;
 }
 
 // ---- logomark de Nexo - reemplaza el mark genérico en login/signup/portada.

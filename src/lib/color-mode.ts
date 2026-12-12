@@ -33,7 +33,7 @@ export function setColorMode(next: ColorMode, origin?: { x: number; y: number })
     localStorage.setItem('colorScheme', next);
     document.documentElement.setAttribute('data-mode', next);
   };
-  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.hasAttribute('data-calm')) return apply();
 
   const x = origin?.x ?? window.innerWidth;
   const y = origin?.y ?? 0;

@@ -4,17 +4,18 @@ export default function Loading() {
     return (
         <SkPage>
             <SkHeader button={false} />
-            <div className="lg:grid lg:grid-cols-[230px_minmax(0,1fr)] lg:items-start lg:gap-5">
-                <SkRows n={8} />
-                <div className="hidden space-y-4 lg:block">
-                    {[0, 1].map((i) => (
-                        <SkCard key={i} className="space-y-3 p-5">
-                            <Sk className="h-5 w-40" />
-                            <Sk className="h-10 w-full max-w-sm" />
-                            <Sk className="h-10 w-full max-w-sm" />
-                        </SkCard>
+            <SkCard className="flex items-center gap-3.5 p-[18px] lg:hidden">
+                <Sk className="h-14 w-14 rounded-full" />
+                <Sk className="h-10 flex-1" />
+            </SkCard>
+            <div className="lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start lg:gap-[18px]">
+                <SkRows n={9} />
+                <SkCard className="hidden space-y-4 p-[18px] lg:block">
+                    <Sk className="h-6 w-40" />
+                    {[0, 1, 2, 3, 4].map((i) => (
+                        <Sk key={i} className="h-11 w-full" />
                     ))}
-                </div>
+                </SkCard>
             </div>
         </SkPage>
     );

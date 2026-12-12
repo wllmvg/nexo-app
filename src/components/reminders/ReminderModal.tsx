@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useFormState, useFormStatus } from 'react-dom';
 import { createReminder, updateReminder, type ActionState } from '@/lib/actions/reminders';
-import { EXPENSE_CATEGORIES } from '@/lib/categories';
+import { useCategories } from '@/components/shared/PrefsProvider';
 import type { Account, ReminderFrequency } from '@/lib/database.types';
 import type { ReminderWithScope } from '@/lib/data/reminders';
 import { Modal } from '@/components/shared/Modal';
@@ -21,8 +21,6 @@ function SubmitButton({ label }: { label: string }) {
     );
 }
 
-const EXPENSE_CATEGORY_KEYS = Object.keys(EXPENSE_CATEGORIES);
-
 export function ReminderModal({
     reminder,
     accounts,
@@ -33,6 +31,7 @@ export function ReminderModal({
     onClose: () => void;
 }) {
     const isEdit = !!reminder;
+    const EXPENSE_CATEGORY_KEYS = Object.keys(useCategories('gasto', reminder?.category));
     const [state, formAction] = useFormState<ActionState, FormData>(isEdit ? updateReminder : createReminder, null);
     const justSubmitted = useRef(false);
     const [frequency, setFrequency] = useState<ReminderFrequency>(reminder?.frequency ?? 'mensual');

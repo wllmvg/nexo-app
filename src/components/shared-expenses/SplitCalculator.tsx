@@ -2,12 +2,10 @@
 
 import { useState, type CSSProperties } from 'react';
 import { createSplitTransaction } from '@/lib/actions/split';
-import { EXPENSE_CATEGORIES } from '@/lib/categories';
+import { useCategories, usePrefs } from '@/components/shared/PrefsProvider';
 import { formatCurrency } from '@/lib/format';
 import { CheckIcon } from '@/components/icons';
 import type { Account, Profile } from '@/lib/database.types';
-
-const EXPENSE_CATEGORY_KEYS = Object.keys(EXPENSE_CATEGORIES);
 
 export function SplitCalculator({
     profile,
@@ -29,10 +27,12 @@ export function SplitCalculator({
     const autoPctMine = totalIncome > 0 ? (myMonthlyIncome / totalIncome) * 100 : 50;
 
     const [amount, setAmount] = useState('');
+    const EXPENSE_CATEGORY_KEYS = Object.keys(useCategories('gasto'));
+    const { splitDefault, defaultAccountId } = usePrefs();
     const [category, setCategory] = useState(EXPENSE_CATEGORY_KEYS[0] ?? '');
     const [description, setDescription] = useState('');
-    const [accountId, setAccountId] = useState(accounts[0]?.id ?? '');
-    const [how, setHow] = useState<'sueldo' | 'mitad' | 'mano'>('sueldo');
+    const [accountId, setAccountId] = useState((accounts.some((a) => a.id === defaultAccountId) ? defaultAccountId : accounts[0]?.id) ?? '');
+    const [how, setHow] = useState<'sueldo' | 'mitad' | 'mano'>(splitDefault);
     const [manualPct, setManualPct] = useState(50);
     const [pending, setPending] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -60,7 +60,7 @@ export function SplitCalculator({
             setSuccess(`Listo - se registró tu parte (${fmt(myShare)}) en tu cuenta.`);
             setAmount('');
             setDescription('');
-            setHow('sueldo');
+            setHow(splitDefault);
         }
     }
 

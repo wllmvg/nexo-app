@@ -1,7 +1,9 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { currentMonthStr, monthLabel, shiftMonth } from '@/lib/reports-utils';
+import { monthLabel, shiftMonth } from '@/lib/reports-utils';
+import { currentPeriod } from '@/lib/period';
+import { usePrefs } from '@/components/shared/PrefsProvider';
 import { formatCurrency } from '@/lib/format';
 import { ChevronLeftIcon, ChevronRightIcon, EmojiOrIcon, CATEGORY_ICON_MAP, ACCOUNT_ICON_MAP } from '@/components/icons';
 import type { Profile } from '@/lib/database.types';
@@ -14,7 +16,8 @@ const sliceColor = (i: number) => SLICE_COLORS[i] ?? '#8a90a2';
 export function ReportsClient({ data, profile, month }: { data: ReportData; profile: Profile; month: string }) {
     const router = useRouter();
     const fmt = (n: number) => formatCurrency(n, profile);
-    const isCurrentMonth = month >= currentMonthStr();
+    const { monthStartDay } = usePrefs();
+    const isCurrentMonth = month >= currentPeriod(monthStartDay);
 
     // Con montos exactos (no con los % redondeados) para que la dona cierre.
     let acc = 0;
@@ -35,7 +38,7 @@ export function ReportsClient({ data, profile, month }: { data: ReportData; prof
             <div className="mb-6 flex items-center justify-between">
                 <div>
                     <h1 className="font-display text-2xl font-semibold">Reportes</h1>
-                    <p className="text-sm capitalize text-text-soft">{monthLabel(month)}</p>
+                    <p className="text-sm capitalize text-text-soft">{monthLabel(month)}{monthStartDay > 1 && ` (desde el día ${monthStartDay})`}</p>
                 </div>
                 <div className="flex items-center gap-2">
                     <button

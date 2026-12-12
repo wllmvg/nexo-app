@@ -5,6 +5,7 @@ import { TransactionModal } from './TransactionModal';
 import { ConfirmModal } from '@/components/shared/ConfirmModal';
 import { deleteTransaction } from '@/lib/actions/transactions';
 import { matchesSearch, groupByDay } from '@/lib/transactions-utils';
+import { usePrefs } from '@/components/shared/PrefsProvider';
 import { ALL_CATEGORIES } from '@/lib/categories';
 import { formatCurrency } from '@/lib/format';
 import { PencilIcon, XIcon, EmojiOrIcon, CATEGORY_ICON_MAP, PlusIcon } from '@/components/icons';
@@ -33,6 +34,9 @@ export function TransactionsClient({
     const [search, setSearch] = useState('');
     const [typeFilter, setTypeFilter] = useState<'' | TxType>('');
     const [categoryFilter, setCategoryFilter] = useState('');
+    const { customCategories } = usePrefs();
+    // Incluye las ocultas: los movimientos viejos siguen ahí.
+    const categoryNames = [...Object.keys(ALL_CATEGORIES), ...customCategories.map((c) => c.name)];
     const [accountFilter, setAccountFilter] = useState('');
     const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
@@ -109,7 +113,7 @@ export function TransactionsClient({
                     className="rounded-sm border border-border bg-surface-alt px-3 py-2 text-sm"
                 >
                     <option value="">Todas las categorías</option>
-                    {Object.keys(ALL_CATEGORIES).map((c) => (
+                    {categoryNames.map((c) => (
                         <option key={c} value={c}>{c}</option>
                     ))}
                 </select>

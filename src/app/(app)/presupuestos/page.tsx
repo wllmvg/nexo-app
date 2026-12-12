@@ -1,3 +1,4 @@
+import { parsePrefs } from '@/lib/prefs';
 import { getCurrentUserAndProfile } from '@/lib/data/profile';
 import { getBudgetsWithSpent } from '@/lib/data/budgets';
 import { getAccounts } from '@/lib/data/accounts';
@@ -9,7 +10,7 @@ export default async function PresupuestosPage() {
     if (!profile) return null;
 
     const [budgets, accounts, envelopes] = await Promise.all([
-        getBudgetsWithSpent(profile.id),
+        getBudgetsWithSpent(profile.id, parsePrefs(profile.prefs).monthStartDay),
         getAccounts(profile.id),
         getEnvelopes(profile.id),
     ]);

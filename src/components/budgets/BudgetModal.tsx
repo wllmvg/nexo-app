@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useFormState, useFormStatus } from 'react-dom';
 import { createBudget, updateBudget, type ActionState } from '@/lib/actions/budgets';
-import { EXPENSE_CATEGORIES } from '@/lib/categories';
+import { useCategories } from '@/components/shared/PrefsProvider';
 import type { Budget, BudgetPeriod } from '@/lib/database.types';
 import { Modal } from '@/components/shared/Modal';
 
@@ -20,15 +20,15 @@ function SubmitButton({ label }: { label: string }) {
     );
 }
 
-const EXPENSE_CATEGORY_KEYS = Object.keys(EXPENSE_CATEGORIES);
-
 export function BudgetModal({ budget, onClose }: { budget: Budget | null; onClose: () => void }) {
     const isEdit = !!budget;
+    const expenseCategories = useCategories('gasto', budget?.category);
+    const EXPENSE_CATEGORY_KEYS = Object.keys(expenseCategories);
     const [state, formAction] = useFormState<ActionState, FormData>(isEdit ? updateBudget : createBudget, null);
     const justSubmitted = useRef(false);
     const [period, setPeriod] = useState<BudgetPeriod>(budget?.period ?? 'mensual');
     const [category, setCategory] = useState(budget?.category ?? EXPENSE_CATEGORY_KEYS[0] ?? '');
-    const subcatOptions = EXPENSE_CATEGORIES[category] ?? [];
+    const subcatOptions = expenseCategories[category] ?? [];
     const [subcategory, setSubcategory] = useState(budget?.subcategory ?? '');
 
     // Si cambia la categoría, la subcategoría anterior puede no existir en la

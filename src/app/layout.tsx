@@ -22,6 +22,8 @@ const COLOR_MODE_SCRIPT = `(function(){
     var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
     document.documentElement.setAttribute('data-mode', dark ? 'dark' : 'light');
     document.documentElement.style.fontSize = localStorage.getItem('textSize') || '';
+    if (localStorage.getItem('calm') === '1') document.documentElement.setAttribute('data-calm', '');
+    if (localStorage.getItem('pinHash') && !sessionStorage.getItem('unlocked')) document.documentElement.setAttribute('data-locked', '');
   } catch (e) {}
 })();`;
 

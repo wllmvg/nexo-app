@@ -1,3 +1,4 @@
+import { parsePrefs } from '@/lib/prefs';
 import { getCurrentUserAndProfile } from '@/lib/data/profile';
 import { getAccounts } from '@/lib/data/accounts';
 import { getSavingsData } from '@/lib/data/savings';
@@ -9,7 +10,7 @@ export default async function AhorroPage() {
     if (!profile) return null;
 
     const [data, accounts, envelopes] = await Promise.all([
-        getSavingsData(profile.id),
+        getSavingsData(profile.id, parsePrefs(profile.prefs).monthStartDay),
         getAccounts(profile.id),
         getEnvelopes(profile.id),
     ]);

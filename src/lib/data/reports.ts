@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { TRANSFER_CATEGORY } from '@/lib/categories';
+import { periodRange } from '@/lib/period';
 
 export type ReportData = {
     income: number;
@@ -12,17 +13,9 @@ export type ReportData = {
     paidInstallments: { debtTitle: string; number: number; amount: number; date: string }[];
 };
 
-// monthStr = "YYYY-MM" → primer y último día real de ese mes.
-function monthRangeFor(monthStr: string) {
-    const [y, m] = monthStr.split('-').map(Number);
-    const start = new Date(y ?? 1970, (m ?? 1) - 1, 1);
-    const end = new Date(y ?? 1970, m ?? 1, 1);
-    return { start: start.toISOString().slice(0, 10), end: end.toISOString().slice(0, 10) };
-}
-
-export async function getReportData(profileId: string, monthStr: string): Promise<ReportData> {
+export async function getReportData(profileId: string, monthStr: string, startDay = 1): Promise<ReportData> {
     const supabase = createClient();
-    const { start, end } = monthRangeFor(monthStr);
+    const { start, end } = periodRange(monthStr, startDay);
 
     const [{ data: txs }, { data: accounts }, { data: budgets }, { data: debts }] = await Promise.all([
         supabase.from('transactions').select('*').eq('profile_id', profileId).neq('category', TRANSFER_CATEGORY).gte('date', start).lt('date', end),
