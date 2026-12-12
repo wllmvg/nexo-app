@@ -1,11 +1,6 @@
 // Utilidades PURAS sobre pagos recurrentes — separadas de lib/data/reminders.ts
 // (server-only) por la misma razón que transactions-utils.ts y debts-utils.ts.
 //
-// reminderStatus() es el mismo arreglo que hicimos en el prototipo: separa
-// "cuál es el período de ESTE mes y si está pagado" (reminderCurrentPeriod)
-// de "cuál es el próximo vencimiento SIN pagar" (reminderNextDue) — mezclar
-// ambas cosas fue justo el bug que hacía que algo pagado nunca apareciera
-// como pagado (porque la función siempre saltaba al mes siguiente).
 import type { PaymentReminder } from '@/lib/database.types';
 
 function daysInMonth(y: number, m: number): number {
@@ -29,29 +24,23 @@ function reminderCurrentPeriod(r: PaymentReminder): { iso: string; paid: boolean
     return { iso, paid: (r.paid_periods ?? []).includes(monthPrefix) };
 }
 
-function reminderNextDue(r: PaymentReminder): { iso: string; paid: boolean } {
-    if (r.frequency === 'unica') return { iso: r.due_date ?? todayISO(), paid: !!r.paid };
+// Un mensual sin pagar se queda en el mes actual (vencido) hasta que se marque.
+// Solo salta al siguiente si se creó después de la fecha de este mes.
+// shortcut: no arrastra meses anteriores sin pagar; hacerlo si hace falta llevar mora.
+function reminderDue(r: PaymentReminder): { iso: string; paid: boolean } {
+    const current = reminderCurrentPeriod(r);
+    if (r.frequency === 'unica' || current.paid || current.iso >= isoLocal(new Date(r.created_at))) return current;
     const now = new Date();
-    let y = now.getFullYear();
-    let m = now.getMonth();
-    const day = r.due_day ?? 1;
-    let iso = isoLocal(new Date(y, m, Math.min(day, daysInMonth(y, m))));
-    let monthPrefix = iso.slice(0, 7);
-    const paidThisPeriod = (r.paid_periods ?? []).includes(monthPrefix);
-    if (paidThisPeriod || todayISO() > iso) {
-        m += 1;
-        if (m > 11) { m = 0; y += 1; }
-        iso = isoLocal(new Date(y, m, Math.min(day, daysInMonth(y, m))));
-        monthPrefix = iso.slice(0, 7);
-    }
-    return { iso, paid: (r.paid_periods ?? []).includes(monthPrefix) };
+    const next = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    const day = Math.min(r.due_day ?? 1, daysInMonth(next.getFullYear(), next.getMonth()));
+    const iso = isoLocal(new Date(next.getFullYear(), next.getMonth(), day));
+    return { iso, paid: (r.paid_periods ?? []).includes(iso.slice(0, 7)) };
 }
 
 export type ReminderStatus = { paid: boolean; iso: string; daysUntil: number };
 
 export function reminderStatus(r: PaymentReminder): ReminderStatus {
-    const current = reminderCurrentPeriod(r);
-    const base = current.paid ? current : reminderNextDue(r);
+    const base = reminderDue(r);
     const [y, m, d] = base.iso.split('-').map(Number);
     const dueDate = new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1);
     const [ty, tm, td] = todayISO().split('-').map(Number);
