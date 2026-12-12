@@ -5,6 +5,7 @@ import { useFormState, useFormStatus } from 'react-dom';
 import { createAccount, type ActionState } from '@/lib/actions/accounts';
 import { formatCurrency } from '@/lib/format';
 import { cardGradient } from '@/lib/card-style';
+import { CardTermsFields } from './CardTermsFields';
 import { Modal } from '@/components/shared/Modal';
 import type { Profile } from '@/lib/database.types';
 
@@ -92,6 +93,8 @@ export function CardModal({
                     <input id="card-used" name="initialBalance" type="number" min="0" step="0.01" inputMode="decimal" value={used} onChange={(e) => setUsed(e.target.value)} placeholder="0" className="input" />
                     <p className={help}>Deuda actual de la tarjeta. Déjalo en 0 si es nueva.</p>
                 </div>
+
+                <CardTermsFields />
 
                 <div>
                     <span className={label}>Color</span>

@@ -5,6 +5,7 @@ import { useFormState, useFormStatus } from 'react-dom';
 import { createTransaction, updateTransaction, type ActionState } from '@/lib/actions/transactions';
 import { categoriesForType } from '@/lib/categories';
 import type { Account, Envelope, Transaction, TxType } from '@/lib/database.types';
+import { installmentsOf } from '@/lib/card-installments';
 import { Modal } from '@/components/shared/Modal';
 
 function SubmitButton({ label }: { label: string }) {
@@ -164,6 +165,22 @@ export function TransactionModal({
                     </select>
                 </div>
 
+                {type === 'gasto' && accounts.find((a) => a.id === accountId)?.type === 'credito' && (
+                    <label className="block text-xs font-semibold text-text-soft">
+                        Cuotas
+                        <input
+                            name="installments"
+                            type="number"
+                            min="1"
+                            max="48"
+                            step="1"
+                            required
+                            defaultValue={installmentsOf(transaction?.tags ?? [])}
+                            className="input mt-1"
+                        />
+                    </label>
+                )}
+
                 {type === 'gasto' && matchingEnvelopes.length > 0 && (
                     <div>
                         <label className="mb-1 block text-xs font-semibold text-text-soft">¿Sale de un apartado?</label>
@@ -226,7 +243,7 @@ export function TransactionModal({
                         <input
                             name="tags"
                             type="text"
-                            defaultValue={transaction?.tags?.join(', ')}
+                            defaultValue={transaction?.tags?.filter((t) => !t.startsWith('cuotas:')).join(', ')}
                             placeholder="separadas, por, comas"
                             className="input"
                         />

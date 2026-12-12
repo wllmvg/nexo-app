@@ -160,7 +160,7 @@ export function TransactionsClient({
                                             <div className="mt-1 flex flex-wrap gap-1">
                                                 {t.tags.map((tag) => (
                                                     <span key={tag} className="rounded-full border border-border bg-surface-alt px-2 py-0.5 text-[11px] text-text-soft">
-                                                        {tag === 'alexa' ? 'Desde Alexa' : tag}
+                                                        {tag === 'alexa' ? 'Desde Alexa' : tag.startsWith('cuotas:') ? `${tag.slice(7)} cuotas` : tag}
                                                     </span>
                                                 ))}
                                             </div>

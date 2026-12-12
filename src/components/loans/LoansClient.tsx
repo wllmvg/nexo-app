@@ -164,7 +164,12 @@ export function LoansClient({
                                     </button>
                                 ) : (
                                     <button onClick={() => setPayingLoan(l)} className="btn-primary flex min-h-10 flex-1 items-center justify-center gap-1.5 text-sm">
-                                        <CheckIcon className="h-4 w-4" /> Marcar como pagado
+                                        <CheckIcon className="h-4 w-4" /> Abonar o pagar
+                                    </button>
+                                )}
+                                {l.status !== 'pagado' && l.paid_amount > 0 && (
+                                    <button onClick={() => setConfirmUnpayId(l.id)} className="grid h-10 w-10 place-items-center rounded-sm text-text-soft hover:bg-surface-alt hover:text-text" title="Deshacer abonos" aria-label="Deshacer abonos">
+                                        <Undo2Icon />
                                     </button>
                                 )}
                                 <button onClick={() => setModalLoan(l)} className="grid h-10 w-10 place-items-center rounded-sm text-text-soft hover:bg-surface-alt hover:text-text" title="Editar" aria-label="Editar">
@@ -183,7 +188,7 @@ export function LoansClient({
                 <LoanModal loan={modalLoan === 'new' ? null : modalLoan} onClose={() => setModalLoan(null)} />
             )}
             {payingLoan && (
-                <PayLoanModal loan={payingLoan} accounts={accounts} onClose={() => setPayingLoan(null)} />
+                <PayLoanModal loan={payingLoan} accounts={accounts} fmt={fmt} onClose={() => setPayingLoan(null)} />
             )}
             {confirmDeleteId && (
                 <ConfirmModal
@@ -194,7 +199,7 @@ export function LoansClient({
             )}
             {confirmUnpayId && (
                 <ConfirmModal
-                    message="¿Deshacer este pago? Se borra el ingreso y el dinero sale de la cuenta donde entró."
+                    message="¿Deshacer lo que te han pagado de este préstamo? Se borran todos sus ingresos y el dinero sale de las cuentas donde entró."
                     confirmLabel="Deshacer pago"
                     onConfirm={() => handleUnpay(confirmUnpayId)}
                     onCancel={() => setConfirmUnpayId(null)}

@@ -48,6 +48,9 @@ export interface Account {
   balance: number;
   color: string;
   credit_limit: number | null;
+  monthly_rate?: number | null;
+  cut_day?: number | null;
+  pay_day?: number | null;
   created_at: string;
 }
 

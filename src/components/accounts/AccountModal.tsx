@@ -6,6 +6,7 @@ import { createAccount, updateAccount, type ActionState } from '@/lib/actions/ac
 import { ACCOUNT_COLORS, ACCOUNT_ICONS } from '@/lib/categories';
 import { EmojiOrIcon, ACCOUNT_ICON_MAP } from '@/components/icons';
 import type { Account, AccountType } from '@/lib/database.types';
+import { CardTermsFields } from '@/components/cards/CardTermsFields';
 import { Modal } from '@/components/shared/Modal';
 
 function SubmitButton({ label }: { label: string }) {
@@ -126,6 +127,8 @@ export function AccountModal({
                         />
                     </div>
                 )}
+
+                {type === 'credito' && <CardTermsFields card={account ?? undefined} />}
 
                 {state?.error && <p className="text-sm text-negative">{state.error}</p>}
 

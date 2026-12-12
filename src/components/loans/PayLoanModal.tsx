@@ -8,20 +8,26 @@ import { Modal } from '@/components/shared/Modal';
 export function PayLoanModal({
     loan,
     accounts,
+    fmt,
     onClose,
 }: {
     loan: Loan;
     accounts: Account[];
+    fmt: (n: number) => string;
     onClose: () => void;
 }) {
     const [accountId, setAccountId] = useState(accounts[0]?.id ?? '');
+    const remaining = Math.round((loan.amount - loan.paid_amount) * 100) / 100;
+    const [amount, setAmount] = useState(String(remaining));
     const [pending, setPending] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
     async function handleConfirm() {
         if (!accountId) { setError('Elige una cuenta.'); return; }
+        const value = Number(amount);
+        if (!(value > 0) || value > remaining) { setError(`Escribe un valor entre 1 y ${fmt(remaining)}.`); return; }
         setPending(true);
-        const res = await payLoan(loan.id, accountId);
+        const res = await payLoan(loan.id, accountId, value);
         setPending(false);
         if (res.error) setError(res.error);
         else onClose();
@@ -29,9 +35,27 @@ export function PayLoanModal({
 
     return (
         <Modal onClose={onClose}>
-            <h2 className="mb-2 font-display text-lg font-semibold">Marcar como pagado</h2>
+            <h2 className="mb-2 font-display text-lg font-semibold">Registrar pago</h2>
             <p className="mb-4 text-sm text-text-soft">
-                {loan.borrower} te devolvió el préstamo — elige a qué cuenta llega el dinero.
+                {loan.borrower} te debe {fmt(remaining)}. Escribe cuánto te pagó: todo o una parte.
+            </p>
+
+            <label htmlFor="pay-amount" className="mb-1 block text-xs font-semibold text-text-soft">Cuánto te pagó</label>
+            <input
+                id="pay-amount"
+                type="number"
+                inputMode="decimal"
+                step="0.01"
+                min="0.01"
+                max={remaining}
+                value={amount}
+                onChange={(e) => { setAmount(e.target.value); setError(null); }}
+                className="input mb-1"
+            />
+            <p className="mb-4 text-xs text-text-soft">
+                {Number(amount) > 0 && Number(amount) < remaining
+                    ? `Abono: quedan ${fmt(remaining - Number(amount))} por cobrar.`
+                    : 'Pago completo del préstamo.'}
             </p>
 
             <label className="mb-1 block text-xs font-semibold text-text-soft">Cuenta que recibe el dinero</label>
@@ -58,7 +82,7 @@ export function PayLoanModal({
                     disabled={pending}
                     className="btn-primary px-4 py-2.5 text-sm"
                 >
-                    {pending ? 'Guardando…' : 'Confirmar pago'}
+                    {pending ? 'Guardando…' : Number(amount) < remaining ? 'Registrar abono' : 'Confirmar pago'}
                 </button>
             </div>
         </Modal>

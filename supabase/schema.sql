@@ -927,3 +927,8 @@ begin
     end;
   end loop;
 end $$;
+
+-- Tarjetas de crédito: tasa mensual (%) y días de corte y de pago, para calcular cuotas.
+alter table accounts add column if not exists monthly_rate numeric(6,3);
+alter table accounts add column if not exists cut_day int check (cut_day between 1 and 31);
+alter table accounts add column if not exists pay_day int check (pay_day between 1 and 31);

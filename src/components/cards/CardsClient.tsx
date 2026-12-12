@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { CardModal } from './CardModal';
 import { AccountModal } from '@/components/accounts/AccountModal';
@@ -49,9 +50,11 @@ export function CardsClient({ cards, profile }: { cards: CardWithRecent[]; profi
                             style={{ background: cardGradient(c.color) }}
                         >
                             <div className="pointer-events-none absolute -right-8 -top-8 h-36 w-36 rounded-full bg-white/10" />
+                            {/* toda la tarjeta abre el detalle; los botones quedan por encima */}
+                            <Link href={`/tarjetas/${c.id}`} className="absolute inset-0 z-10" aria-label={`Ver ${c.name}`} />
                             <div className="flex items-start justify-between">
                                 <EmojiOrIcon value={c.icon} map={ACCOUNT_ICON_MAP} className="h-6 w-6" />
-                                <div className="relative flex items-center gap-1">
+                                <div className="relative z-20 flex items-center gap-1">
                                     <span className="mr-1 text-[11px] opacity-75">Crédito</span>
                                     <button onClick={() => setEditing(c)} className="grid h-9 w-9 place-items-center rounded-sm hover:bg-white/20" title="Editar" aria-label={`Editar ${c.name}`}>
                                         <PencilIcon />

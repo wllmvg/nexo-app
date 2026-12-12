@@ -14,12 +14,20 @@ function parseTagsInput(raw: string): string[] {
         .filter(Boolean);
 }
 
+// Las cuotas (solo compras con tarjeta) viajan como etiqueta `cuotas:N`.
+function tagsFrom(formData: FormData): string[] {
+    const tags = parseTagsInput(String(formData.get('tags') ?? '')).filter((t) => !t.startsWith('cuotas:'));
+    const n = Math.min(48, Math.floor(Number(formData.get('installments') ?? 1)));
+    return n > 1 ? [...tags, `cuotas:${n}`] : tags;
+}
+
 function revalidateTxPaths() {
     revalidatePath('/transacciones');
     revalidatePath('/dashboard');
     revalidatePath('/cuentas');
     revalidatePath('/ahorro');
     revalidatePath('/presupuestos');
+    revalidatePath('/tarjetas');
 }
 
 // Un apartado solo puede usarse para pagar algo de la MISMA cuenta de la que
@@ -50,7 +58,7 @@ export async function createTransaction(_prevState: ActionState, formData: FormD
     const date = String(formData.get('date') ?? '');
     const time = String(formData.get('time') ?? '00:00');
     const description = String(formData.get('description') ?? '').trim();
-    const tags = parseTagsInput(String(formData.get('tags') ?? ''));
+    const tags = tagsFrom(formData);
     // Solo los gastos pueden salir de un apartado — un ingreso no "gasta" nada.
     const envelopeId = type === 'gasto' ? (String(formData.get('envelopeId') ?? '').trim() || null) : null;
 
@@ -102,7 +110,7 @@ export async function updateTransaction(_prevState: ActionState, formData: FormD
     const date = String(formData.get('date') ?? '');
     const time = String(formData.get('time') ?? '00:00');
     const description = String(formData.get('description') ?? '').trim();
-    const tags = parseTagsInput(String(formData.get('tags') ?? ''));
+    const tags = tagsFrom(formData);
     const envelopeId = type === 'gasto' ? (String(formData.get('envelopeId') ?? '').trim() || null) : null;
 
     if (!id || !accountId || !category || amountRaw <= 0 || !date) {
