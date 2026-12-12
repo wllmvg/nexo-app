@@ -85,7 +85,7 @@ export function TransactionsClient({
                 </div>
                 <button
                     onClick={() => setModalTx('new')}
-                    className="btn-primary px-4 py-2.5 text-sm"
+                    className="btn-primary shrink-0 whitespace-nowrap px-4 py-2.5 text-sm"
                 >
                     <PlusIcon className="mr-1.5 inline h-4 w-4 align-[-3px]" />Nuevo
                 </button>
@@ -145,8 +145,8 @@ export function TransactionsClient({
                     const dayNet = g.items.reduce((s, t) => s + t.amount, 0);
                     return (
                         <div key={g.date} id={`tx-day-${g.date}`} data-tx-day={g.date} className="border-b border-border transition-colors last:border-b-0">
-                            <div className="sticky top-0 z-[5] flex justify-between border-b border-border bg-surface px-5 py-2.5 text-xs font-bold capitalize text-text-soft">
-                                <span>{label}</span>
+                            <div className="sticky top-0 z-[5] flex justify-between border-b border-border bg-surface px-5 py-2.5 text-xs font-bold text-text-soft">
+                                <span className="first-letter:uppercase">{label}</span>
                                 <span className={`font-mono ${dayNet < 0 ? 'text-negative' : 'text-positive'}`}>{fmt(dayNet)}</span>
                             </div>
                             {g.items.map((t) => (

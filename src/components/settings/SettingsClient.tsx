@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { logOut, logOutEverywhere } from '@/lib/actions/auth';
 import { resetFinances, updateCurrency, updateProfileInfo } from '@/lib/actions/settings';
@@ -298,18 +299,7 @@ export function SettingsClient(props: {
             desc: 'Guía y soporte',
             content: (
                 <>
-                    <Expand title="Cómo se usa Nexo" desc="Incluye la división de gastos" label="Ver guía">
-                        <dl className="space-y-2 text-sm">
-                            {[
-                                ['Tienes', 'La plata de tus cuentas sin contar lo que ahorraste o separaste.'],
-                                ['Ahorrar y separar', 'Ahorrar guarda para después; separar deja lista la plata de un presupuesto. En los dos casos sigue en tu cuenta.'],
-                                ['Gastos compartidos', 'Divide según lo que gana cada uno, mitad y mitad o a tu manera. Cada quien guarda su parte.'],
-                                ['Pagos recurrentes', 'Están en Deudas. Toca el círculo para marcarlos como pagados.'],
-                            ].map(([t, d]) => (
-                                <div key={t}><dt className="font-semibold">{t}</dt><dd className="text-text-soft">{d}</dd></div>
-                            ))}
-                        </dl>
-                    </Expand>
+                    <Row title="Cómo se usa Nexo" desc="Incluye la división de gastos"><Link href="/guia" className={action}>Ver guía</Link></Row>
                     <Expand title="Alexa" desc="Qué le puedes pedir" label="Ver">
                         <ul className="list-disc pl-5 text-sm text-text-soft">
                             <li>Registrar un gasto, diciendo el monto y la cuenta</li>
