@@ -154,13 +154,13 @@ export function TransactionsClient({
                                         <div className="text-[15px] font-semibold">{t.subcategory || t.category}</div>
                                         <div className="text-xs text-text-soft">
                                             {accountName(t.account_id)}
-                                            {t.time ? ` · ${t.time}` : ''}
+                                            {t.time ? ` · ${t.time.slice(0, 5)}` : ''}
                                         </div>
                                         {t.tags.length > 0 && (
                                             <div className="mt-1 flex flex-wrap gap-1">
                                                 {t.tags.map((tag) => (
                                                     <span key={tag} className="rounded-full border border-border bg-surface-alt px-2 py-0.5 text-[11px] text-text-soft">
-                                                        {tag}
+                                                        {tag === 'alexa' ? 'Desde Alexa' : tag}
                                                     </span>
                                                 ))}
                                             </div>
