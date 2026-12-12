@@ -47,7 +47,7 @@ export function AccountModal({
 
     return (
         <Modal onClose={onClose}>
-            <h2 className="mb-4 font-display text-lg font-semibold">{isEdit ? 'Editar cuenta' : 'Nueva cuenta'}</h2>
+            <h2 className="mb-4 font-display text-lg font-semibold">{isEdit ? 'Editar' : 'Nueva'} {type === 'credito' ? 'tarjeta' : 'cuenta'}</h2>
 
             <form action={formAction} onSubmit={() => { justSubmitted.current = true; }} className="space-y-4">
                 {account && <input type="hidden" name="id" value={account.id} />}

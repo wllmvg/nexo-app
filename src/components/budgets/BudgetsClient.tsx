@@ -5,7 +5,7 @@ import { BudgetModal } from './BudgetModal';
 import { FundBudgetModal } from './FundBudgetModal';
 import { EnvelopeMovementModal } from '@/components/savings/EnvelopeMovementModal';
 import { ConfirmModal } from '@/components/shared/ConfirmModal';
-import { Undo2Icon, PencilIcon, XIcon, EmojiOrIcon, CATEGORY_ICON_MAP } from '@/components/icons';
+import { Undo2Icon, PencilIcon, XIcon, EmojiOrIcon, CATEGORY_ICON_MAP, PlusIcon } from '@/components/icons';
 import { deleteBudget } from '@/lib/actions/budgets';
 import { formatCurrency } from '@/lib/format';
 import type { Account, Budget, Envelope, Profile } from '@/lib/database.types';
@@ -45,7 +45,7 @@ export function BudgetsClient({
                     onClick={() => setModalBudget('new')}
                     className="btn-primary px-4 py-2.5 text-sm"
                 >
-                    + Nuevo presupuesto
+                    <PlusIcon className="mr-1.5 inline h-4 w-4 align-[-3px]" />Nuevo presupuesto
                 </button>
             </div>
 
@@ -97,7 +97,7 @@ export function BudgetsClient({
                                         onClick={() => setFundingBudget(b)}
                                         className="rounded-sm bg-surface-alt px-2.5 py-1.5 text-xs font-semibold text-primary-dark"
                                     >
-                                        {envelope ? '+ Apartar más' : 'Apartar dinero'}
+                                        {envelope ? <><PlusIcon className="mr-1.5 inline h-4 w-4 align-[-3px]" />Apartar más</> : 'Apartar dinero'}
                                     </button>
                                     {envelope && (
                                         <button

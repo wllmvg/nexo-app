@@ -6,7 +6,7 @@ import { EnvelopeMovementModal } from './EnvelopeMovementModal';
 import { ConfirmModal } from '@/components/shared/ConfirmModal';
 import { deleteEnvelope } from '@/lib/actions/envelopes';
 import { formatCurrency } from '@/lib/format';
-import { ArrowLeftRightIcon, XIcon, EmojiOrIcon, ACCOUNT_ICON_MAP } from '@/components/icons';
+import { ArrowLeftRightIcon, XIcon, EmojiOrIcon, ACCOUNT_ICON_MAP, PlusIcon } from '@/components/icons';
 import type { Account, Envelope, Profile } from '@/lib/database.types';
 
 export function EnvelopesSection({
@@ -34,7 +34,7 @@ export function EnvelopesSection({
             <div className="mb-3 flex items-center justify-between">
                 <h3 className="text-[13px] font-semibold uppercase tracking-wide text-text-soft">Apartados de ahorro</h3>
                 <button onClick={() => setNewOpen(true)} className="text-xs font-semibold text-primary-dark">
-                    + Nuevo
+                    <PlusIcon className="mr-1.5 inline h-4 w-4 align-[-3px]" />Nuevo
                 </button>
             </div>
 

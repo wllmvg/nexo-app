@@ -8,7 +8,7 @@ import { deleteReminder, unpayReminder } from '@/lib/actions/reminders';
 import { addToGoogleCalendar } from '@/lib/actions/google';
 import { reminderStatus } from '@/lib/reminders-utils';
 import { formatCurrency } from '@/lib/format';
-import { PencilIcon, XIcon, CheckIcon, AlertTriangleIcon, ClockIcon, Undo2Icon, CalendarIcon, EmojiOrIcon, CATEGORY_ICON_MAP } from '@/components/icons';
+import { PencilIcon, XIcon, CheckIcon, AlertTriangleIcon, ClockIcon, Undo2Icon, CalendarIcon, EmojiOrIcon, CATEGORY_ICON_MAP, PlusIcon } from '@/components/icons';
 import type { Account, PaymentReminder, Profile } from '@/lib/database.types';
 import type { ReminderWithScope } from '@/lib/data/reminders';
 
@@ -79,7 +79,7 @@ export function RemindersClient({
                     onClick={() => setModalReminder('new')}
                     className="btn-primary px-4 py-2.5 text-sm"
                 >
-                    + Nuevo pago recurrente
+                    <PlusIcon className="mr-1.5 inline h-4 w-4 align-[-3px]" />Nuevo pago recurrente
                 </button>
             </div>
 

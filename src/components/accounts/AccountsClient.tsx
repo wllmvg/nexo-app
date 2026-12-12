@@ -7,7 +7,7 @@ import { TransferModal } from './TransferModal';
 import { ConfirmModal } from '@/components/shared/ConfirmModal';
 import { deleteAccount } from '@/lib/actions/accounts';
 import { formatCurrency } from '@/lib/format';
-import { PencilIcon, XIcon, ArrowLeftRightIcon, EmojiOrIcon, ACCOUNT_ICON_MAP } from '@/components/icons';
+import { PencilIcon, XIcon, ArrowLeftRightIcon, EmojiOrIcon, ACCOUNT_ICON_MAP, PlusIcon } from '@/components/icons';
 import type { Account, Envelope, Profile } from '@/lib/database.types';
 
 export function AccountsClient({
@@ -54,7 +54,7 @@ export function AccountsClient({
                         onClick={() => setModalAccount('new')}
                         className="btn-primary px-4 py-2.5 text-sm"
                     >
-                        + Agregar cuenta
+                        <PlusIcon className="mr-1.5 inline h-4 w-4 align-[-3px]" />Agregar cuenta
                     </button>
                 </div>
             </div>

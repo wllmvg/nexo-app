@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { AccountModal } from '@/components/accounts/AccountModal';
 import { formatCurrency } from '@/lib/format';
-import { EmojiOrIcon, ACCOUNT_ICON_MAP } from '@/components/icons';
+import { EmojiOrIcon, ACCOUNT_ICON_MAP, PlusIcon } from '@/components/icons';
 import type { Profile } from '@/lib/database.types';
 import type { CardWithRecent } from '@/lib/data/cards';
 
@@ -27,9 +27,9 @@ export function CardsClient({ cards, profile }: { cards: CardWithRecent[]; profi
                 </div>
                 <button
                     onClick={() => setModalOpen(true)}
-                    className="btn-primary px-4 py-2.5 text-sm"
+                    className="btn-primary flex items-center gap-1.5 px-4 py-2.5 text-sm"
                 >
-                    + Agregar tarjeta
+                    <PlusIcon /> Agregar tarjeta
                 </button>
             </div>
 

@@ -7,7 +7,7 @@ import { deleteTransaction } from '@/lib/actions/transactions';
 import { matchesSearch, groupByDay } from '@/lib/transactions-utils';
 import { ALL_CATEGORIES } from '@/lib/categories';
 import { formatCurrency } from '@/lib/format';
-import { PencilIcon, XIcon, EmojiOrIcon, CATEGORY_ICON_MAP } from '@/components/icons';
+import { PencilIcon, XIcon, EmojiOrIcon, CATEGORY_ICON_MAP, PlusIcon } from '@/components/icons';
 import type { Account, Envelope, Profile, Transaction, TxType } from '@/lib/database.types';
 
 const DOW = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -83,7 +83,7 @@ export function TransactionsClient({
                     onClick={() => setModalTx('new')}
                     className="btn-primary px-4 py-2.5 text-sm"
                 >
-                    + Nuevo
+                    <PlusIcon className="mr-1.5 inline h-4 w-4 align-[-3px]" />Nuevo
                 </button>
             </div>
 

@@ -7,7 +7,7 @@ import { ConfirmModal } from '@/components/shared/ConfirmModal';
 import { deleteIncomeSource } from '@/lib/actions/income';
 import { monthlyEquivalent } from '@/lib/income-utils';
 import { formatCurrency } from '@/lib/format';
-import { PencilIcon, XIcon } from '@/components/icons';
+import { PencilIcon, XIcon, PlusIcon } from '@/components/icons';
 import type { Account, IncomeSource, Profile } from '@/lib/database.types';
 
 function IncomeColumn({
@@ -34,7 +34,7 @@ function IncomeColumn({
                 <h3 className="text-[13px] font-semibold uppercase tracking-wide text-text-soft">{title}</h3>
                 {editable && (
                     <button onClick={onAdd} className="text-xs font-semibold text-primary-dark">
-                        + Agregar
+                        <PlusIcon className="mr-1.5 inline h-4 w-4 align-[-3px]" />Agregar
                     </button>
                 )}
             </div>

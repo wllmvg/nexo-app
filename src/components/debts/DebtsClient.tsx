@@ -6,7 +6,7 @@ import { ConfirmModal } from '@/components/shared/ConfirmModal';
 import { deleteDebt, payInstallment, unpayInstallment } from '@/lib/actions/debts';
 import { addToGoogleCalendar } from '@/lib/actions/google';
 import { formatCurrency } from '@/lib/format';
-import { PencilIcon, XIcon, CheckIcon, CalendarIcon, Undo2Icon } from '@/components/icons';
+import { PencilIcon, XIcon, CheckIcon, CalendarIcon, Undo2Icon, PlusIcon } from '@/components/icons';
 import type { Account, Profile } from '@/lib/database.types';
 import type { DebtWithInstallments } from '@/lib/data/debts';
 
@@ -77,7 +77,7 @@ export function DebtsClient({
                     onClick={() => setModalDebt('new')}
                     className="btn-primary px-4 py-2.5 text-sm"
                 >
-                    + Nueva deuda
+                    <PlusIcon className="mr-1.5 inline h-4 w-4 align-[-3px]" />Nueva deuda
                 </button>
             </div>
 

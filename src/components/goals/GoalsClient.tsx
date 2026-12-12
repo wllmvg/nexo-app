@@ -6,7 +6,7 @@ import { GoalMovementModal } from './GoalMovementModal';
 import { ConfirmModal } from '@/components/shared/ConfirmModal';
 import { deleteGoal } from '@/lib/actions/goals';
 import { formatCurrency } from '@/lib/format';
-import { PencilIcon, XIcon } from '@/components/icons';
+import { PencilIcon, XIcon, PlusIcon } from '@/components/icons';
 import type { Goal, Profile } from '@/lib/database.types';
 import type { GoalWithContributions } from '@/lib/data/goals';
 
@@ -40,7 +40,7 @@ export function GoalsClient({
                     onClick={() => setModalGoal('new')}
                     className="btn-primary px-4 py-2.5 text-sm"
                 >
-                    + Nueva meta
+                    <PlusIcon className="mr-1.5 inline h-4 w-4 align-[-3px]" />Nueva meta
                 </button>
             </div>
 

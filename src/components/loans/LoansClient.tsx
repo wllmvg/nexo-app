@@ -6,7 +6,7 @@ import { PayLoanModal } from './PayLoanModal';
 import { ConfirmModal } from '@/components/shared/ConfirmModal';
 import { deleteLoan, unpayLoan } from '@/lib/actions/loans';
 import { formatCurrency } from '@/lib/format';
-import { PencilIcon, XIcon, CheckIcon, Undo2Icon } from '@/components/icons';
+import { PencilIcon, XIcon, CheckIcon, Undo2Icon, PlusIcon } from '@/components/icons';
 import type { Account, Loan, Profile } from '@/lib/database.types';
 
 export function LoansClient({
@@ -51,7 +51,7 @@ export function LoansClient({
                     onClick={() => setModalLoan('new')}
                     className="btn-primary px-4 py-2.5 text-sm"
                 >
-                    + Nuevo préstamo
+                    <PlusIcon className="mr-1.5 inline h-4 w-4 align-[-3px]" />Nuevo préstamo
                 </button>
             </div>
 
