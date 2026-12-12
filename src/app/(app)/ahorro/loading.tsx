@@ -1,11 +1,14 @@
-import { SkPage, SkHeader, SkStats, SkProgressGrid } from '@/components/shared/Skeleton';
+import { SkPage, SkHeader, SkEnvelopes, SkChart, Sk } from '@/components/shared/Skeleton';
 
 export default function Loading() {
     return (
         <SkPage>
             <SkHeader />
-            <SkStats n={3} />
-            <SkProgressGrid n={4} cols="sm:grid-cols-2" />
+            <Sk className="mb-5 h-32 w-full rounded-[20px]" />
+            <SkEnvelopes n={3} />
+            <div className="mt-5">
+                <SkChart className="h-36" />
+            </div>
         </SkPage>
     );
 }
