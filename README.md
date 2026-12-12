@@ -246,3 +246,7 @@ Dejan de compartir las metas y los gastos en pareja. Tus cuentas y movimientos s
 
 **¿Puedo sacar mi información?**
 Sí, desde Configuración > Mis datos, en CSV o en una copia completa.
+
+## Licencia
+
+[MIT](LICENSE). Puedes usarlo, cambiarlo y compartirlo, siempre que conserves el aviso de autoría.
