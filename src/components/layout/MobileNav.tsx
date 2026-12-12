@@ -4,16 +4,18 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { visibleNavGroups } from './Sidebar';
-import { HomeIcon, HeartIcon } from '@/components/icons';
+import { HomeIcon, LayoutGridIcon } from '@/components/icons';
 
-// Una pestaña por GRUPO (no por página) — los grupos de un solo ítem
-// (Inicio, Configuración) navegan directo; los de varios ítems (Dinero,
-// Planificación, Pareja, Análisis) abren una hoja inferior con sus páginas.
-// "Pareja" desaparece por completo si `linked` es false (ver Sidebar.tsx).
+// Una pestaña por GRUPO (no por página) — Inicio navega directo; los de varios
+// ítems (Dinero, Ahorro, Pareja) abren una hoja inferior con sus páginas. Los
+// grupos marcados `more` (Análisis, Configuración) se juntan en la pestaña
+// "Más". "Pareja" desaparece por completo si `linked` es false (ver Sidebar.tsx).
 export function MobileNav({ linked }: { linked: boolean }) {
   const pathname = usePathname();
   const [openGroupIdx, setOpenGroupIdx] = useState<number | null>(null);
-  const groups = visibleNavGroups(linked);
+  const all = visibleNavGroups(linked);
+  const moreItems = all.filter((g) => g.more).flatMap((g) => g.items);
+  const groups = [...all.filter((g) => !g.more), ...(moreItems.length ? [{ label: 'Más', icon: LayoutGridIcon, items: moreItems }] : [])];
 
   const activeGroupIdx = groups.findIndex((g) => g.items.some((i) => i.href === pathname));
   const openGroup = openGroupIdx !== null ? groups[openGroupIdx] : null;
@@ -31,7 +33,7 @@ export function MobileNav({ linked }: { linked: boolean }) {
         {groups.map((group, idx) => {
           const isActive = idx === activeGroupIdx;
           const single = group.items.length === 1 ? group.items[0] : null;
-          const GroupIcon = group.label === 'Pareja' ? HeartIcon : single?.icon ?? group.items[0]?.icon ?? HomeIcon;
+          const GroupIcon = group.icon ?? single?.icon ?? group.items[0]?.icon ?? HomeIcon;
           const groupLabel = single?.label ?? group.label ?? '';
 
           if (single) {

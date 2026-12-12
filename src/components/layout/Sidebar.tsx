@@ -8,38 +8,41 @@ import type { ComponentType } from 'react';
 import {
   HomeIcon, ArrowLeftRightIcon, LandmarkIcon, CreditCardIcon, TargetIcon, PiggyBankIcon,
   RepeatIcon, CoinsIcon, FlagIcon, UsersIcon, BarChartIcon, TrendingUpIcon, SettingsIcon,
-  EmojiOrIcon, AVATAR_ICON_MAP, ChevronLeftIcon,
+  EmojiOrIcon, AVATAR_ICON_MAP, ChevronLeftIcon, HeartIcon,
 } from '@/components/icons';
 
 export type NavItem = { href: string; label: string; icon: ComponentType<{ className?: string }> };
-export type NavGroup = { label: string | null; items: NavItem[] };
+// icon: icono de la pestaña en móvil; more: el grupo va dentro de "Más" en la
+// barra inferior móvil (en el menú lateral de PC se ve igual que los demás).
+export type NavGroup = { label: string | null; items: NavItem[]; icon?: ComponentType<{ className?: string }>; more?: boolean };
 
-// Misma agrupación que NAV_GROUPS en el prototipo original — "Pagos
-// recurrentes" vive DENTRO de la página de Deudas (como pestaña), no aquí
-// como ítem aparte, igual que se decidió en el prototipo.
 // Se exporta para que MobileNav.tsx reutilice la misma lista — nunca dos
-// fuentes de verdad para la navegación.
+// fuentes de verdad para la navegación. "Lo que debo" (/deudas) incluye las
+// deudas y los pagos recurrentes como pestañas de la misma página.
 export const NAV_GROUPS: NavGroup[] = [
   { label: null, items: [{ href: '/dashboard', label: 'Inicio', icon: HomeIcon }] },
   {
     label: 'Dinero',
+    icon: LandmarkIcon,
     items: [
       { href: '/transacciones', label: 'Transacciones', icon: ArrowLeftRightIcon },
       { href: '/cuentas', label: 'Cuentas', icon: LandmarkIcon },
       { href: '/tarjetas', label: 'Tarjetas', icon: CreditCardIcon },
-    ],
-  },
-  {
-    label: 'Planificación',
-    items: [
-      { href: '/presupuestos', label: 'Presupuestos', icon: TargetIcon },
-      { href: '/ahorro', label: 'Ahorro', icon: PiggyBankIcon },
-      { href: '/deudas', label: 'Pagos recurrentes', icon: RepeatIcon },
+      { href: '/deudas', label: 'Lo que debo', icon: RepeatIcon },
       { href: '/prestamos', label: 'Me deben', icon: CoinsIcon },
     ],
   },
   {
+    label: 'Ahorro',
+    icon: PiggyBankIcon,
+    items: [
+      { href: '/presupuestos', label: 'Presupuestos', icon: TargetIcon },
+      { href: '/ahorro', label: 'Ahorro', icon: PiggyBankIcon },
+    ],
+  },
+  {
     label: 'Pareja',
+    icon: HeartIcon,
     items: [
       { href: '/metas', label: 'Metas', icon: FlagIcon },
       { href: '/gastos-compartidos', label: 'Gastos compartidos', icon: UsersIcon },
@@ -47,12 +50,13 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     label: 'Análisis',
+    more: true,
     items: [
       { href: '/reportes', label: 'Reportes', icon: BarChartIcon },
       { href: '/tendencias', label: 'Tendencias', icon: TrendingUpIcon },
     ],
   },
-  { label: null, items: [{ href: '/configuracion', label: 'Configuración', icon: SettingsIcon }] },
+  { label: null, more: true, items: [{ href: '/configuracion', label: 'Configuración', icon: SettingsIcon }] },
 ];
 
 // Igual criterio que LINKED_ONLY_VIEWS en el prototipo: Metas y Gastos
@@ -65,7 +69,7 @@ const LINKED_ONLY_HREFS = ['/metas', '/gastos-compartidos'];
 
 export function visibleNavGroups(linked: boolean): NavGroup[] {
   return NAV_GROUPS.map((g) => ({
-    label: g.label,
+    ...g,
     items: g.items.filter((it) => linked || !LINKED_ONLY_HREFS.includes(it.href)),
   })).filter((g) => g.items.length > 0);
 }

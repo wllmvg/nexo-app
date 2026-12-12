@@ -9,8 +9,8 @@ import type { DebtWithInstallments } from '@/lib/data/debts';
 import type { ReminderWithScope } from '@/lib/data/reminders';
 
 // Misma decisión que en el prototipo: "Pagos recurrentes" vive como pestaña
-// dentro de esta misma página, no como ítem de menú aparte — el nav ya
-// apunta aquí bajo el nombre "Pagos recurrentes" (ver Sidebar.tsx).
+// dentro de esta misma página, no como ítem de menú aparte — el nav apunta
+// aquí bajo el nombre "Lo que debo" (ver Sidebar.tsx).
 export function DeudasTabsClient({
     debts,
     reminders,
