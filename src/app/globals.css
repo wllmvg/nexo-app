@@ -29,7 +29,7 @@ html {
   --shadow: 0 10px 30px -12px rgba(221, 111, 168, 0.28);
 }
 
-/* Login, signup y portada - paleta propia (azul/verde del logomark), más
+/* Login y portada - paleta propia (azul/verde del logomark), más
    viva que el pastel de Sylveon. Selector más específico que
    [data-theme='sylveon'] de arriba, así gana sin depender del orden. */
 [data-theme='sylveon'].force-light {
@@ -43,6 +43,53 @@ html {
   --primary-dark: #1d4fd8;
   --accent: #14c99a;
   --shadow: 0 10px 30px -12px rgba(47, 111, 235, 0.28);
+}
+
+.force-light ::selection { background: #cddcff; color: #142238; }
+.force-light summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.force-light a:focus-visible, .force-light button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+html:has(.force-light) { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html:has(.force-light) { scroll-behavior: auto; } }
+
+/* Portada: azul noche. */
+[data-theme='portada'] {
+  --fondo: #0e1430;
+  --bg: #0e1430;
+  --surface: #171f42;
+  --surface-alt: #202a55;
+  --border: #2c3a63;
+  --text: #f1f4ff;
+  --text-soft: #b3bfe0;
+  --primary: #8aa0ff;
+  --primary-dark: #a9b9ff;
+  --accent: #14c99a;
+  --radius: 22px;
+  --radius-sm: 999px;
+  background: var(--bg);
+  color: var(--text);
+}
+html:has([data-theme='portada']) { background: #0e1430; color-scheme: dark; }
+
+/* Animaciones de la portada: solo CSS, y solo si no se pidió reducir el movimiento.
+   Sin soporte de animation-timeline, el contenido simplemente se ve quieto. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes portada-entra { from { opacity: 0; translate: 0 28px; } to { opacity: 1; translate: 0 0; } }
+  [data-theme='portada'] :is(a, article) { transition: transform .25s cubic-bezier(.2,.8,.2,1), border-color .25s, box-shadow .25s; }
+  [data-theme='portada'] a[class*='rounded']:hover { transform: translateY(-2px); }
+  [data-theme='portada'] a[class*='rounded']:active { transform: scale(.97); }
+  [data-theme='portada'] article:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -20px rgba(0,0,0,.7); }
+  [data-theme='portada'] main > section:first-child > * { animation: portada-entra .7s cubic-bezier(.16,1,.3,1) both; }
+  [data-theme='portada'] main > section:first-child > :nth-child(2) { animation-delay: .1s; }
+  [data-theme='portada'] main > section:first-child > :nth-child(3) { animation-delay: .2s; }
+  [data-theme='portada'] main > section:first-child > :nth-child(4) { animation-delay: .3s; }
+  [data-theme='portada'] details[open] > p { animation: portada-entra .3s ease both; }
+  @supports (animation-timeline: view()) {
+    [data-theme='portada'] main > section:not(:first-child) :is(h2:not(article h2), article, ul > li, ol > li, dl > div, details, .grid > picture, .grid > img) {
+      animation: portada-entra linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
+  }
 }
 
 /* Claridad - claro y limpio, un solo acento índigo. Contraste AA en ambos modos. */
@@ -283,7 +330,7 @@ html[data-mode='dark'] [data-theme='claridad'] {
    variante. Los temas claros sí reciben una versión oscura para no
    deslumbrar de noche; la identidad de marca (primary/accent) se conserva,
    solo cambian superficie/texto/bordes.
-   .force-light (login, signup, portada) se queda siempre en modo claro sin
+   .force-light (login, portada) se queda siempre en modo claro sin
    importar el sistema - son páginas públicas sin perfil todavía, no hay
    "tema del usuario" que respetar ahí. */
 html[data-mode='dark'] [data-theme='sylveon']:not(.force-light) {

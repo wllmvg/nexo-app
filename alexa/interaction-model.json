@@ -1,0 +1,742 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "mi asistente",
+      "intents": [
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NavigateHomeIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.YesIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NoIntent",
+          "samples": []
+        },
+        {
+          "name": "GastoIntent",
+          "samples": [
+            "anota un gasto",
+            "anota un gasto de {monto}",
+            "gasté {monto}",
+            "gasté {monto} en {categoria}",
+            "gasté {monto} en {categoria} de {cuenta}",
+            "gasté {monto} de {cuenta}",
+            "anota {monto} en {categoria}"
+          ],
+          "slots": [
+            {
+              "name": "monto",
+              "type": "AMAZON.NUMBER",
+              "samples": [
+                "{monto}",
+                "{monto} pesos"
+              ]
+            },
+            {
+              "name": "cuenta",
+              "type": "CUENTA",
+              "samples": [
+                "{cuenta}",
+                "de {cuenta}",
+                "en {cuenta}",
+                "desde {cuenta}"
+              ]
+            },
+            {
+              "name": "categoria",
+              "type": "CATEGORIA"
+            }
+          ]
+        },
+        {
+          "name": "MeDebeIntent",
+          "samples": [
+            "anota que me deben",
+            "{persona} me debe",
+            "{persona} me debe {monto}",
+            "anota que {persona} me debe {monto}",
+            "le presté {monto} a {persona}"
+          ],
+          "slots": [
+            {
+              "name": "persona",
+              "type": "AMAZON.FirstName",
+              "samples": [
+                "{persona}",
+                "fue {persona}"
+              ]
+            },
+            {
+              "name": "monto",
+              "type": "AMAZON.NUMBER",
+              "samples": [
+                "{monto}",
+                "{monto} pesos"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "PagoMensualIntent",
+          "samples": [
+            "anota un pago mensual",
+            "crea un pago mensual de {nombre}",
+            "pago {monto} de {nombre} cada mes",
+            "pago {monto} de {nombre} el día {dia} de cada mes"
+          ],
+          "slots": [
+            {
+              "name": "nombre",
+              "type": "PAGO",
+              "samples": [
+                "{nombre}",
+                "el {nombre}",
+                "para {nombre}"
+              ]
+            },
+            {
+              "name": "monto",
+              "type": "AMAZON.NUMBER",
+              "samples": [
+                "{monto}",
+                "{monto} pesos"
+              ]
+            },
+            {
+              "name": "dia",
+              "type": "AMAZON.NUMBER",
+              "samples": [
+                "{dia}",
+                "el día {dia}",
+                "el {dia}"
+              ]
+            },
+            {
+              "name": "cuenta",
+              "type": "CUENTA",
+              "samples": [
+                "{cuenta}",
+                "de {cuenta}",
+                "en {cuenta}",
+                "desde {cuenta}"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "SaldoIntent",
+          "samples": [
+            "cuánto tengo",
+            "cuáles son mis saldos",
+            "cuánto tengo en {cuenta}",
+            "mi saldo en {cuenta}",
+            "mi resumen"
+          ],
+          "slots": [
+            {
+              "name": "cuenta",
+              "type": "CUENTA"
+            }
+          ]
+        },
+        {
+          "name": "GastadoIntent",
+          "samples": [
+            "cuánto he gastado",
+            "cuánto he gastado {periodo}",
+            "cuánto gasté {periodo}",
+            "cuánto llevo gastado {periodo}"
+          ],
+          "slots": [
+            {
+              "name": "periodo",
+              "type": "PERIODO"
+            }
+          ]
+        },
+        {
+          "name": "FaltaIntent",
+          "samples": [
+            "qué me falta pagar",
+            "qué debo pagar",
+            "mis pagos pendientes",
+            "cuánto me falta por pagar"
+          ],
+          "slots": []
+        },
+        {
+          "name": "DeudoresIntent",
+          "samples": [
+            "quién me debe",
+            "cuánto me deben",
+            "cuánto me debe {persona}"
+          ],
+          "slots": [
+            {
+              "name": "persona",
+              "type": "AMAZON.FirstName"
+            }
+          ]
+        },
+        {
+          "name": "PagaronIntent",
+          "samples": [
+            "ya me pagaron",
+            "{persona} ya me pagó",
+            "{persona} me pagó {monto}",
+            "{persona} me abonó {monto}",
+            "{persona} me pagó {monto} a {cuenta}"
+          ],
+          "slots": [
+            {
+              "name": "persona",
+              "type": "AMAZON.FirstName",
+              "samples": [
+                "{persona}",
+                "fue {persona}"
+              ]
+            },
+            {
+              "name": "cuenta",
+              "type": "CUENTA",
+              "samples": [
+                "{cuenta}",
+                "de {cuenta}",
+                "en {cuenta}",
+                "desde {cuenta}"
+              ]
+            },
+            {
+              "name": "monto",
+              "type": "AMAZON.NUMBER"
+            }
+          ]
+        },
+        {
+          "name": "BorrarIntent",
+          "samples": [
+            "borra el último",
+            "borra el último gasto",
+            "borra lo que anoté",
+            "deshaz el último gasto"
+          ],
+          "slots": []
+        }
+      ],
+      "types": [
+        {
+          "name": "CUENTA",
+          "values": [
+            {
+              "name": {
+                "value": "nequi"
+              }
+            },
+            {
+              "name": {
+                "value": "daviplata"
+              }
+            },
+            {
+              "name": {
+                "value": "bancolombia"
+              }
+            },
+            {
+              "name": {
+                "value": "efectivo"
+              }
+            },
+            {
+              "name": {
+                "value": "banco"
+              }
+            },
+            {
+              "name": {
+                "value": "ahorros"
+              }
+            },
+            {
+              "name": {
+                "value": "tarjeta"
+              }
+            }
+          ]
+        },
+        {
+          "name": "PAGO",
+          "values": [
+            {
+              "name": {
+                "value": "arriendo"
+              }
+            },
+            {
+              "name": {
+                "value": "internet"
+              }
+            },
+            {
+              "name": {
+                "value": "luz"
+              }
+            },
+            {
+              "name": {
+                "value": "agua"
+              }
+            },
+            {
+              "name": {
+                "value": "gas"
+              }
+            },
+            {
+              "name": {
+                "value": "celular"
+              }
+            },
+            {
+              "name": {
+                "value": "universidad"
+              }
+            },
+            {
+              "name": {
+                "value": "gimnasio"
+              }
+            },
+            {
+              "name": {
+                "value": "administración"
+              }
+            },
+            {
+              "name": {
+                "value": "seguro"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CATEGORIA",
+          "values": [
+            {
+              "id": "Comida",
+              "name": {
+                "value": "comida",
+                "synonyms": [
+                  "mercado",
+                  "almuerzo",
+                  "restaurante"
+                ]
+              }
+            },
+            {
+              "id": "Transporte",
+              "name": {
+                "value": "transporte",
+                "synonyms": [
+                  "bus",
+                  "taxi",
+                  "gasolina"
+                ]
+              }
+            },
+            {
+              "id": "Vivienda",
+              "name": {
+                "value": "vivienda",
+                "synonyms": [
+                  "arriendo",
+                  "servicios"
+                ]
+              }
+            },
+            {
+              "id": "Entretenimiento",
+              "name": {
+                "value": "entretenimiento",
+                "synonyms": [
+                  "cine",
+                  "salida"
+                ]
+              }
+            },
+            {
+              "id": "Salud",
+              "name": {
+                "value": "salud",
+                "synonyms": [
+                  "droguería",
+                  "medicinas"
+                ]
+              }
+            },
+            {
+              "id": "Suscripciones",
+              "name": {
+                "value": "suscripciones",
+                "synonyms": [
+                  "suscripción"
+                ]
+              }
+            },
+            {
+              "id": "Compras",
+              "name": {
+                "value": "compras",
+                "synonyms": [
+                  "ropa"
+                ]
+              }
+            },
+            {
+              "id": "Deudas",
+              "name": {
+                "value": "deudas",
+                "synonyms": [
+                  "deuda"
+                ]
+              }
+            },
+            {
+              "id": "Otro",
+              "name": {
+                "value": "otro",
+                "synonyms": [
+                  "otros"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PERIODO",
+          "values": [
+            {
+              "id": "dia",
+              "name": {
+                "value": "hoy",
+                "synonyms": [
+                  "el día de hoy"
+                ]
+              }
+            },
+            {
+              "id": "semana",
+              "name": {
+                "value": "esta semana",
+                "synonyms": [
+                  "en la semana"
+                ]
+              }
+            },
+            {
+              "id": "mes",
+              "name": {
+                "value": "este mes",
+                "synonyms": [
+                  "en el mes"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "dialog": {
+      "delegationStrategy": "ALWAYS",
+      "intents": [
+        {
+          "name": "GastoIntent",
+          "confirmationRequired": true,
+          "prompts": {
+            "confirmation": "Confirm.GastoIntent"
+          },
+          "slots": [
+            {
+              "name": "monto",
+              "type": "AMAZON.NUMBER",
+              "confirmationRequired": false,
+              "elicitationRequired": true,
+              "prompts": {
+                "elicitation": "Elicit.GastoIntent.monto"
+              }
+            },
+            {
+              "name": "cuenta",
+              "type": "CUENTA",
+              "confirmationRequired": false,
+              "elicitationRequired": true,
+              "prompts": {
+                "elicitation": "Elicit.GastoIntent.cuenta"
+              }
+            },
+            {
+              "name": "categoria",
+              "type": "CATEGORIA",
+              "confirmationRequired": false,
+              "elicitationRequired": false,
+              "prompts": {}
+            }
+          ]
+        },
+        {
+          "name": "MeDebeIntent",
+          "confirmationRequired": true,
+          "prompts": {
+            "confirmation": "Confirm.MeDebeIntent"
+          },
+          "slots": [
+            {
+              "name": "persona",
+              "type": "AMAZON.FirstName",
+              "confirmationRequired": false,
+              "elicitationRequired": true,
+              "prompts": {
+                "elicitation": "Elicit.MeDebeIntent.persona"
+              }
+            },
+            {
+              "name": "monto",
+              "type": "AMAZON.NUMBER",
+              "confirmationRequired": false,
+              "elicitationRequired": true,
+              "prompts": {
+                "elicitation": "Elicit.MeDebeIntent.monto"
+              }
+            }
+          ]
+        },
+        {
+          "name": "PagoMensualIntent",
+          "confirmationRequired": true,
+          "prompts": {
+            "confirmation": "Confirm.PagoMensualIntent"
+          },
+          "slots": [
+            {
+              "name": "nombre",
+              "type": "PAGO",
+              "confirmationRequired": false,
+              "elicitationRequired": true,
+              "prompts": {
+                "elicitation": "Elicit.PagoMensualIntent.nombre"
+              }
+            },
+            {
+              "name": "monto",
+              "type": "AMAZON.NUMBER",
+              "confirmationRequired": false,
+              "elicitationRequired": true,
+              "prompts": {
+                "elicitation": "Elicit.PagoMensualIntent.monto"
+              }
+            },
+            {
+              "name": "dia",
+              "type": "AMAZON.NUMBER",
+              "confirmationRequired": false,
+              "elicitationRequired": true,
+              "prompts": {
+                "elicitation": "Elicit.PagoMensualIntent.dia"
+              }
+            },
+            {
+              "name": "cuenta",
+              "type": "CUENTA",
+              "confirmationRequired": false,
+              "elicitationRequired": true,
+              "prompts": {
+                "elicitation": "Elicit.PagoMensualIntent.cuenta"
+              }
+            }
+          ]
+        },
+        {
+          "name": "PagaronIntent",
+          "confirmationRequired": true,
+          "prompts": {
+            "confirmation": "Confirm.PagaronIntent"
+          },
+          "slots": [
+            {
+              "name": "persona",
+              "type": "AMAZON.FirstName",
+              "confirmationRequired": false,
+              "elicitationRequired": true,
+              "prompts": {
+                "elicitation": "Elicit.PagaronIntent.persona"
+              }
+            },
+            {
+              "name": "cuenta",
+              "type": "CUENTA",
+              "confirmationRequired": false,
+              "elicitationRequired": true,
+              "prompts": {
+                "elicitation": "Elicit.PagaronIntent.cuenta"
+              }
+            },
+            {
+              "name": "monto",
+              "type": "AMAZON.NUMBER",
+              "confirmationRequired": false,
+              "elicitationRequired": false,
+              "prompts": {}
+            }
+          ]
+        }
+      ]
+    },
+    "prompts": [
+      {
+        "id": "Confirm.GastoIntent",
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "¿Anoto un gasto de {monto} pesos de {cuenta}?"
+          }
+        ]
+      },
+      {
+        "id": "Elicit.GastoIntent.monto",
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "¿De cuánto?"
+          }
+        ]
+      },
+      {
+        "id": "Elicit.GastoIntent.cuenta",
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "¿De qué cuenta?"
+          }
+        ]
+      },
+      {
+        "id": "Confirm.MeDebeIntent",
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "¿Anoto que {persona} te debe {monto} pesos?"
+          }
+        ]
+      },
+      {
+        "id": "Elicit.MeDebeIntent.persona",
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "¿Quién?"
+          }
+        ]
+      },
+      {
+        "id": "Elicit.MeDebeIntent.monto",
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "¿De cuánto?"
+          }
+        ]
+      },
+      {
+        "id": "Confirm.PagoMensualIntent",
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "¿Creo el pago de {nombre} por {monto} pesos, el día {dia} de cada mes, desde {cuenta}?"
+          }
+        ]
+      },
+      {
+        "id": "Elicit.PagoMensualIntent.nombre",
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "¿El pago de qué?"
+          }
+        ]
+      },
+      {
+        "id": "Elicit.PagoMensualIntent.monto",
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "¿De cuánto?"
+          }
+        ]
+      },
+      {
+        "id": "Elicit.PagoMensualIntent.dia",
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "¿Qué día del mes?"
+          }
+        ]
+      },
+      {
+        "id": "Elicit.PagoMensualIntent.cuenta",
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "¿De qué cuenta?"
+          }
+        ]
+      },
+      {
+        "id": "Confirm.PagaronIntent",
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "¿Anoto que {persona} te pagó, en {cuenta}?"
+          }
+        ]
+      },
+      {
+        "id": "Elicit.PagaronIntent.persona",
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "¿Quién?"
+          }
+        ]
+      },
+      {
+        "id": "Elicit.PagaronIntent.cuenta",
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "¿De qué cuenta?"
+          }
+        ]
+      }
+    ]
+  }
+}

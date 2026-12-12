@@ -9,7 +9,7 @@
 [![Funciona con Alexa](https://img.shields.io/badge/funciona%20con-Alexa-00a8e1?style=flat-square)](#también-le-puedes-hablar-a-alexa)
 [![PC y celular](https://img.shields.io/badge/PC%20y%20celular-en%20el%20navegador-14c99a?style=flat-square)](#en-el-celular)
 
-**[Para qué sirve](#para-qué-sirve)** · **[Un mes con Nexo](#un-mes-con-nexo)** · **[Qué trae](#qué-trae)** · **[En pareja](#en-pareja)** · **[Alexa](#también-le-puedes-hablar-a-alexa)** · **[Preguntas](#preguntas-frecuentes)**
+**[Para qué sirve](#para-qué-sirve)** · **[Monta el tuyo](#monta-tu-propio-nexo)** · **[Un mes con Nexo](#un-mes-con-nexo)** · **[Qué trae](#qué-trae)** · **[En pareja](#en-pareja)** · **[Alexa](#también-le-puedes-hablar-a-alexa)** · **[Preguntas](#preguntas-frecuentes)** · **[Desarrolladores](#para-desarrolladores)**
 
 <img src="docs/media/recorrido.gif" alt="Recorrido por Nexo: inicio, presupuestos, ahorro, deudas, reportes y tendencias" width="900">
 
@@ -18,6 +18,8 @@
 Nexo es una app para llevar tus cuentas desde el computador o el celular. Anotas lo que entra y lo que sale, y ella te dice cuánto puedes gastar, qué debes y qué pagos se vienen.
 
 Si tienes pareja, pueden vincularse. Cada quien sigue manejando lo suyo y comparten solo lo que de verdad es de los dos.
+
+No es un servicio donde te registras. Descargas el código y montas tu propio Nexo, con tu base de datos: [aquí está cómo](#monta-tu-propio-nexo).
 
 > Está en una versión temprana (0.x). Las imágenes usan datos de ejemplo.
 
@@ -111,7 +113,7 @@ Cuánto entró, cuánto salió, en qué categorías y desde qué cuentas.
 
 ## En pareja
 
-Uno le pasa su código al otro y quedan vinculados. Desde ahí aparecen dos secciones nuevas.
+Creas un usuario para cada uno en tu Supabase. Luego uno le pasa su código al otro, desde Configuración, y quedan vinculados. Desde ahí aparecen dos secciones nuevas.
 
 **Gastos compartidos.** Escribes cuánto costó algo y eliges cómo repartirlo: según lo que gana cada uno, mitad y mitad o a tu manera. Cada quien anota su parte desde su propia cuenta.
 
@@ -135,6 +137,8 @@ Sales de la tienda, llegas a la casa y se lo dices antes de que se te olvide.
 
 Se activa en **Configuración > Conexiones**. Ahí generas una clave personal y la puedes quitar cuando quieras. Ojo: quien tenga esa clave puede registrar cosas a tu nombre.
 
+La skill la montas en tu propia cuenta de AWS, siguiendo [la guía paso a paso](alexa/README.md).
+
 ## En el celular
 
 <div align="center">
@@ -145,7 +149,88 @@ Se activa en **Configuración > Conexiones**. Ahí generas una clave personal y 
 
 No hay que descargar nada de una tienda. Se abre en el navegador, con la barra abajo y el botón "+" siempre a mano.
 
+## Monta tu propio Nexo
+
+Necesitas [Node.js](https://nodejs.org) 20 o más nuevo y una cuenta gratuita en [Supabase](https://supabase.com). Para tenerlo en internet, además, una en [Vercel](https://vercel.com).
+
+### 1. Descarga el código
+
+```bash
+git clone https://github.com/wllmvg/nexo-app.git
+cd nexo-app
+npm install
+```
+
+### 2. Prepara la base de datos
+
+1. En Supabase crea un proyecto.
+2. En **SQL Editor** pega y corre [`supabase/schema.sql`](supabase/schema.sql), y después [`supabase/prefs.sql`](supabase/prefs.sql).
+
+### 3. Cierra el registro y crea tu usuario
+
+1. **Authentication → Sign In / Providers**: apaga **Allow new users to sign up**. No te saltes este paso. La app no tiene formulario de registro, pero sin apagarlo cualquiera podría crear una cuenta llamando a tu Supabase directamente.
+2. **Authentication → Users → Add user → Create new user**: correo, contraseña y marca **Auto Confirm User**.
+3. Si van a ser dos, crea también el de tu pareja.
+
+El nombre de cada uno se cambia después, en Configuración.
+
+### 4. Conecta y prueba
+
+Copia `.env.local.example` como `.env.local` y pon la **Project URL** y la clave **anon public** (Supabase → Project Settings → API).
+
+```bash
+npm run dev
+```
+
+Abre <http://localhost:3000/login> y entra con el usuario que creaste. La portada no tiene botón para entrar: guarda esa dirección. En <http://localhost:3000/demo> está la app completa con datos inventados, para que cualquiera la pruebe sin tocar tu base.
+
+### 5. Súbelo a Vercel
+
+1. Sube tu copia a GitHub e impórtala en Vercel.
+2. En **Environment Variables** agrega `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`, y despliega.
+3. En Supabase → **Authentication → URL Configuration** pon la dirección que te dio Vercel en **Site URL**, y agrega `https://tu-direccion/restablecer-password` a **Redirect URLs**. Sin esto no funciona recuperar la contraseña.
+
+Google Calendar y el resumen semanal por correo son opcionales. Sus variables están explicadas en [`.env.local.example`](.env.local.example).
+
+## Para desarrolladores
+
+Next.js 14 (App Router y Server Actions), React 18, TypeScript, Tailwind y Supabase (Postgres, Auth y Realtime).
+
+### Comandos
+
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Servidor de desarrollo. Compila cada pantalla la primera vez que la abres. |
+| `npm run build` y `npm start` | Versión de producción. Úsala para juzgar la velocidad. |
+| `npm run lint` | ESLint. |
+| `npm run typecheck` | TypeScript sin generar archivos. |
+| `node src/lib/demo/demo.test.mjs` | Prueba la base en memoria de la demo (Node 22.18 o más nuevo). |
+| `node alexa/test.js` | Prueba la skill con Supabase simulado. |
+
+### Dónde está cada cosa
+
+| Ruta | Contenido |
+|---|---|
+| `src/app/(app)` | Las pantallas con sesión. Cada una tiene su `loading.tsx`. |
+| `src/app/page.tsx` | La portada. |
+| `src/lib/data` | Lecturas. |
+| `src/lib/actions` | Escrituras, como Server Actions. |
+| `src/lib/demo` | La demo: datos inventados y una base en memoria. |
+| `src/components` | Interfaz, agrupada por pantalla. |
+| `supabase` | Esquema, funciones y políticas. |
+| `alexa` | La skill y su guía. |
+
+### Cómo está pensado
+
+- La seguridad vive en la base: cada tabla tiene RLS. La clave **anon** es pública; la **service role** solo la usa el correo semanal y nunca debe llegar al navegador.
+- El saldo de cuentas y apartados lo actualizan triggers de Postgres, no la app.
+- Los colores son variables CSS por tema. Los iconos son SVG propios, en `src/components/icons.tsx`.
+- En la demo, `createClient()` devuelve la base en memoria y los cambios se guardan en una cookie del visitante. Si usas un método de Supabase nuevo, agrégalo también en `src/lib/demo/db.ts`, y si cambias un trigger o un valor por defecto del esquema, refléjalo ahí.
+
 ## Preguntas frecuentes
+
+**¿Cómo creo otra cuenta?**
+Desde tu Supabase, en **Authentication → Users**. La app no deja registrarse.
 
 **¿Se conecta con mi banco?**
 No. Los movimientos los anotas tú, o subes el extracto en un archivo CSV.

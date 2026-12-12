@@ -60,13 +60,6 @@ export default function LoginPage() {
           {state?.error && <p className="text-sm text-negative">{state.error}</p>}
           <SubmitButton />
         </form>
-
-        <p className="mt-5 text-center text-sm text-text-soft">
-          ¿No tienes cuenta?{' '}
-          <Link href="/signup" className="font-semibold text-primary-dark">
-            Regístrate
-          </Link>
-        </p>
       </div>
     </div>
   );

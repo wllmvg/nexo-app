@@ -1,12 +1,19 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { DEMO_COOKIE } from '@/lib/demo/cookies';
 
 // Corre en cada request. Dos trabajos:
 //  1. Refrescar el token de sesión de Supabase (si expiró, lo renueva).
 //  2. Redirigir a /login si alguien entra a una ruta protegida sin sesión,
-//     y a /dashboard si alguien con sesión entra a /login o /signup.
+//     y a /dashboard si alguien con sesión entra a /login.
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request: { headers: request.headers } });
+
+  // La demo no tiene sesión ni toca Supabase (ver lib/supabase/server.ts). /login sale de ella.
+  const path = request.nextUrl.pathname;
+  if (request.cookies.get(DEMO_COOKIE)?.value === '1' && path !== '/login' && path !== '/api/cron/weekly') {
+    return path.startsWith('/api/google') ? NextResponse.redirect(new URL('/configuracion', request.url)) : response;
+  }
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -32,13 +39,13 @@ export async function middleware(request: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser();
 
-  const isAuthRoute = request.nextUrl.pathname.startsWith('/login')
-    || request.nextUrl.pathname.startsWith('/signup');
+  const isAuthRoute = request.nextUrl.pathname.startsWith('/login');
   // /restablecer-password llega con el token de recuperación en el fragmento
   // de la URL (#access_token=...), que nunca se manda al servidor - en el
   // primer request todavía no hay sesión, así que no puede exigirse una acá.
   const isPublicRoute = request.nextUrl.pathname === '/'
     || request.nextUrl.pathname === '/api/cron/weekly' // se protege con CRON_SECRET
+    || request.nextUrl.pathname.startsWith('/demo') // entrar y salir de la demo
     || request.nextUrl.pathname === '/olvide-password'
     || request.nextUrl.pathname === '/restablecer-password'
     || isAuthRoute;

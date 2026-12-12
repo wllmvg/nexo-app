@@ -76,7 +76,7 @@ export async function updateCurrency(_prevState: ActionState, formData: FormData
 }
 
 // Para quien creó su cuenta como "Personal" y quiere vincularse después - el
-// mismo código que se pide en el signup, pero desde Configuración. Solo
+// código de la pareja, desde Configuración. Solo
 // mueve el household_id de ESTE perfil; las cuentas/transacciones (privadas,
 // por profile_id) no se tocan.
 export async function joinHousehold(_prevState: ActionState, formData: FormData): Promise<ActionState> {

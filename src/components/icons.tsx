@@ -334,7 +334,7 @@ export function EmojiOrIcon({
     return <span className={className}>{value.length > 4 ? '•' : value}</span>;
 }
 
-// ---- logomark de Nexo - reemplaza el mark genérico en login/signup/portada.
+// ---- logomark de Nexo - reemplaza el mark genérico en login/portada.
 // A color propio (degradados azul/verde), no es un ícono de línea de un solo
 // tono como el resto: no pasa por Svg/currentColor. ----
 export function NexoMarkIcon(props: SVGProps<SVGSVGElement>) {

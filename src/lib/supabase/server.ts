@@ -1,11 +1,17 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import type { Database } from '@/lib/database.types';
+import { demoClient, isDemo } from '@/lib/demo/server';
 
 // Usar en Server Components, Server Actions y Route Handlers. Lee/escribe la
 // sesión desde las cookies de la petición - así RLS en Supabase sabe quién
 // es auth.uid() sin que el cliente tenga que mandar el token a mano.
-export function createClient() {
+export function createClient(): ReturnType<typeof realClient> {
+  if (isDemo()) return demoClient() as unknown as ReturnType<typeof realClient>;
+  return realClient();
+}
+
+function realClient() {
   const cookieStore = cookies();
 
   return createServerClient<Database>(

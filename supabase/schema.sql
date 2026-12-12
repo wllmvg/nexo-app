@@ -398,7 +398,7 @@ create policy "Ver/editar solo mis propios apartados"
   with check (profile_id = auth.uid());
 
 -- ============================================================================
--- FUNCIÓN: crear hogar nuevo con código de invitación (para el signup "Crear hogar")
+-- FUNCIÓN: crear hogar nuevo con código de invitación (usuario nuevo o al desvincularse)
 -- ============================================================================
 -- Antes usaba md5(random())::text, que solo da caracteres hexadecimales
 -- (0-9a-f) - 16^6 ≈ 16.7 millones de combinaciones. Con un SaaS público,
@@ -441,7 +441,7 @@ end;
 $$;
 
 -- ============================================================================
--- FUNCIÓN: validar un código de invitación (para el signup "Unirme con código")
+-- FUNCIÓN: validar un código de invitación (para vincularse desde Configuración)
 -- Se necesita porque en ese momento el usuario TODAVÍA no está autenticado
 -- (estamos validando el código ANTES de crear su cuenta), así que una
 -- consulta normal a `households` chocaría con RLS. security definer la
@@ -458,10 +458,7 @@ $$;
 
 -- ============================================================================
 -- TRIGGER: crear el perfil automáticamente al crear el usuario de auth.
--- Evita depender de que haya sesión activa justo después de signUp() - que
--- NO la hay si "Confirm email" está activado (el caso más común). El nombre
--- y el household_id se guardan como metadata al momento del registro
--- (auth.signUp({ options: { data: {...} } })) y este trigger los lee.
+-- No hay registro en la app: los usuarios se crean en Supabase → Authentication → Users.
 -- ============================================================================
 create or replace function handle_new_user()
 returns trigger
@@ -469,17 +466,27 @@ language plpgsql
 security definer
 set search_path = public
 as $$
+declare
+  v_hogar uuid := (new.raw_user_meta_data->>'household_id')::uuid;
 begin
+  -- Los usuarios se crean desde Supabase, sin metadata: cada uno arranca con su propio hogar.
+  if v_hogar is null then
+    select id into v_hogar from create_household_with_invite();
+  end if;
   insert into public.profiles (id, household_id, name, mark)
   values (
     new.id,
-    (new.raw_user_meta_data->>'household_id')::uuid,
+    v_hogar,
     coalesce(new.raw_user_meta_data->>'name', 'Nueva persona'),
     coalesce(left(new.raw_user_meta_data->>'name', 2), '👤')
   );
   return new;
 end;
 $$;
+
+-- Sin sesión nadie crea hogares ni prueba códigos de invitación.
+revoke execute on function create_household_with_invite(), find_household_by_invite_code(text) from public, anon;
+grant execute on function create_household_with_invite(), find_household_by_invite_code(text) to authenticated;
 
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
