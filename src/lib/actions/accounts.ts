@@ -67,6 +67,7 @@ export async function updateAccount(_prevState: ActionState, formData: FormData)
     if (error) return { error: error.message };
 
     revalidatePath('/cuentas');
+    revalidatePath('/tarjetas');
     revalidatePath('/dashboard');
     return null;
 }
@@ -82,6 +83,7 @@ export async function deleteAccount(id: string): Promise<{ error?: string }> {
     if (error) return { error: error.message };
 
     revalidatePath('/cuentas');
+    revalidatePath('/tarjetas');
     revalidatePath('/dashboard');
     revalidatePath('/transacciones');
     return {};

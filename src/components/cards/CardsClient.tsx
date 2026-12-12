@@ -2,14 +2,19 @@
 
 import { useState } from 'react';
 import { CardModal } from './CardModal';
+import { AccountModal } from '@/components/accounts/AccountModal';
+import { ConfirmModal } from '@/components/shared/ConfirmModal';
+import { deleteAccount } from '@/lib/actions/accounts';
 import { cardGradient } from '@/lib/card-style';
 import { formatCurrency } from '@/lib/format';
-import { EmojiOrIcon, ACCOUNT_ICON_MAP, PlusIcon } from '@/components/icons';
+import { EmojiOrIcon, ACCOUNT_ICON_MAP, PlusIcon, PencilIcon, XIcon } from '@/components/icons';
 import type { Profile } from '@/lib/database.types';
 import type { CardWithRecent } from '@/lib/data/cards';
 
 export function CardsClient({ cards, profile }: { cards: CardWithRecent[]; profile: Profile }) {
     const [modalOpen, setModalOpen] = useState(false);
+    const [editing, setEditing] = useState<CardWithRecent | null>(null);
+    const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
     const fmt = (n: number) => formatCurrency(n, profile);
 
     return (
@@ -29,7 +34,7 @@ export function CardsClient({ cards, profile }: { cards: CardWithRecent[]; profi
 
             {cards.length === 0 && (
                 <p className="rounded bg-surface border border-border p-8 text-center text-sm text-text-soft">
-                    Aún no tienes tarjetas registradas. Agrégalas desde aquí o desde Cuentas.
+                    Aún no tienes tarjetas registradas. Agrega la primera con el botón de arriba.
                 </p>
             )}
 
@@ -46,7 +51,15 @@ export function CardsClient({ cards, profile }: { cards: CardWithRecent[]; profi
                             <div className="pointer-events-none absolute -right-8 -top-8 h-36 w-36 rounded-full bg-white/10" />
                             <div className="flex items-start justify-between">
                                 <EmojiOrIcon value={c.icon} map={ACCOUNT_ICON_MAP} className="h-6 w-6" />
-                                <span className="text-[11px] opacity-75">Crédito</span>
+                                <div className="relative flex items-center gap-1">
+                                    <span className="mr-1 text-[11px] opacity-75">Crédito</span>
+                                    <button onClick={() => setEditing(c)} className="grid h-9 w-9 place-items-center rounded-sm hover:bg-white/20" title="Editar" aria-label={`Editar ${c.name}`}>
+                                        <PencilIcon />
+                                    </button>
+                                    <button onClick={() => setConfirmDeleteId(c.id)} className="grid h-9 w-9 place-items-center rounded-sm hover:bg-white/20" title="Eliminar" aria-label={`Eliminar ${c.name}`}>
+                                        <XIcon />
+                                    </button>
+                                </div>
                             </div>
                             <div>
                                 <div className="font-display text-[15px] font-semibold">{c.name}</div>
@@ -79,6 +92,17 @@ export function CardsClient({ cards, profile }: { cards: CardWithRecent[]; profi
             </div>
 
             {modalOpen && <CardModal profile={profile} onClose={() => setModalOpen(false)} />}
+            {editing && <AccountModal account={editing} onClose={() => setEditing(null)} />}
+            {confirmDeleteId && (
+                <ConfirmModal
+                    message="¿Eliminar esta tarjeta? También se borran sus movimientos."
+                    onConfirm={async () => {
+                        await deleteAccount(confirmDeleteId);
+                        setConfirmDeleteId(null);
+                    }}
+                    onCancel={() => setConfirmDeleteId(null)}
+                />
+            )}
         </div>
     );
 }

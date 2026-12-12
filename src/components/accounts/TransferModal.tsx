@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useFormState, useFormStatus } from 'react-dom';
 import { transferBetweenAccounts, type ActionState } from '@/lib/actions/transactions';
+import { todayISO } from '@/lib/reminders-utils';
 import type { Account } from '@/lib/database.types';
 import { Modal } from '@/components/shared/Modal';
 
@@ -80,7 +81,7 @@ export function TransferModal({ accounts, onClose }: { accounts: Account[]; onCl
                         name="date"
                         type="date"
                         required
-                        defaultValue={new Date().toISOString().slice(0, 10)}
+                        defaultValue={todayISO()}
                         className="input"
                     />
                 </div>

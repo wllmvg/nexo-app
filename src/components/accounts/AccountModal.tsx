@@ -23,18 +23,17 @@ function SubmitButton({ label }: { label: string }) {
 
 export function AccountModal({
     account,
-    defaultType,
     onClose,
 }: {
     account: Account | null;
-    defaultType?: AccountType;
     onClose: () => void;
 }) {
     const isEdit = !!account;
     const [state, formAction] = useFormState<ActionState, FormData>(isEdit ? updateAccount : createAccount, null);
     const justSubmitted = useRef(false);
 
-    const [type, setType] = useState<AccountType>(account?.type ?? defaultType ?? 'debito');
+    // Desde aquí solo se crean cuentas; las tarjetas se crean con CardModal.
+    const type: AccountType = account?.type ?? 'debito';
     const [icon, setIcon] = useState(account?.icon ?? (type === 'credito' ? '💳' : '🏦'));
     const [color, setColor] = useState(account?.color ?? ACCOUNT_COLORS[0]);
 
@@ -54,25 +53,6 @@ export function AccountModal({
                 <input type="hidden" name="type" value={type} />
                 <input type="hidden" name="icon" value={icon} />
                 <input type="hidden" name="color" value={color} />
-
-                {!isEdit && (
-                    <div className="flex gap-2 rounded-sm bg-surface-alt p-1">
-                        <button
-                            type="button"
-                            onClick={() => setType('debito')}
-                            className={`flex-1 rounded-sm py-2 text-sm font-semibold ${type === 'debito' ? 'bg-primary text-surface' : 'text-text-soft'}`}
-                        >
-                            Cuenta
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setType('credito')}
-                            className={`flex-1 rounded-sm py-2 text-sm font-semibold ${type === 'credito' ? 'bg-primary text-surface' : 'text-text-soft'}`}
-                        >
-                            Deuda / crédito
-                        </button>
-                    </div>
-                )}
 
                 <div>
                     <label className="mb-1 block text-xs font-semibold text-text-soft">Nombre</label>

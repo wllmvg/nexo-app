@@ -32,6 +32,8 @@ export default async function DashboardPage() {
     getLoans(profile.id),
   ]);
 
+  // Las tarjetas de crédito viven en /tarjetas; los totales sí las cuentan.
+  const wallets = accounts.filter((a) => a.type !== 'credito');
   const envelopesTotal = envelopes.reduce((s, e) => s + Number(e.balance), 0);
   const tienesRaw = accounts.filter((a) => a.balance > 0).reduce((s, a) => s + a.balance, 0);
   // "Tienes" es lo disponible de verdad — se le resta lo que ya está
@@ -78,11 +80,11 @@ export default async function DashboardPage() {
     cuentas: (
       <div className={CARD}>
         <h3 className={H3}>Tus cuentas</h3>
-        {accounts.length === 0 ? (
+        {wallets.length === 0 ? (
           <p className="text-sm text-text-soft">Aún no has agregado cuentas.</p>
         ) : (
           <div className="flex flex-col gap-3">
-            {accounts.map((a) => (
+            {wallets.map((a) => (
               <div key={a.id} className="flex items-center gap-2.5 text-sm">
                 <span className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full" style={{ background: `${a.color}22`, color: a.color }}>
                   <EmojiOrIcon value={a.icon} map={ACCOUNT_ICON_MAP} className="h-4 w-4" />

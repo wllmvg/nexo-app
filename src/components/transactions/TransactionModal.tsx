@@ -31,11 +31,13 @@ function nowLocal() {
 
 export function TransactionModal({
     transaction,
+    defaultType,
     accounts,
     envelopes,
     onClose,
 }: {
     transaction: Transaction | null;
+    defaultType?: TxType;
     accounts: Account[];
     envelopes: Envelope[];
     onClose: () => void;
@@ -47,7 +49,7 @@ export function TransactionModal({
     );
     const justSubmitted = useRef(false);
 
-    const [type, setType] = useState<TxType>(transaction?.type ?? 'gasto');
+    const [type, setType] = useState<TxType>(transaction?.type ?? defaultType ?? 'gasto');
     const categories = categoriesForType(type);
     const categoryKeys = Object.keys(categories);
     const [category, setCategory] = useState<string>(transaction?.category ?? categoryKeys[0] ?? '');

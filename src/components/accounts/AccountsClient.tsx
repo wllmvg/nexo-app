@@ -24,6 +24,8 @@ export function AccountsClient({
     const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
     const fmt = (n: number) => formatCurrency(n, profile);
 
+    // Las tarjetas de crédito viven en /tarjetas; totales y transferencias sí las cuentan.
+    const wallets = accounts.filter((a) => a.type !== 'credito');
     const envelopesTotal = envelopes.reduce((s, e) => s + Number(e.balance), 0);
     const tienesRaw = accounts.filter((a) => a.balance > 0).reduce((s, a) => s + a.balance, 0);
     const tienes = Math.max(0, tienesRaw - envelopesTotal);
@@ -77,12 +79,12 @@ export function AccountsClient({
             </div>
 
             <div className="flex flex-col gap-2.5">
-                {accounts.length === 0 && (
+                {wallets.length === 0 && (
                     <p className="rounded bg-surface border border-border p-8 text-center text-sm text-text-soft">
                         Agrega tu primera cuenta para empezar a organizar de dónde viene tu dinero.
                     </p>
                 )}
-                {accounts.map((a) => (
+                {wallets.map((a) => (
                     <div key={a.id} className="flex items-center gap-3.5 rounded-sm border border-border bg-surface p-4 shadow">
                         <div
                             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
@@ -93,7 +95,7 @@ export function AccountsClient({
                         <div className="min-w-0 flex-1">
                             <div className="text-[15px] font-semibold">{a.name}</div>
                             <div className="text-xs text-text-soft">
-                                {a.type === 'credito' ? 'Deuda / crédito' : 'Cuenta'} · Saldo inicial {fmt(a.initial_balance)}
+                                Cuenta · Saldo inicial {fmt(a.initial_balance)}
                             </div>
                         </div>
                         <div className={`font-mono text-[15px] font-bold ${a.balance < 0 ? 'text-negative' : 'text-positive'}`}>
