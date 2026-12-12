@@ -6,7 +6,7 @@ import { ConfirmModal } from '@/components/shared/ConfirmModal';
 import { deleteDebt, payInstallment, unpayInstallment } from '@/lib/actions/debts';
 import { addToGoogleCalendar } from '@/lib/actions/google';
 import { formatCurrency } from '@/lib/format';
-import { PencilIcon, XIcon, CheckIcon, CalendarIcon, Undo2Icon, PlusIcon, ClockIcon, AlertTriangleIcon, ChevronRightIcon } from '@/components/icons';
+import { PencilIcon, XIcon, CheckIcon, CalendarIcon, Undo2Icon, PlusIcon, ClockIcon, AlertTriangleIcon, ChevronRightIcon, ChevronLeftIcon } from '@/components/icons';
 import type { Account, Profile } from '@/lib/database.types';
 import type { DebtWithInstallments } from '@/lib/data/debts';
 
@@ -39,6 +39,7 @@ export function DebtsClient({
     const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
     const [confirmPay, setConfirmPay] = useState<{ debtId: string; installmentId: string; number: number } | null>(null);
     const [confirmUnpay, setConfirmUnpay] = useState<{ debtId: string; installmentId: string; number: number } | null>(null);
+    const [monthOffset, setMonthOffset] = useState(0);
     const fmt = (n: number) => formatCurrency(n, profile);
 
     const filtered = useMemo(
@@ -93,9 +94,10 @@ export function DebtsClient({
     const nextDate = (d: DebtWithInstallments) => info(d).next?.due_date ?? '9999';
     const sorted = [...filtered].sort((x, y) => nextDate(x).localeCompare(nextDate(y)));
 
-    // Calendario del mes actual con todas las cuotas sin pagar.
-    const year = today.getFullYear();
-    const month = today.getMonth();
+    // Calendario del mes elegido con todas las cuotas sin pagar.
+    const shownMonth = new Date(today.getFullYear(), today.getMonth() + monthOffset, 1);
+    const year = shownMonth.getFullYear();
+    const month = shownMonth.getMonth();
     const blanks = (new Date(year, month, 1).getDay() + 6) % 7;
     const days = new Date(year, month + 1, 0).getDate();
     const due = new Map<number, { text: string[]; level: number; ink: string }>();
@@ -143,9 +145,17 @@ export function DebtsClient({
             <div className={filter === 'activas' ? 'grid items-start gap-4 lg:grid-cols-[minmax(280px,360px)_1fr]' : ''}>
                 {filter === 'activas' && (
                     <section className="w-full max-w-md rounded border border-border bg-surface p-3 shadow lg:max-w-none" aria-label="Calendario de pagos">
-                        <h2 className="mb-2 font-bold first-letter:uppercase">
-                            {today.toLocaleDateString('es', { month: 'long', year: 'numeric' })}
-                        </h2>
+                        <div className="mb-2 flex items-center justify-between gap-2">
+                            <button type="button" onClick={() => setMonthOffset((m) => m - 1)} className={iconBtn} title="Mes anterior" aria-label="Mes anterior">
+                                <ChevronLeftIcon />
+                            </button>
+                            <h2 className="font-bold first-letter:uppercase" aria-live="polite">
+                                {shownMonth.toLocaleDateString('es', { month: 'long', year: 'numeric' })}
+                            </h2>
+                            <button type="button" onClick={() => setMonthOffset((m) => m + 1)} className={iconBtn} title="Mes siguiente" aria-label="Mes siguiente">
+                                <ChevronRightIcon />
+                            </button>
+                        </div>
                         <div className="grid grid-cols-7 gap-1 text-center text-sm">
                             {WEEKDAYS.map((w, i) => (
                                 <span key={i} className="text-xs font-bold text-text-soft">{w}</span>
@@ -159,7 +169,7 @@ export function DebtsClient({
                                         key={day}
                                         title={mark?.text.join(' · ')}
                                         aria-label={mark ? `${day}, pagas ${mark.text.join(', ')}` : undefined}
-                                        className={`grid min-h-[38px] place-items-center rounded-sm border-2 ${mark ? 'font-extrabold' : 'border-transparent'} ${day === today.getDate() ? 'font-extrabold underline underline-offset-4' : ''}`}
+                                        className={`grid min-h-[38px] place-items-center rounded-sm border-2 ${mark ? 'font-extrabold' : 'border-transparent'} ${monthOffset === 0 && day === today.getDate() ? 'font-extrabold underline underline-offset-4' : ''}`}
                                         style={mark ? { borderColor: mark.ink, color: mark.ink, background: `color-mix(in srgb, ${mark.ink} 14%, var(--surface))` } : undefined}
                                     >
                                         {day}
