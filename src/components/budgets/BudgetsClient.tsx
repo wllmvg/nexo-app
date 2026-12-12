@@ -5,7 +5,7 @@ import { BudgetModal } from './BudgetModal';
 import { FundBudgetModal } from './FundBudgetModal';
 import { EnvelopeMovementModal } from '@/components/savings/EnvelopeMovementModal';
 import { ConfirmModal } from '@/components/shared/ConfirmModal';
-import { Undo2Icon, PencilIcon, XIcon, EmojiOrIcon, CATEGORY_ICON_MAP, PlusIcon } from '@/components/icons';
+import { Undo2Icon, PencilIcon, XIcon, EmojiOrIcon, CATEGORY_ICON_MAP, PlusIcon, CheckIcon, ClockIcon, AlertTriangleIcon } from '@/components/icons';
 import { deleteBudget } from '@/lib/actions/budgets';
 import { formatCurrency } from '@/lib/format';
 import type { Account, Budget, Envelope, Profile } from '@/lib/database.types';
@@ -28,6 +28,9 @@ export function BudgetsClient({
     const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
     const fmt = (n: number) => formatCurrency(n, profile);
     const envelopeByBudgetId = new Map(envelopes.filter((e) => e.budget_id).map((e) => [e.budget_id as string, e]));
+
+    // Lo que va peor sale primero.
+    const sorted = [...budgets].sort((a, b) => b.spent / b.limit - a.spent / a.limit);
 
     async function handleDelete(id: string) {
         await deleteBudget(id);
@@ -55,70 +58,73 @@ export function BudgetsClient({
                 </p>
             )}
 
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-                {budgets.map((b) => {
-                    const pct = Math.min(100, Math.round((b.spent / b.limit) * 100));
-                    const barColor = pct >= 100 ? 'bg-negative' : pct >= 80 ? 'bg-warning' : 'bg-positive';
-                    const isWeekly = b.period === 'semanal';
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {sorted.map((b) => {
+                    const pct = Math.round((b.spent / b.limit) * 100);
+                    const left = b.limit - b.spent;
+                    const per = b.period === 'semanal' ? 'esta semana' : 'este mes';
                     const envelope = envelopeByBudgetId.get(b.id) ?? null;
+                    // El color solo avisa: ámbar desde 80 %, rojo al pasarse.
+                    const st =
+                        pct >= 100
+                            ? { tone: 'text-negative', fill: 'bg-negative', Icon: AlertTriangleIcon, label: left < 0 ? `Te pasaste ${fmt(-left)}` : 'Sin cupo' }
+                            : pct >= 80
+                                ? { tone: 'text-warning', fill: 'bg-warning', Icon: ClockIcon, label: 'Casi al límite' }
+                                : { tone: 'text-text-soft', fill: 'bg-primary', Icon: CheckIcon, label: 'Vas bien' };
                     return (
-                        <div key={b.id} className="rounded bg-surface border border-border p-4 shadow">
-                            <div className="mb-2 flex items-start justify-between gap-2">
-                                <span className="flex items-center gap-1.5 text-[15px] font-semibold">
-                                    <EmojiOrIcon value={b.category} map={CATEGORY_ICON_MAP} className="h-4 w-4 shrink-0" /> {b.name}
-                                </span>
-                                <span className="shrink-0 rounded-full border border-border bg-surface-alt px-2 py-0.5 text-[11px] font-bold text-text-soft">
-                                    {isWeekly ? 'Semanal' : 'Mensual'}
-                                </span>
+                        <article key={b.id} className="relative flex flex-col overflow-hidden rounded border border-border bg-surface shadow">
+                            {/* solapa del sobre */}
+                            <div className="h-16 bg-surface-alt [clip-path:polygon(0_0,100%_0,50%_100%)]" />
+                            <div className="absolute left-1/2 top-3 grid h-11 w-11 -translate-x-1/2 place-items-center rounded-xl border border-border bg-surface text-primary">
+                                <EmojiOrIcon value={b.category} map={CATEGORY_ICON_MAP} className="h-[22px] w-[22px]" />
                             </div>
-                            <div className="mb-1 text-[11px] text-text-soft">
-                                {b.category}{b.subcategory ? ` · ${b.subcategory}` : ''}
-                            </div>
-                            <div className="mb-2 text-xs text-text-soft">
-                                {fmt(b.spent)} de {fmt(b.limit)} · {isWeekly ? 'esta semana' : 'este mes'}
-                            </div>
-                            <div className="mb-2 h-2 overflow-hidden rounded-full bg-surface-alt">
-                                <div className={`h-full rounded-full ${barColor}`} style={{ width: `${pct}%` }} />
-                            </div>
-                            <div className="mb-3 text-xs text-text-soft">
-                                {pct}% utilizado {pct >= 100 ? '· límite superado' : ''}
-                            </div>
-
-                            {envelope && (
-                                <div className="mb-3 rounded-sm bg-surface-alt px-2.5 py-2 text-xs">
-                                    <span className="text-text-soft">Apartado disponible</span>{' '}
-                                    <b className="font-mono">{fmt(Number(envelope.balance))}</b>
+                            <div className="flex flex-1 flex-col gap-2 px-4 pb-4 pt-1 text-center">
+                                <div>
+                                    <h2 className="font-bold">{b.name}</h2>
+                                    <div className="text-xs text-text-soft">
+                                        {b.category}{b.subcategory ? ` · ${b.subcategory}` : ''}
+                                    </div>
                                 </div>
-                            )}
-
-                            <div className="flex items-center justify-between gap-1 border-t border-border pt-2.5">
-                                <div className="flex gap-1">
-                                    <button
-                                        onClick={() => setFundingBudget(b)}
-                                        className="rounded-sm bg-surface-alt px-2.5 py-1.5 text-xs font-semibold text-primary-dark"
-                                    >
-                                        {envelope ? <><PlusIcon className="mr-1.5 inline h-4 w-4 align-[-3px]" />Apartar más</> : 'Apartar dinero'}
-                                    </button>
-                                    {envelope && (
-                                        <button
-                                            onClick={() => setMovementEnvelope(envelope)}
-                                            className="flex items-center gap-1 rounded-sm bg-surface-alt px-2.5 py-1.5 text-xs font-semibold text-text-soft"
-                                            title="Devolver a Tienes"
-                                        >
-                                            <Undo2Icon className="h-3.5 w-3.5" /> Devolver
+                                <div>
+                                    <div className={`font-mono text-[30px] font-extrabold leading-tight tracking-tight ${pct >= 80 ? st.tone : ''}`}>
+                                        {fmt(Math.abs(left))}
+                                    </div>
+                                    <div className="text-[13px] text-text-soft">{left < 0 ? 'de más' : 'te quedan'} {per}</div>
+                                </div>
+                                <div className="h-2.5 overflow-hidden rounded-full bg-surface-alt" role="img" aria-label={`${pct}% utilizado`}>
+                                    <div className={`h-full rounded-full ${st.fill}`} style={{ width: `${Math.min(pct, 100)}%` }} />
+                                </div>
+                                <div className="text-[13px] text-text-soft">{fmt(b.spent)} de {fmt(b.limit)} · {pct}%</div>
+                                <div className={`flex items-center justify-center gap-1.5 text-[13px] font-bold ${st.tone}`}>
+                                    <st.Icon className="h-4 w-4" /> {st.label}
+                                </div>
+                                {envelope && (
+                                    <div className="text-[13px] text-text-soft">
+                                        Apartado disponible <b className="font-mono">{fmt(Number(envelope.balance))}</b>
+                                    </div>
+                                )}
+                                <div className="mt-auto flex flex-wrap items-center justify-between gap-1 pt-2">
+                                    <div className="flex flex-wrap gap-1.5">
+                                        <button onClick={() => setFundingBudget(b)} className="flex min-h-10 items-center gap-1.5 rounded-sm bg-surface-alt px-3 text-sm font-bold text-primary">
+                                            {envelope ? <><PlusIcon className="h-4 w-4" />Apartar más</> : 'Apartar dinero'}
                                         </button>
-                                    )}
-                                </div>
-                                <div className="flex gap-1">
-                                    <button onClick={() => setModalBudget(b)} className="p-1.5 text-text-soft hover:text-text" title="Editar">
-                                        <PencilIcon />
-                                    </button>
-                                    <button onClick={() => setConfirmDeleteId(b.id)} className="p-1.5 text-text-soft hover:text-negative" title="Eliminar">
-                                        <XIcon />
-                                    </button>
+                                        {envelope && (
+                                            <button onClick={() => setMovementEnvelope(envelope)} className="flex min-h-10 items-center gap-1.5 rounded-sm bg-surface-alt px-3 text-sm font-bold text-text-soft" title="Devolver a Tienes">
+                                                <Undo2Icon className="h-4 w-4" /> Devolver
+                                            </button>
+                                        )}
+                                    </div>
+                                    <div className="ml-auto flex">
+                                        <button onClick={() => setModalBudget(b)} className="grid h-10 w-10 place-items-center rounded-sm text-text-soft hover:bg-surface-alt hover:text-text" title="Editar" aria-label={`Editar ${b.name}`}>
+                                            <PencilIcon />
+                                        </button>
+                                        <button onClick={() => setConfirmDeleteId(b.id)} className="grid h-10 w-10 place-items-center rounded-sm text-text-soft hover:bg-surface-alt hover:text-negative" title="Eliminar" aria-label={`Eliminar ${b.name}`}>
+                                            <XIcon />
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+                        </article>
                     );
                 })}
             </div>

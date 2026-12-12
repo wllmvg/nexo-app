@@ -1,10 +1,10 @@
-import { SkPage, SkHeader, SkProgressGrid } from '@/components/shared/Skeleton';
+import { SkPage, SkHeader, SkEnvelopes } from '@/components/shared/Skeleton';
 
 export default function Loading() {
     return (
         <SkPage>
             <SkHeader />
-            <SkProgressGrid n={6} />
+            <SkEnvelopes n={6} />
         </SkPage>
     );
 }

@@ -148,3 +148,23 @@ export function SkChart({ className = 'h-64' }: { className?: string }) {
         </SkCard>
     );
 }
+
+// Sobre: solapa, cifra grande, barra y botones.
+export function SkEnvelopes({ n = 3 }: { n?: number }) {
+    return (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {rep(n).map((i) => (
+                <SkCard key={i} className="overflow-hidden p-0">
+                    <Sk className="h-16 w-full rounded-none [clip-path:polygon(0_0,100%_0,50%_100%)]" />
+                    <div className="flex flex-col items-center gap-3 px-4 pb-4 pt-2">
+                        <Sk className="h-4 w-1/2" />
+                        <Sk className="h-8 w-2/3" />
+                        <Sk className="h-2.5 w-full rounded-full" />
+                        <Sk className="h-3.5 w-1/2" />
+                        <Sk className="h-10 w-full rounded" />
+                    </div>
+                </SkCard>
+            ))}
+        </div>
+    );
+}
