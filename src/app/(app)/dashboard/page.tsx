@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { getCurrentUserAndProfile } from '@/lib/data/profile';
 import { getAccounts, getMonthTotals, getRecentTransactions, getBudgetsWithSpent, getWeekExpenses } from '@/lib/data/dashboard';
 import { getEnvelopes } from '@/lib/data/envelopes';
@@ -9,7 +10,11 @@ import { goalBalance, nearestGoal } from '@/lib/goals-utils';
 import { StatCard } from '@/components/dashboard/StatCard';
 import { Donut } from '@/components/dashboard/Donut';
 import { WeekExpensesCard } from '@/components/dashboard/WeekExpensesCard';
+import { DashboardGrid } from '@/components/dashboard/DashboardGrid';
 import { TargetIcon, ReceiptIcon, FlagIcon, EmojiOrIcon, ACCOUNT_ICON_MAP } from '@/components/icons';
+
+const CARD = 'rounded bg-surface border border-border p-5 shadow';
+const H3 = 'mb-3 flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wide text-text-soft';
 
 export default async function DashboardPage() {
   const { profile } = await getCurrentUserAndProfile();
@@ -43,137 +48,73 @@ export default async function DashboardPage() {
   const goalTotal = goal ? goalBalance(goal.contributions) : 0;
   const goalPct = goal ? Math.min(100, Math.round((goalTotal / goal.target) * 100)) : 0;
 
-  return (
-    <div>
-      <div className="mb-6">
-        <h1 className="font-display text-2xl font-semibold">Hola, {profile.name}</h1>
-        <p className="text-sm text-text-soft">
-          {new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}
-        </p>
-      </div>
-
-      <div className="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1.4fr]">
-        <StatCard large title="Balance neto" value={fmt(tienes - debes)} tone={tienes - debes >= 0 ? 'positive' : 'negative'} sub="Lo que realmente te queda: lo que tienes menos lo que debes" />
-        <div className="grid grid-cols-2 gap-4">
-          <Link href="/cuentas" className="block transition-transform hover:-translate-y-0.5">
-            <StatCard title="Tienes" value={fmt(tienes)} tone="positive" />
-          </Link>
-          <Link href="/deudas" className="block transition-transform hover:-translate-y-0.5">
-            <StatCard title="Debes" value={fmt(debes)} tone="negative" />
-          </Link>
-          <Link href="/ahorro" className="block transition-transform hover:-translate-y-0.5">
-            <StatCard title="Ahorrado" value={fmt(totalSaved)} tone="positive" maskable />
-          </Link>
-          <Link href="/prestamos" className="block transition-transform hover:-translate-y-0.5">
-            <StatCard title="Te deben" value={fmt(teDeben)} tone="positive" />
-          </Link>
+  const link = (href: string, node: ReactNode) => (
+    <Link href={href} className="block transition-transform hover:-translate-y-0.5">{node}</Link>
+  );
+  const month = (title: string, t: { inc: number; out: number }) => (
+    <div className={CARD}>
+      <h3 className={H3}>{title}</h3>
+      <div className="flex items-center gap-4">
+        <Donut income={t.inc} expenses={t.out} />
+        <div className="text-[13px]">
+          <div className="mb-1 flex items-center gap-1.5 font-mono"><span className="h-2 w-2 rounded-sm" style={{ background: 'var(--positive)' }} />Ingresos <b>{fmt(t.inc)}</b></div>
+          <div className="flex items-center gap-1.5 font-mono"><span className="h-2 w-2 rounded-sm" style={{ background: 'var(--negative)' }} />Gastos <b>{fmt(-t.out)}</b></div>
         </div>
       </div>
+    </div>
+  );
 
-      <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="rounded bg-surface border border-border p-5 shadow">
-          <h3 className="mb-3 text-[13px] font-semibold uppercase tracking-wide text-text-soft">Este mes</h3>
-          <div className="flex items-center gap-4">
-            <Donut income={thisMonth.inc} expenses={thisMonth.out} />
-            <div className="text-[13px]">
-              <div className="mb-1 flex items-center gap-1.5 font-mono"><span className="h-2 w-2 rounded-sm" style={{ background: 'var(--positive)' }} />Ingresos <b>{fmt(thisMonth.inc)}</b></div>
-              <div className="flex items-center gap-1.5 font-mono"><span className="h-2 w-2 rounded-sm" style={{ background: 'var(--negative)' }} />Gastos <b>{fmt(-thisMonth.out)}</b></div>
-            </div>
-          </div>
-        </div>
-        <div className="rounded bg-surface border border-border p-5 shadow">
-          <h3 className="mb-3 text-[13px] font-semibold uppercase tracking-wide text-text-soft">Mes pasado</h3>
-          <div className="flex items-center gap-4">
-            <Donut income={lastMonth.inc} expenses={lastMonth.out} />
-            <div className="text-[13px]">
-              <div className="mb-1 flex items-center gap-1.5 font-mono"><span className="h-2 w-2 rounded-sm" style={{ background: 'var(--positive)' }} />Ingresos <b>{fmt(lastMonth.inc)}</b></div>
-              <div className="flex items-center gap-1.5 font-mono"><span className="h-2 w-2 rounded-sm" style={{ background: 'var(--negative)' }} />Gastos <b>{fmt(-lastMonth.out)}</b></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {/* Cuentas */}
-        <div className="rounded bg-surface border border-border p-5 shadow">
-          <h3 className="mb-3 text-[13px] font-semibold uppercase tracking-wide text-text-soft">Tus cuentas</h3>
-          {accounts.length === 0 ? (
-            <p className="text-sm text-text-soft">Aún no has agregado cuentas.</p>
-          ) : (
-            <div className="flex flex-col gap-3">
-              {accounts.map((a) => (
-                <div key={a.id} className="flex items-center gap-2.5 text-sm">
-                  <span
-                    className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full"
-                    style={{ background: `${a.color}22`, color: a.color }}
-                  >
-                    <EmojiOrIcon value={a.icon} map={ACCOUNT_ICON_MAP} className="h-4 w-4" />
-                  </span>
-                  <span className="flex-1 truncate font-semibold">{a.name}</span>
-                  <span className={`font-mono text-[13px] font-bold ${a.balance < 0 ? 'text-negative' : 'text-positive'}`}>
-                    {fmt(a.balance)}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Meta en pareja más cercana */}
-        <div className="rounded bg-surface border border-border p-5 shadow">
-          <h3 className="mb-3 flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wide text-text-soft">
-            <FlagIcon className="h-4 w-4" /> Meta en pareja más cercana
-          </h3>
-          {!goal ? (
-            <p className="text-sm text-text-soft">Aún no tienen metas de ahorro en pareja.</p>
-          ) : (
-            <Link href="/metas" className="block">
-              <div className="mb-1.5 text-sm font-semibold">{goal.name}</div>
-              <div className="mb-2 h-2.5 overflow-hidden rounded-full bg-surface-alt">
-                <div className="h-full rounded-full bg-primary" style={{ width: `${goalPct}%` }} />
+  // Cada bloque del inicio. DashboardGrid decide orden, ancho y cuáles se ven.
+  const widgets: Record<string, ReactNode> = {
+    balance: <StatCard large title="Balance neto" value={fmt(tienes - debes)} tone={tienes - debes >= 0 ? 'positive' : 'negative'} sub="Lo que realmente te queda: lo que tienes menos lo que debes" />,
+    tienes: link('/cuentas', <StatCard title="Tienes" value={fmt(tienes)} tone="positive" />),
+    debes: link('/deudas', <StatCard title="Debes" value={fmt(debes)} tone="negative" />),
+    ahorrado: link('/ahorro', <StatCard title="Ahorrado" value={fmt(totalSaved)} tone="positive" maskable />),
+    tedeben: link('/prestamos', <StatCard title="Te deben" value={fmt(teDeben)} tone="positive" />),
+    mes: month('Este mes', thisMonth),
+    mespasado: month('Mes pasado', lastMonth),
+    cuentas: (
+      <div className={CARD}>
+        <h3 className={H3}>Tus cuentas</h3>
+        {accounts.length === 0 ? (
+          <p className="text-sm text-text-soft">Aún no has agregado cuentas.</p>
+        ) : (
+          <div className="flex flex-col gap-3">
+            {accounts.map((a) => (
+              <div key={a.id} className="flex items-center gap-2.5 text-sm">
+                <span className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full" style={{ background: `${a.color}22`, color: a.color }}>
+                  <EmojiOrIcon value={a.icon} map={ACCOUNT_ICON_MAP} className="h-4 w-4" />
+                </span>
+                <span className="flex-1 truncate font-semibold">{a.name}</span>
+                <span className={`font-mono text-[13px] font-bold ${a.balance < 0 ? 'text-negative' : 'text-positive'}`}>{fmt(a.balance)}</span>
               </div>
-              <div className="flex justify-between font-mono text-xs text-text-soft">
-                <span><b className="text-text">{fmt(goalTotal)}</b> de {fmt(goal.target)}</span>
-                <span>{goalPct}%</span>
-              </div>
-            </Link>
-          )}
-        </div>
-      </div>
-
-      <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {/* Presupuestos */}
-        {budgets.length > 0 && (
-          <div className="rounded bg-surface border border-border p-5 shadow">
-            <h3 className="mb-3 flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wide text-text-soft">
-              <TargetIcon className="h-4 w-4" /> Presupuestos
-            </h3>
-            <div className="flex flex-col gap-3">
-              {budgets.slice(0, 3).map((b) => {
-                const pct = Math.min(100, Math.round((b.spent / b.limit) * 100));
-                const barColor = pct >= 100 ? 'bg-negative' : pct >= 80 ? 'bg-warning' : 'bg-positive';
-                return (
-                  <div key={b.id}>
-                    <div className="mb-1 flex justify-between text-xs">
-                      <span>{b.name}</span>
-                      <span className="text-text-soft">{fmt(b.spent)} / {fmt(b.limit)}</span>
-                    </div>
-                    <div className="h-2 overflow-hidden rounded-full bg-surface-alt">
-                      <div className={`h-full rounded-full ${barColor}`} style={{ width: `${pct}%` }} />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            ))}
           </div>
         )}
-
-        {/* Últimos 7 días */}
-        <WeekExpensesCard data={weekExpenses} profile={profile} />
       </div>
-
-      {/* Últimos movimientos */}
-      <div className="rounded bg-surface border border-border shadow overflow-hidden">
+    ),
+    meta: (
+      <div className={CARD}>
+        <h3 className={H3}><FlagIcon className="h-4 w-4" /> Meta en pareja más cercana</h3>
+        {!goal ? (
+          <p className="text-sm text-text-soft">Aún no tienen metas de ahorro en pareja.</p>
+        ) : (
+          <Link href="/metas" className="block">
+            <div className="mb-1.5 text-sm font-semibold">{goal.name}</div>
+            <div className="mb-2 h-2.5 overflow-hidden rounded-full bg-surface-alt">
+              <div className="h-full rounded-full bg-primary" style={{ width: `${goalPct}%` }} />
+            </div>
+            <div className="flex justify-between font-mono text-xs text-text-soft">
+              <span><b className="text-text">{fmt(goalTotal)}</b> de {fmt(goal.target)}</span>
+              <span>{goalPct}%</span>
+            </div>
+          </Link>
+        )}
+      </div>
+    ),
+    semana: <WeekExpensesCard data={weekExpenses} profile={profile} />,
+    movimientos: (
+      <div className="overflow-hidden rounded border border-border bg-surface shadow">
         <div className="border-b border-border px-5 py-4">
           <h3 className="flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wide text-text-soft">
             <ReceiptIcon className="h-4 w-4" /> Últimos movimientos
@@ -184,17 +125,64 @@ export default async function DashboardPage() {
         ) : (
           recentTx.map((t) => (
             <div key={t.id} className="flex items-center gap-3.5 border-b border-border px-5 py-3 last:border-b-0">
-              <div className="flex-1 min-w-0">
+              <div className="min-w-0 flex-1">
                 <div className="text-[15px] font-semibold">{t.subcategory || t.category}</div>
                 <div className="text-xs text-text-soft">{t.date.split('-').reverse().join('/')}</div>
               </div>
-              <div className={`font-mono text-[15px] font-bold ${t.amount < 0 ? 'text-negative' : 'text-positive'}`}>
-                {fmt(t.amount)}
-              </div>
+              <div className={`font-mono text-[15px] font-bold ${t.amount < 0 ? 'text-negative' : 'text-positive'}`}>{fmt(t.amount)}</div>
             </div>
           ))
         )}
       </div>
+    ),
+  };
+  // Sin presupuestos el bloque no existe (antes tampoco se dibujaba).
+  if (budgets.length > 0) {
+    widgets.presupuestos = (
+      <div className={CARD}>
+        <h3 className={H3}><TargetIcon className="h-4 w-4" /> Presupuestos</h3>
+        <div className="flex flex-col gap-3">
+          {budgets.slice(0, 3).map((b) => {
+            const pct = Math.min(100, Math.round((b.spent / b.limit) * 100));
+            const barColor = pct >= 100 ? 'bg-negative' : pct >= 80 ? 'bg-warning' : 'bg-positive';
+            return (
+              <div key={b.id}>
+                <div className="mb-1 flex justify-between text-xs">
+                  <span>{b.name}</span>
+                  <span className="text-text-soft">{fmt(b.spent)} / {fmt(b.limit)}</span>
+                </div>
+                <div className="h-2 overflow-hidden rounded-full bg-surface-alt">
+                  <div className={`h-full rounded-full ${barColor}`} style={{ width: `${pct}%` }} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  const titles: Record<string, string> = {
+    balance: 'Balance neto', tienes: 'Tienes', debes: 'Debes', ahorrado: 'Ahorrado', tedeben: 'Te deben',
+    mes: 'Este mes', mespasado: 'Mes pasado', cuentas: 'Tus cuentas', meta: 'Meta en pareja',
+    presupuestos: 'Presupuestos', semana: 'Últimos 7 días', movimientos: 'Últimos movimientos',
+  };
+  const defaults = [
+    { id: 'balance', w: 6 }, { id: 'tienes', w: 3 }, { id: 'debes', w: 3 },
+    { id: 'ahorrado', w: 3 }, { id: 'tedeben', w: 3 }, { id: 'mes', w: 6 },
+    { id: 'mespasado', w: 6 }, { id: 'cuentas', w: 6 },
+    { id: 'meta', w: 6 }, { id: 'presupuestos', w: 6 }, { id: 'semana', w: 6 }, { id: 'movimientos', w: 6 },
+  ];
+
+  return (
+    <div>
+      <div className="mb-6">
+        <h1 className="font-display text-2xl font-semibold">Hola, {profile.name}</h1>
+        <p className="text-sm text-text-soft">
+          {new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}
+        </p>
+      </div>
+      <DashboardGrid widgets={widgets} titles={titles} defaults={defaults} />
     </div>
   );
 }

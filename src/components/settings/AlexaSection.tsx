@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { generateAlexaToken, revokeAlexaToken } from '@/lib/actions/alexa';
 import { ConfirmModal } from '@/components/shared/ConfirmModal';
+import { MicIcon } from '@/components/icons';
 
 export function AlexaSection({ connected }: { connected: boolean }) {
     const router = useRouter();
@@ -29,7 +30,7 @@ export function AlexaSection({ connected }: { connected: boolean }) {
 
     return (
         <div className="rounded bg-surface border border-border p-5 shadow">
-            <h3 className="mb-3 font-display text-base font-semibold">🎙️ Alexa</h3>
+            <h3 className="mb-3 flex items-center gap-2 font-display text-base font-semibold"><MicIcon /> Alexa</h3>
             <p className="mb-3 text-sm text-text-soft">
                 Registra gastos, préstamos y pagos mensuales, pregunta tus saldos y borra movimientos hablándole a tu Alexa.
                 La skill necesita una clave personal: quien la tenga puede hacer todo eso a tu nombre, así que no la compartas.

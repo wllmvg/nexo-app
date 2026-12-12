@@ -29,6 +29,22 @@ export function XIcon(props: IconProps) {
     return <Svg {...props}><path d="M18 6 6 18M6 6l12 12" /></Svg>;
 }
 
+export function PlusIcon(props: IconProps) {
+    return <Svg {...props}><path d="M12 5v14M5 12h14" /></Svg>;
+}
+
+export function MinusIcon(props: IconProps) {
+    return <Svg {...props}><path d="M5 12h14" /></Svg>;
+}
+
+export function GripIcon(props: IconProps) {
+    return <Svg {...props}><circle cx="9" cy="6" r="1" /><circle cx="15" cy="6" r="1" /><circle cx="9" cy="12" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="9" cy="18" r="1" /><circle cx="15" cy="18" r="1" /></Svg>;
+}
+
+export function MicIcon(props: IconProps) {
+    return <Svg {...props}><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></Svg>;
+}
+
 export function PencilIcon(props: IconProps) {
     return <Svg {...props}><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" /></Svg>;
 }

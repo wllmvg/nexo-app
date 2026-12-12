@@ -384,6 +384,13 @@ html[data-mode='dark'] [data-theme='aurora'] {
   min-height: 100vh;
 }
 
+/* Bloques del inicio: ancho completo en móvil; en pantallas medianas ocupan
+   --span de 12 columnas (lo fija DashboardGrid). */
+.dash-w { grid-column: span 12; min-width: 0; }
+@media (min-width: 768px) {
+  .dash-w { grid-column: span var(--span); }
+}
+
 /* ============ MOVIMIENTO BASE ============ */
 /* Una sola regla en vez de "transition-*" repetido a mano en cada botón/link
    del aplicativo — cualquier hover/focus/disabled ya anima solo. Los modales
