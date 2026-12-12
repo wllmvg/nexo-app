@@ -46,13 +46,24 @@ export function DashboardGrid({
     return n;
   });
 
+  // Los listeners van en window (no en el asa): al reordenar, React mueve el
+  // nodo en el DOM y el navegador suelta el pointer capture, así que el
+  // pointerup nunca llegaba y el bloque se quedaba "pegado" hasta otro clic.
   const start = (e: React.PointerEvent<HTMLElement>, id: string, kind: 'move' | 'size') => {
-    e.currentTarget.setPointerCapture(e.pointerId);
     const card = (e.currentTarget.closest('[data-wid]') as HTMLElement).getBoundingClientRect();
     drag.current = { id, kind, left: card.left };
     if (kind === 'move') setDragId(id);
+    const stop = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', stop);
+      window.removeEventListener('pointercancel', stop);
+      end();
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', stop);
+    window.addEventListener('pointercancel', stop);
   };
-  const move = (e: React.PointerEvent<HTMLElement>) => {
+  const move = (e: PointerEvent) => {
     const d = drag.current;
     if (!d) return;
     if (d.kind === 'size') {
@@ -121,9 +132,6 @@ export function DashboardGrid({
                   aria-label={`Mover ${titles[id]} (arrastra o usa las flechas)`}
                   className={`${btn} absolute left-2 top-2 z-10 cursor-grab touch-none active:cursor-grabbing`}
                   onPointerDown={(e) => start(e, id, 'move')}
-                  onPointerMove={move}
-                  onPointerUp={end}
-                  onPointerCancel={end}
                   onKeyDown={(e) => {
                     if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); shift(id, -1); }
                     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); shift(id, 1); }
@@ -134,9 +142,6 @@ export function DashboardGrid({
                   aria-label={`Ancho de ${titles[id]}`}
                   className="absolute inset-y-6 -right-2 z-10 hidden w-4 cursor-ew-resize touch-none items-center justify-center md:flex"
                   onPointerDown={(e) => start(e, id, 'size')}
-                  onPointerMove={move}
-                  onPointerUp={end}
-                  onPointerCancel={end}
                 >
                   <span className="h-12 w-1.5 rounded-full bg-primary" />
                 </div>
