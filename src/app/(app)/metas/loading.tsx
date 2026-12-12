@@ -4,7 +4,7 @@ export default function Loading() {
     return (
         <SkPage>
             <SkHeader />
-            <SkProgressGrid n={4} cols="sm:grid-cols-2" />
+            <SkProgressGrid n={3} cols="md:grid-cols-2 xl:grid-cols-3" />
         </SkPage>
     );
 }

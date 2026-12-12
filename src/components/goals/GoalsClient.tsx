@@ -6,6 +6,7 @@ import { GoalMovementModal } from './GoalMovementModal';
 import { ConfirmModal } from '@/components/shared/ConfirmModal';
 import { deleteGoal } from '@/lib/actions/goals';
 import { formatCurrency } from '@/lib/format';
+import { goalBalance } from '@/lib/goals-utils';
 import { PencilIcon, XIcon, PlusIcon } from '@/components/icons';
 import type { Goal, Profile } from '@/lib/database.types';
 import type { GoalWithContributions } from '@/lib/data/goals';
@@ -29,17 +30,18 @@ export function GoalsClient({
         setConfirmDeleteId(null);
     }
 
+    const totalAll = goals.reduce((s, g) => s + goalBalance(g.contributions), 0);
+
     return (
         <div>
-            <div className="mb-6 flex items-center justify-between">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h1 className="font-display text-2xl font-semibold">Metas</h1>
-                    <p className="text-sm text-text-soft">Lo que están ahorrando juntos</p>
+                    <p className="text-sm text-text-soft">
+                        {goals.length > 0 ? `Llevan ${fmt(totalAll)} ahorrados juntos` : 'Lo que están ahorrando juntos'}
+                    </p>
                 </div>
-                <button
-                    onClick={() => setModalGoal('new')}
-                    className="btn-primary px-4 py-2.5 text-sm"
-                >
+                <button onClick={() => setModalGoal('new')} className="btn-primary px-4 py-2.5 text-sm">
                     <PlusIcon className="mr-1.5 inline h-4 w-4 align-[-3px]" />Nueva meta
                 </button>
             </div>
@@ -50,74 +52,61 @@ export function GoalsClient({
                 </p>
             )}
 
-            <div className="flex flex-col gap-3.5">
+            <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {goals.map((g) => {
-                    const myBalance = g.contributions
-                        .filter((c) => c.profile_id === profile.id)
-                        .reduce((s, c) => s + (c.type === 'aporte' ? c.amount : -c.amount), 0);
-                    const partnerBalance = g.contributions
-                        .filter((c) => c.profile_id !== profile.id)
-                        .reduce((s, c) => s + (c.type === 'aporte' ? c.amount : -c.amount), 0);
-                    const total = myBalance + partnerBalance;
+                    const mine = goalBalance(g.contributions.filter((c) => c.profile_id === profile.id));
+                    const theirs = goalBalance(g.contributions.filter((c) => c.profile_id !== profile.id));
+                    const total = mine + theirs;
                     const pct = Math.min(100, Math.round((total / g.target) * 100));
-                    const pctMine = Math.max(0, (myBalance / g.target) * 100);
-                    const pctPartner = Math.max(0, (partnerBalance / g.target) * 100);
-                    const recent = g.contributions.slice(0, 4);
+                    const share = (v: number) => (total > 0 ? Math.max(0, Math.min(100, Math.round((v / total) * 100))) : 0);
+                    const people = [{ name: profile.name, value: mine, color: 'border-person-a' }];
+                    if (partnerName || theirs !== 0) people.push({ name: partnerName ?? 'Pareja', value: theirs, color: 'border-person-b' });
 
                     return (
-                        <div key={g.id} className="rounded bg-surface border border-border p-5 shadow">
-                            <div className="mb-2.5 flex items-start justify-between gap-2">
-                                <div>
-                                    <div className="font-display text-base font-semibold">{g.name}</div>
+                        <article key={g.id} className="rounded bg-surface border border-border p-5 shadow">
+                            <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                    <h2 className="break-words font-display text-lg font-semibold">{g.name}</h2>
                                     <div className="text-xs text-text-soft">{g.target_date ?? 'Sin fecha límite'}</div>
                                 </div>
-                                <div className="flex items-center gap-1.5">
-                                    <span className="font-mono text-[15px] font-bold">{pct}%</span>
-                                    <button onClick={() => setModalGoal(g)} className="p-1 text-text-soft hover:text-text" title="Editar">
+                                <div className="flex shrink-0">
+                                    <button onClick={() => setModalGoal(g)} className="grid h-10 w-10 place-items-center rounded-sm text-text-soft hover:bg-surface-alt hover:text-text" title="Editar" aria-label={`Editar ${g.name}`}>
                                         <PencilIcon />
                                     </button>
-                                    <button onClick={() => setConfirmDeleteId(g.id)} className="p-1 text-text-soft hover:text-negative" title="Eliminar">
+                                    <button onClick={() => setConfirmDeleteId(g.id)} className="grid h-10 w-10 place-items-center rounded-sm text-text-soft hover:bg-surface-alt hover:text-negative" title="Eliminar" aria-label={`Eliminar ${g.name}`}>
                                         <XIcon />
                                     </button>
                                 </div>
                             </div>
 
-                            <div className="mb-2 h-2.5 overflow-hidden rounded-full bg-surface-alt">
-                                <div className="flex h-full">
-                                    <div className="h-full bg-person-a" style={{ width: `${pctMine}%` }} />
-                                    <div className="h-full bg-person-b" style={{ width: `${pctPartner}%` }} />
-                                </div>
+                            <div className="my-2 text-center">
+                                <div className="font-display text-3xl font-extrabold">{pct}%</div>
+                                <div className="text-xs text-text-soft">{fmt(total)} de {fmt(g.target)}</div>
                             </div>
 
-                            <div className="mb-3 flex justify-between text-xs">
-                                <span>Ahorrado <b>{fmt(total)}</b></span>
-                                <span>Meta <b>{fmt(g.target)}</b></span>
+                            <div className="mb-3 flex h-2.5 overflow-hidden rounded-full bg-surface-alt">
+                                <div className="h-full bg-person-a" style={{ width: `${Math.max(0, (mine / g.target) * 100)}%` }} />
+                                <div className="h-full bg-person-b" style={{ width: `${Math.max(0, (theirs / g.target) * 100)}%` }} />
                             </div>
 
-                            <div className="mb-3 flex flex-wrap gap-3 text-xs text-text-soft">
-                                <span className="flex items-center gap-1.5">
-                                    <span className="h-2.5 w-2.5 rounded-full bg-person-a" />
-                                    {profile.name}: {fmt(myBalance)}
-                                </span>
-                                {partnerName && (
-                                    <span className="flex items-center gap-1.5">
-                                        <span className="h-2.5 w-2.5 rounded-full bg-person-b" />
-                                        {partnerName}: {fmt(partnerBalance)}
-                                    </span>
-                                )}
+                            <div className="mb-3 flex gap-2.5">
+                                {people.map((p) => (
+                                    <div key={p.color} className={`min-w-0 flex-1 rounded-sm border-b-[6px] bg-surface-alt p-3 text-center ${p.color}`}>
+                                        <div className="truncate text-xs text-text-soft">{p.name}</div>
+                                        <div className="font-mono text-lg font-extrabold">{fmt(p.value)}</div>
+                                        <div className="text-xs">{share(p.value)}% del total</div>
+                                    </div>
+                                ))}
                             </div>
 
-                            <button
-                                onClick={() => setMovementGoal(g)}
-                                className="w-full btn-primary py-2 text-xs"
-                            >
-                                Aportar / Retirar
+                            <button onClick={() => setMovementGoal(g)} className="w-full btn-primary py-2.5 text-sm">
+                                Aportar o retirar
                             </button>
 
-                            {recent.length > 0 && (
+                            {g.contributions.length > 0 && (
                                 <div className="mt-3 border-t border-border pt-2.5">
-                                    {recent.map((c) => (
-                                        <div key={c.id} className="flex justify-between py-1 text-xs text-text-soft">
+                                    {g.contributions.slice(0, 4).map((c) => (
+                                        <div key={c.id} className="flex justify-between gap-2 py-1 text-xs text-text-soft">
                                             <span>
                                                 {c.type === 'retiro' ? 'Retiro' : 'Aporte'} ·{' '}
                                                 {c.profile_id === profile.id ? profile.name : partnerName ?? 'Pareja'}
@@ -130,7 +119,7 @@ export function GoalsClient({
                                     ))}
                                 </div>
                             )}
-                        </div>
+                        </article>
                     );
                 })}
             </div>
