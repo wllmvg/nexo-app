@@ -61,7 +61,7 @@ export async function createEnvelope(_prevState: ActionState, formData: FormData
     if (amount > 0) {
         const available = await getAvailableInAccount(accountId, user.id);
         if (amount > available) {
-            return { error: `Esa cuenta solo tiene ${Math.max(0, available).toFixed(0)} disponible sin apartar.` };
+            return { error: `Esa cuenta solo tiene ${Math.max(0, available).toFixed(0)} libre (sin ahorrar ni separar).` };
         }
     }
 
@@ -91,11 +91,11 @@ export async function fundEnvelope(envelopeId: string, amount: number): Promise<
         .eq('id', envelopeId)
         .eq('profile_id', user.id)
         .maybeSingle();
-    if (!envelope) return { error: 'Ese apartado ya no existe.' };
+    if (!envelope) return { error: 'Ese ahorro o plata separada ya no existe.' };
 
     const available = await getAvailableInAccount(envelope.account_id, user.id);
     if (amount > available) {
-        return { error: `Esa cuenta solo tiene ${Math.max(0, available).toFixed(0)} disponible sin apartar.` };
+        return { error: `Esa cuenta solo tiene ${Math.max(0, available).toFixed(0)} libre (sin ahorrar ni separar).` };
     }
 
     const { error } = await supabase
@@ -120,8 +120,8 @@ export async function withdrawFromEnvelope(envelopeId: string, amount: number): 
         .eq('id', envelopeId)
         .eq('profile_id', user.id)
         .maybeSingle();
-    if (!envelope) return { error: 'Ese apartado ya no existe.' };
-    if (amount > Number(envelope.balance)) return { error: 'No puedes devolver más de lo que hay apartado.' };
+    if (!envelope) return { error: 'Ese ahorro o plata separada ya no existe.' };
+    if (amount > Number(envelope.balance)) return { error: 'No puedes devolver más de lo que hay guardado.' };
 
     const { error } = await supabase
         .from('envelopes')
@@ -191,7 +191,7 @@ export async function fundBudgetEnvelope(
 
     const available = await getAvailableInAccount(targetAccountId, user.id);
     if (amount > available) {
-        return { error: `Esa cuenta solo tiene ${Math.max(0, available).toFixed(0)} disponible sin apartar.` };
+        return { error: `Esa cuenta solo tiene ${Math.max(0, available).toFixed(0)} libre (sin ahorrar ni separar).` };
     }
 
     if (existing) {

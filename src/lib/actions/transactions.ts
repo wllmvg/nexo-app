@@ -40,8 +40,8 @@ async function validateEnvelope(envelopeId: string, accountId: string, profileId
         .eq('id', envelopeId)
         .eq('profile_id', profileId)
         .maybeSingle();
-    if (!envelope) return 'Ese apartado ya no existe.';
-    if (envelope.account_id !== accountId) return 'Ese apartado no pertenece a la cuenta elegida.';
+    if (!envelope) return 'Ese ahorro o plata separada ya no existe.';
+    if (envelope.account_id !== accountId) return 'Ese ahorro o plata separada no es de la cuenta elegida.';
     return null;
 }
 

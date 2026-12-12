@@ -9,7 +9,7 @@ import {
 const FEATURES = [
   { Icon: LandmarkIcon, label: 'Cuentas y tarjetas', desc: 'Débito, crédito y efectivo, todo junto' },
   { Icon: TargetIcon, label: 'Presupuestos', desc: 'Cuánto planeas gastar por categoría' },
-  { Icon: PiggyBankIcon, label: 'Ahorro y metas', desc: 'Aparta plata sin que desaparezca de tus cuentas' },
+  { Icon: PiggyBankIcon, label: 'Ahorro y metas', desc: 'Guarda plata sin que desaparezca de tus cuentas' },
   { Icon: RepeatIcon, label: 'Pagos recurrentes', desc: 'Recordatorios antes de cada vencimiento' },
   { Icon: BarChartIcon, label: 'Reportes y tendencias', desc: 'A dónde se fue la plata, mes a mes' },
   { Icon: UsersIcon, label: 'Gastos compartidos', desc: 'Cada quien registra su parte, desde su cuenta' },

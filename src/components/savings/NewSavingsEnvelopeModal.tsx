@@ -14,7 +14,7 @@ function SubmitButton() {
             disabled={pending}
             className="btn-primary px-4 py-2.5 text-sm"
         >
-            {pending ? 'Guardando…' : 'Crear apartado'}
+            {pending ? 'Guardando…' : 'Crear ahorro'}
         </button>
     );
 }
@@ -30,7 +30,7 @@ export function NewSavingsEnvelopeModal({ accounts, onClose }: { accounts: Accou
 
     return (
         <Modal onClose={onClose}>
-            <h2 className="mb-2 font-display text-lg font-semibold">Nuevo apartado de ahorro</h2>
+            <h2 className="mb-2 font-display text-lg font-semibold">Nuevo ahorro</h2>
             <p className="mb-4 text-sm text-text-soft">
                 El dinero que le pongas deja de contar en &quot;Tienes&quot; — sigue en tu cuenta, solo queda reservado.
             </p>
@@ -65,7 +65,7 @@ export function NewSavingsEnvelopeModal({ accounts, onClose }: { accounts: Accou
                 </div>
 
                 <div>
-                    <label className="mb-1 block text-xs font-semibold text-text-soft">Cuánto quieres apartar ahora (opcional)</label>
+                    <label className="mb-1 block text-xs font-semibold text-text-soft">Cuánto quieres ahorrar ahora (opcional)</label>
                     <input
                         name="amount"
                         type="number"

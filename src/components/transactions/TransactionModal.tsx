@@ -183,7 +183,7 @@ export function TransactionModal({
 
                 {type === 'gasto' && matchingEnvelopes.length > 0 && (
                     <div>
-                        <label className="mb-1 block text-xs font-semibold text-text-soft">¿Sale de un apartado?</label>
+                        <label className="mb-1 block text-xs font-semibold text-text-soft">¿Sale de un ahorro o de plata separada?</label>
                         <select
                             name="envelopeId"
                             value={envelopeId}
@@ -196,8 +196,8 @@ export function TransactionModal({
                             ))}
                         </select>
                         <p className="mt-1 text-[11px] text-text-soft">
-                            Si eliges uno, el gasto sale de ese apartado y no vuelve a restar de &quot;Tienes&quot; (ya se había
-                            descontado al apartarlo).
+                            Si eliges uno, el gasto sale de ahí y no vuelve a restar de &quot;Tienes&quot; (ya se había
+                            descontado al guardarlo).
                         </p>
                     </div>
                 )}

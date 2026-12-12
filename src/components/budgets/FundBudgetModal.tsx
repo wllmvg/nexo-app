@@ -38,17 +38,17 @@ export function FundBudgetModal({
 
     return (
         <Modal onClose={onClose}>
-            <h2 className="mb-2 font-display text-lg font-semibold">Apartar dinero para {budgetName}</h2>
+            <h2 className="mb-2 font-display text-lg font-semibold">Separar dinero para {budgetName}</h2>
             <p className="mb-4 text-sm text-text-soft">
                 Ese dinero deja de contar en &quot;Tienes&quot; — queda reservado para gastos de este presupuesto. Cuando
-                registres un gasto y elijas que sale de aquí, se descuenta de este apartado, no de &quot;Tienes&quot; otra vez.
+                registres un gasto y elijas que sale de aquí, se descuenta de lo separado, no de &quot;Tienes&quot; otra vez.
             </p>
 
             {existingEnvelope ? (
                 <p className="mb-4 flex flex-wrap items-center gap-1 text-xs text-text-soft">
-                    Se suma a lo que ya tenías apartado, desde{' '}
+                    Se suma a lo que ya tenías separado, desde{' '}
                     {existingAccount ? <><EmojiOrIcon value={existingAccount.icon} map={ACCOUNT_ICON_MAP} className="h-3 w-3 shrink-0" /> {existingAccount.name}</> : 'la misma cuenta'}{' '}
-                    (no se puede cambiar de cuenta una vez creado el apartado).
+                    (no se puede cambiar de cuenta una vez separada la plata).
                 </p>
             ) : (
                 <div className="mb-4">
@@ -66,7 +66,7 @@ export function FundBudgetModal({
                 </div>
             )}
 
-            <label className="mb-1 block text-xs font-semibold text-text-soft">Monto a apartar</label>
+            <label className="mb-1 block text-xs font-semibold text-text-soft">Monto a separar</label>
             <input
                 type="number"
                 step="0.01"
@@ -89,7 +89,7 @@ export function FundBudgetModal({
                     disabled={pending}
                     className="btn-primary px-4 py-2.5 text-sm"
                 >
-                    {pending ? 'Guardando…' : 'Apartar'}
+                    {pending ? 'Guardando…' : 'Separar'}
                 </button>
             </div>
         </Modal>

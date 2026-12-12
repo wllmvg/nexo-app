@@ -47,7 +47,7 @@ export function EnvelopesSection({
                     <p className="text-sm text-text-soft">Lo que guardas y lo que te queda cada mes</p>
                 </div>
                 <button onClick={() => setNewOpen(true)} className="btn-primary shrink-0 px-4 py-2.5 text-sm">
-                    <PlusIcon className="mr-1.5 inline h-4 w-4 align-[-3px]" />Nuevo apartado
+                    <PlusIcon className="mr-1.5 inline h-4 w-4 align-[-3px]" />Nuevo ahorro
                 </button>
             </div>
 
@@ -74,7 +74,7 @@ export function EnvelopesSection({
             <h2 className="mb-3 font-bold">Tus frascos</h2>
             {envelopes.length === 0 ? (
                 <p className="mb-5 rounded border border-border bg-surface p-8 text-center text-sm text-text-soft">
-                    Aún no tienes apartados — crea uno para guardar plata que te sobre, sin que desaparezca de tus cuentas.
+                    Aún no tienes ahorros — crea uno para guardar plata que te sobre, sin que desaparezca de tus cuentas.
                 </p>
             ) : (
                 <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -98,7 +98,7 @@ export function EnvelopesSection({
                                 </div>
                                 <div className="mt-auto flex items-center gap-1.5 pt-1">
                                     <button onClick={() => setMovementEnvelope(e)} className="flex min-h-10 items-center gap-1.5 rounded-sm bg-surface-alt px-3 text-sm font-bold text-primary">
-                                        <ArrowLeftRightIcon className="h-4 w-4" /> Mover
+                                        <ArrowLeftRightIcon className="h-4 w-4" /> Ahorrar o retirar
                                     </button>
                                     <button onClick={() => setConfirmDeleteId(e.id)} className="grid h-10 w-10 place-items-center rounded-sm text-text-soft hover:bg-surface-alt hover:text-negative" title="Eliminar" aria-label={`Eliminar ${e.name}`}>
                                         <XIcon />
@@ -134,7 +134,7 @@ export function EnvelopesSection({
             )}
             {confirmDeleteId && (
                 <ConfirmModal
-                    message='¿Eliminar este apartado? El dinero que tenga vuelve a "Tienes".'
+                    message='¿Eliminar este ahorro? El dinero que tenga vuelve a "Tienes".'
                     onConfirm={() => handleDelete(confirmDeleteId)}
                     onCancel={() => setConfirmDeleteId(null)}
                 />

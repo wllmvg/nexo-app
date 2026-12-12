@@ -68,7 +68,7 @@ export function AccountsClient({
                     {envelopesTotal > 0 && (
                         <p className="mt-1 text-[11px] text-text-soft">
                             No incluye {fmt(envelopesTotal)} que tienes{' '}
-                            <Link href="/ahorro" className="font-semibold text-primary-dark">apartados</Link>
+                            <Link href="/ahorro" className="font-semibold text-primary-dark">ahorrado o separado</Link>
                         </p>
                     )}
                 </div>

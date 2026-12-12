@@ -100,13 +100,13 @@ export function BudgetsClient({
                                 </div>
                                 {envelope && (
                                     <div className="text-[13px] text-text-soft">
-                                        Apartado disponible <b className="font-mono">{fmt(Number(envelope.balance))}</b>
+                                        Separado para esto <b className="font-mono">{fmt(Number(envelope.balance))}</b>
                                     </div>
                                 )}
                                 <div className="mt-auto flex flex-wrap items-center justify-between gap-1 pt-2">
                                     <div className="flex flex-wrap gap-1.5">
                                         <button onClick={() => setFundingBudget(b)} className="flex min-h-10 items-center gap-1.5 rounded-sm bg-surface-alt px-3 text-sm font-bold text-primary">
-                                            {envelope ? <><PlusIcon className="h-4 w-4" />Apartar más</> : 'Apartar dinero'}
+                                            {envelope ? <><PlusIcon className="h-4 w-4" />Separar más</> : 'Separar dinero'}
                                         </button>
                                         {envelope && (
                                             <button onClick={() => setMovementEnvelope(envelope)} className="flex min-h-10 items-center gap-1.5 rounded-sm bg-surface-alt px-3 text-sm font-bold text-text-soft" title="Devolver a Tienes">
