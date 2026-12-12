@@ -52,23 +52,25 @@ export default async function DashboardPage() {
         </p>
       </div>
 
-      <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Link href="/cuentas" className="block transition-transform hover:-translate-y-0.5">
-          <StatCard title="Tienes" value={fmt(tienes)} tone="positive" />
-        </Link>
-        <Link href="/deudas" className="block transition-transform hover:-translate-y-0.5">
-          <StatCard title="Debes" value={fmt(debes)} tone="negative" />
-        </Link>
-        <Link href="/ahorro" className="block transition-transform hover:-translate-y-0.5">
-          <StatCard title="Lo que tienes ahorrado" value={fmt(totalSaved)} tone="positive" maskable />
-        </Link>
-        <Link href="/prestamos" className="block transition-transform hover:-translate-y-0.5">
-          <StatCard title="Te deben" value={fmt(teDeben)} tone="positive" />
-        </Link>
+      <div className="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1.4fr]">
+        <StatCard large title="Balance neto" value={fmt(tienes - debes)} tone={tienes - debes >= 0 ? 'positive' : 'negative'} sub="Lo que realmente te queda: lo que tienes menos lo que debes" />
+        <div className="grid grid-cols-2 gap-4">
+          <Link href="/cuentas" className="block transition-transform hover:-translate-y-0.5">
+            <StatCard title="Tienes" value={fmt(tienes)} tone="positive" />
+          </Link>
+          <Link href="/deudas" className="block transition-transform hover:-translate-y-0.5">
+            <StatCard title="Debes" value={fmt(debes)} tone="negative" />
+          </Link>
+          <Link href="/ahorro" className="block transition-transform hover:-translate-y-0.5">
+            <StatCard title="Ahorrado" value={fmt(totalSaved)} tone="positive" maskable />
+          </Link>
+          <Link href="/prestamos" className="block transition-transform hover:-translate-y-0.5">
+            <StatCard title="Te deben" value={fmt(teDeben)} tone="positive" />
+          </Link>
+        </div>
       </div>
 
-      <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard title="Balance neto" value={fmt(tienes - debes)} tone={tienes - debes >= 0 ? 'positive' : 'negative'} sub="Lo que realmente te queda" />
+      <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="rounded bg-surface border border-border p-5 shadow">
           <h3 className="mb-3 text-[13px] font-semibold uppercase tracking-wide text-text-soft">Este mes</h3>
           <div className="flex items-center gap-4">

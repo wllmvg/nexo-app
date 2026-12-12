@@ -6,6 +6,7 @@ import type { Profile, Theme } from '@/lib/database.types';
 // El modo oscuro de cada tema (automático, según prefers-color-scheme) vive
 // también en globals.css — acá solo van los swatches de modo claro/base.
 export const THEMES: { id: Theme; label: string; swatches: string[] }[] = [
+    { id: 'claridad', label: 'Claridad', swatches: ['#3b5bdb', '#0f7b55', '#f6f7fb'] },
     { id: 'sylveon', label: 'Sylveon', swatches: ['#c93282', '#8b9ef0', '#fff0f8'] },
     { id: 'minimal', label: 'Minimalista', swatches: ['#d8d0bd', '#7c93a8', '#0a0a0a'] },
     { id: 'together', label: 'Nosotros', swatches: ['#caa25d', '#7c9cbf', '#2f1c2a'] },

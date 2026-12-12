@@ -4,7 +4,7 @@
 //   npx supabase gen types typescript --project-id TU_PROJECT_ID > src/lib/database.types.ts
 
 export type Theme =
-    | 'sylveon' | 'minimal' | 'together' | 'spider' | 'kitty'
+    | 'claridad' | 'sylveon' | 'minimal' | 'together' | 'spider' | 'kitty'
     | 'lavanda' | 'bloom' | 'aurora' | 'nocturno' | 'carbono' | 'oceano';
 export type AccountType = 'debito' | 'credito';
 export type TxType = 'gasto' | 'ingreso';

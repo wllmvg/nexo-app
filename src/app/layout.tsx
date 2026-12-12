@@ -1,13 +1,12 @@
 import type { Metadata } from 'next';
-import { Fredoka, Quicksand, Space_Mono } from 'next/font/google';
+import { Plus_Jakarta_Sans, Inter } from 'next/font/google';
 import './globals.css';
 
-// Las mismas 3 familias tipográficas que usaba el prototipo (Fredoka para
-// display, Quicksand para cuerpo, Space Mono para números). next/font las
-// autohospeda — no dependemos de Google Fonts en producción.
-const fredoka = Fredoka({ subsets: ['latin'], variable: '--font-fredoka', weight: ['500', '600', '700'] });
-const quicksand = Quicksand({ subsets: ['latin'], variable: '--font-quicksand', weight: ['500', '600', '700'] });
-const spaceMono = Space_Mono({ subsets: ['latin'], variable: '--font-space-mono', weight: ['400', '700'] });
+// Plus Jakarta Sans para títulos, Inter para texto y cifras (con números
+// tabulares, ver .font-mono en globals.css). next/font las autohospeda — no
+// dependemos de Google Fonts en producción.
+const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakarta', weight: ['600', '700', '800'] });
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', weight: ['400', '500', '600', '700'] });
 
 export const metadata: Metadata = {
   title: 'Nexo',
@@ -27,7 +26,7 @@ const COLOR_MODE_SCRIPT = `(function(){
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" suppressHydrationWarning className={`${fredoka.variable} ${quicksand.variable} ${spaceMono.variable}`}>
+    <html lang="es" suppressHydrationWarning className={`${jakarta.variable} ${inter.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: COLOR_MODE_SCRIPT }} />
       </head>

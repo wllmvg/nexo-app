@@ -45,6 +45,43 @@ html {
   --shadow: 0 10px 30px -12px rgba(47, 111, 235, 0.28);
 }
 
+/* Claridad — claro y limpio, un solo acento índigo. Contraste AA en ambos modos. */
+[data-theme='claridad'] {
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --surface-alt: #e9edff;
+  --border: #e4e7ef;
+  --text: #141a2b;
+  --text-soft: #566079;
+  --primary: #3b5bdb;
+  --primary-dark: #3350c4;
+  --accent: #0f7b55;
+  --positive: #0f7b55;
+  --negative: #c2253f;
+  --person-a: #3b5bdb;
+  --person-b: #0f7b55;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 2px rgba(20, 26, 43, 0.06);
+}
+
+html[data-mode='dark'] [data-theme='claridad'] {
+  --bg: #0e1220;
+  --surface: #161c2e;
+  --surface-alt: #222b4d;
+  --border: #262e47;
+  --text: #eef1fb;
+  --text-soft: #a3adc8;
+  --primary: #8aa0ff;
+  --primary-dark: #8aa0ff;
+  --accent: #4ed6a0;
+  --positive: #4ed6a0;
+  --negative: #ff8a9a;
+  --person-a: #8aa0ff;
+  --person-b: #4ed6a0;
+  --shadow: none;
+}
+
 [data-theme='minimal'] {
   --bg: #0a0a0a;
   --surface: #131313;
@@ -321,9 +358,15 @@ html[data-mode='dark'] [data-theme='aurora'] {
 
 /* Fuentes: se cargan vía next/font en layout.tsx y se exponen como variables */
 :root {
-  --font-display: var(--font-fredoka), sans-serif;
-  --font-body: var(--font-quicksand), sans-serif;
-  --font-mono: var(--font-space-mono), monospace;
+  --font-display: var(--font-jakarta), sans-serif;
+  --font-body: var(--font-inter), sans-serif;
+  --font-mono: var(--font-inter), sans-serif;
+}
+
+/* "font-mono" se usa para cifras: Inter con números de ancho fijo para que
+   las columnas de montos queden alineadas. */
+.font-mono {
+  font-variant-numeric: tabular-nums;
 }
 
 /* El fondo/color va en [data-theme], no en body — --bg/--text se DEFINEN ahí,
