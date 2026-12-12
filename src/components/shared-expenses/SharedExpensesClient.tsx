@@ -29,7 +29,7 @@ function IncomeColumn({
 }) {
     const monthly = monthlyEquivalent(sources);
     return (
-        <div className="rounded bg-surface border border-border p-5 shadow">
+        <div className="rounded-sm border border-border p-4">
             <div className="mb-3 flex items-center justify-between">
                 <h3 className="text-[13px] font-semibold uppercase tracking-wide text-text-soft">{title}</h3>
                 {editable && (
@@ -99,29 +99,37 @@ export function SharedExpensesClient({
         <div>
             <div className="mb-6">
                 <h1 className="font-display text-2xl font-semibold">Gastos compartidos</h1>
-                <p className="text-sm text-text-soft">Cuánto le toca a cada quien, según lo que gana cada uno</p>
+                <p className="text-sm text-text-soft">Divide una compra en tres pasos</p>
             </div>
 
-            <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <IncomeColumn
-                    title={profile.name}
-                    sources={mySources}
-                    editable
-                    fmt={fmt}
-                    onEdit={(s) => setModalSource(s)}
-                    onDelete={setConfirmDeleteId}
-                    onAdd={() => setModalSource('new')}
+            <div className="mx-auto max-w-xl space-y-4">
+                <SplitCalculator
+                    profile={profile}
+                    partnerName={partnerName}
+                    myMonthlyIncome={myMonthly}
+                    partnerMonthlyIncome={partnerMonthly}
+                    accounts={accounts}
                 />
-                <IncomeColumn title={partnerName ?? 'Tu pareja'} sources={partnerSources} editable={false} fmt={fmt} />
-            </div>
 
-            <SplitCalculator
-                profile={profile}
-                partnerName={partnerName}
-                myMonthlyIncome={myMonthly}
-                partnerMonthlyIncome={partnerMonthly}
-                accounts={accounts}
-            />
+                <details className="rounded bg-surface border border-border p-5 shadow">
+                    <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 font-semibold">
+                        Sueldos usados para repartir
+                        <span className="text-xs font-normal text-text-soft">Ver o cambiar</span>
+                    </summary>
+                    <div className="mt-3 space-y-3">
+                        <IncomeColumn
+                            title={profile.name}
+                            sources={mySources}
+                            editable
+                            fmt={fmt}
+                            onEdit={(s) => setModalSource(s)}
+                            onDelete={setConfirmDeleteId}
+                            onAdd={() => setModalSource('new')}
+                        />
+                        <IncomeColumn title={partnerName ?? 'Tu pareja'} sources={partnerSources} editable={false} fmt={fmt} />
+                    </div>
+                </details>
+            </div>
 
             {modalSource !== null && (
                 <IncomeSourceModal source={modalSource === 'new' ? null : modalSource} onClose={() => setModalSource(null)} />
