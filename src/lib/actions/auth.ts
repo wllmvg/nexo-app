@@ -18,6 +18,24 @@ export async function logIn(_prevState: AuthFormState, formData: FormData): Prom
   redirect('/dashboard');
 }
 
+export async function changePassword(_prevState: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  const current = String(formData.get('current') ?? '');
+  const next = String(formData.get('next') ?? '');
+  if (next.length < 8) return { error: 'La contraseña nueva necesita al menos 8 caracteres.' };
+
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user?.email) return { error: 'Tu sesión expiró. Vuelve a entrar.' };
+
+  // Se pide la actual para que no baste con un celular desbloqueado.
+  const { error: wrong } = await supabase.auth.signInWithPassword({ email: user.email, password: current });
+  if (wrong) return { error: 'La contraseña actual no es correcta.' };
+
+  const { error } = await supabase.auth.updateUser({ password: next });
+  if (error) return { error: error.message };
+  return { message: 'Contraseña cambiada.' };
+}
+
 export async function logOut() {
   const supabase = createClient();
   await supabase.auth.signOut();

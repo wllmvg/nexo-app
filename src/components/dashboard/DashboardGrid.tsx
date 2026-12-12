@@ -5,7 +5,8 @@ import { motion, AnimatePresence, MotionConfig } from 'motion/react';
 import { PlusIcon, MinusIcon, XIcon, GripIcon } from '@/components/icons';
 
 type Item = { id: string; w: number }; // w = columnas de 12
-const KEY = 'nexo.dashboard.v1';
+import { DASHBOARD_KEY } from '@/lib/dashboard-key';
+const KEY = DASHBOARD_KEY;
 const MIN = 3;
 const clamp = (n: number) => Math.min(12, Math.max(MIN, n));
 

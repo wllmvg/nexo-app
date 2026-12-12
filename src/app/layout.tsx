@@ -21,6 +21,7 @@ const COLOR_MODE_SCRIPT = `(function(){
     var saved = localStorage.getItem('colorScheme');
     var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
     document.documentElement.setAttribute('data-mode', dark ? 'dark' : 'light');
+    document.documentElement.style.fontSize = localStorage.getItem('textSize') || '';
   } catch (e) {}
 })();`;
 

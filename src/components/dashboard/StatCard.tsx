@@ -52,6 +52,7 @@ export function StatCard({
 }) {
   const toneClass = tone === 'positive' ? 'text-positive' : tone === 'negative' ? 'text-negative' : 'text-text';
   const [visible, setVisible] = useState(!maskable);
+  useEffect(() => { if (localStorage.getItem('showAmounts') === '1') setVisible(true); }, []);
 
   return (
     <div className={`h-full rounded bg-surface border border-border shadow ${large ? 'flex flex-col justify-center p-6' : 'p-4 sm:p-5'}`}>

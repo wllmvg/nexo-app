@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { setColorMode, useColorMode } from '@/lib/color-mode';
+import { useEffect, useState } from 'react';
+import { setColorMode, followSystemColorMode, useColorMode } from '@/lib/color-mode';
 import { useRouter } from 'next/navigation';
 import { updateTheme } from '@/lib/actions/settings';
 import { THEMES } from '@/lib/themes';
@@ -12,20 +12,31 @@ import type { Profile, Theme } from '@/lib/database.types';
 // estado, así que cambiar uno actualiza el otro.
 function ColorModeToggle() {
     const mode = useColorMode();
+    const [system, setSystem] = useState(false);
+    useEffect(() => setSystem(!localStorage.getItem('colorScheme')), [mode]);
     if (!mode) return null;
-
+    const current = system ? 'system' : mode;
     return (
-        <button
-            type="button"
-            onClick={(e) => {
-                const r = e.currentTarget.getBoundingClientRect();
-                setColorMode(mode === 'dark' ? 'light' : 'dark', { x: r.left + r.width / 2, y: r.top + r.height / 2 });
-            }}
-            className="mb-4 flex items-center gap-2 rounded-sm border border-border bg-surface-alt px-3 py-2 text-xs font-semibold"
-        >
-            {mode === 'dark' ? <MoonIcon className="h-4 w-4" /> : <SunIcon className="h-4 w-4" />}
-            {mode === 'dark' ? 'Modo oscuro' : 'Modo claro'} - cambiar
-        </button>
+        <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Modo claro u oscuro">
+            {([['light', 'Claro'], ['dark', 'Oscuro'], ['system', 'Como mi celular']] as const).map(([value, label]) => (
+                <button
+                    key={value}
+                    type="button"
+                    aria-pressed={current === value}
+                    onClick={(e) => {
+                        setSystem(value === 'system');
+                        if (value === 'system') return followSystemColorMode();
+                        const r = e.currentTarget.getBoundingClientRect();
+                        setColorMode(value, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+                    }}
+                    className={`flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold ${current === value ? 'border-primary bg-primary text-surface' : 'border-border text-text-soft'}`}
+                >
+                    {value === 'light' && <SunIcon className="h-4 w-4" />}
+                    {value === 'dark' && <MoonIcon className="h-4 w-4" />}
+                    {label}
+                </button>
+            ))}
+        </div>
     );
 }
 

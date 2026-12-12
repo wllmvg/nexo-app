@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NewSavingsEnvelopeModal } from './NewSavingsEnvelopeModal';
 import { EnvelopeMovementModal } from './EnvelopeMovementModal';
 import { ConfirmModal } from '@/components/shared/ConfirmModal';
@@ -28,6 +28,7 @@ export function EnvelopesSection({
     const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
     // El total arranca oculto, como antes.
     const [showTotal, setShowTotal] = useState(false);
+    useEffect(() => { if (localStorage.getItem('showAmounts') === '1') setShowTotal(true); }, []);
     const fmt = (n: number) => formatCurrency(n, profile);
     const accountsById = new Map(accounts.map((a) => [a.id, a]));
     const total = envelopes.reduce((s, e) => s + Number(e.balance), 0);

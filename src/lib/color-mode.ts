@@ -20,6 +20,12 @@ export function useColorMode(): ColorMode | null {
   );
 }
 
+// Vuelve a seguir el modo del sistema (se revisa de nuevo al abrir la app).
+export function followSystemColorMode() {
+  localStorage.removeItem('colorScheme');
+  document.documentElement.setAttribute('data-mode', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+}
+
 // Cambia el modo con un círculo que se abre desde el botón (View Transitions).
 // Sin soporte o con "reducir movimiento" cambia al instante.
 export function setColorMode(next: ColorMode, origin?: { x: number; y: number }) {
