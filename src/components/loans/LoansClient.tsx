@@ -139,6 +139,7 @@ export function LoansClient({
                             </div>
                             <dl className="grid gap-1.5 text-sm">
                                 <Row label="Prestado el" value={shortDate(l.date_lent)} />
+                                {l.account_id && <Row label="Salió de" value={accounts.find((a) => a.id === l.account_id)?.name ?? 'Cuenta eliminada'} />}
                                 <Row label="Abonado" value={`${fmt(l.paid_amount)} de ${fmt(l.amount)}`} />
                                 <Row label="Fecha límite" value={l.due_date ? shortDate(l.due_date) : 'Sin fecha'} />
                             </dl>
@@ -185,14 +186,16 @@ export function LoansClient({
             </div>
 
             {modalLoan !== null && (
-                <LoanModal loan={modalLoan === 'new' ? null : modalLoan} onClose={() => setModalLoan(null)} />
+                <LoanModal loan={modalLoan === 'new' ? null : modalLoan} accounts={accounts} fmt={fmt} onClose={() => setModalLoan(null)} />
             )}
             {payingLoan && (
                 <PayLoanModal loan={payingLoan} accounts={accounts} fmt={fmt} onClose={() => setPayingLoan(null)} />
             )}
             {confirmDeleteId && (
                 <ConfirmModal
-                    message="¿Eliminar este préstamo?"
+                    message={loans.some((l) => l.id === confirmDeleteId && l.account_id && l.status !== 'pagado')
+                        ? '¿Eliminar este préstamo? Se borran sus movimientos y los saldos quedan como antes de prestar.'
+                        : '¿Eliminar este préstamo?'}
                     onConfirm={() => handleDelete(confirmDeleteId)}
                     onCancel={() => setConfirmDeleteId(null)}
                 />

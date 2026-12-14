@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { useFormState, useFormStatus } from 'react-dom';
 import { createLoan, updateLoan, type ActionState } from '@/lib/actions/loans';
-import type { Loan } from '@/lib/database.types';
+import type { Account, Loan } from '@/lib/database.types';
 import { Modal } from '@/components/shared/Modal';
 
 function SubmitButton({ label }: { label: string }) {
@@ -19,7 +19,7 @@ function SubmitButton({ label }: { label: string }) {
     );
 }
 
-export function LoanModal({ loan, onClose }: { loan: Loan | null; onClose: () => void }) {
+export function LoanModal({ loan, accounts, fmt, onClose }: { loan: Loan | null; accounts: Account[]; fmt: (n: number) => string; onClose: () => void }) {
     const isEdit = !!loan;
     const [state, formAction] = useFormState<ActionState, FormData>(isEdit ? updateLoan : createLoan, null);
     const justSubmitted = useRef(false);
@@ -79,6 +79,16 @@ export function LoanModal({ loan, onClose }: { loan: Loan | null; onClose: () =>
                             className="input"
                         />
                     </div>
+                </div>
+
+                <div>
+                    <label htmlFor="loan-account" className="mb-1 block text-xs font-semibold text-text-soft">¿De qué cuenta sale?</label>
+                    <select id="loan-account" name="accountId" required={!isEdit} defaultValue={loan?.account_id ?? ''} className="input">
+                        {!loan?.account_id && <option value="">{isEdit ? 'Sin cuenta (no descontar)' : 'Elige una cuenta'}</option>}
+                        {accounts.filter((a) => a.type !== 'credito').map((a) => (
+                            <option key={a.id} value={a.id}>{a.name} - {fmt(Number(a.balance))}</option>
+                        ))}
+                    </select>
                 </div>
 
                 {state?.error && <p className="text-sm text-negative">{state.error}</p>}

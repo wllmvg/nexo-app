@@ -25,4 +25,6 @@ await s.from('accounts').delete().eq('id', antes.id);
 assert.ok(load().transactions.every((t) => t.account_id !== antes.id), 'borrado en cascada');
 assert.equal((await s.from('accounts').select('*').eq('id', 'no').maybeSingle()).data, null);
 assert.ok((await s.auth.updateUser({})).error);
+const { data: loan } = await s.from('loans').insert({ borrower: 'X', amount: 1 }).select().single();
+assert.match(loan.date_lent, /^\d{4}-\d\d-\d\d$/, 'los defaults de fecha existen');
 console.log('demo ok');

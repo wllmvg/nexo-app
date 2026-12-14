@@ -881,6 +881,10 @@ begin
   insert into transactions (profile_id, account_id, type, category, subcategory, amount, date, time, description, tags)
   values (v_perfil, v_cuenta, 'ingreso', 'Otro ingreso', 'Otro', v_monto, v_ahora::date, v_ahora::time,
           'Préstamo devuelto - ' || v_l.borrower, array['loan:' || v_l.id]);
+  -- Si salió de una cuenta (ver actions/loans.ts), la devolución no cuenta como ingreso.
+  update transactions set category = 'Transferencia', subcategory = ''
+   where profile_id = v_perfil and tags @> array['loan:' || v_l.id]
+     and exists (select 1 from transactions o where o.profile_id = v_perfil and o.tags @> array['loan-out:' || v_l.id]);
   update loans set paid_amount = paid_amount + v_monto,
                    status = case when v_monto = v_pendiente then 'pagado' else status end,
                    paid_date = case when v_monto = v_pendiente then v_ahora::date else paid_date end

@@ -16,6 +16,9 @@ const DEFAULTS: Record<string, Row> = {
   envelopes: { balance: 0, budget_id: null },
 };
 
+// Columnas con default current_date.
+const HOY: Record<string, string> = { loans: 'date_lent', debts: 'created_date', goal_contributions: 'date' };
+
 // on delete cascade / set null de la base.
 const CASCADE: Record<string, [table: string, column: string, setNull?: boolean][]> = {
   accounts: [['transactions', 'account_id'], ['payment_reminders', 'account_id'], ['envelopes', 'account_id']],
@@ -50,7 +53,7 @@ export function apply(db: Db, w: Write): Row[] {
   if (!Object.prototype.hasOwnProperty.call(db, w.t)) return [];
   const rows = db[w.t]!;
   if (w.a === 'i') {
-    const nuevas = (w.v as Row[]).map((r) => ({ ...DEFAULTS[w.t], ...r }));
+    const nuevas = (w.v as Row[]).map((r) => ({ ...DEFAULTS[w.t], ...(HOY[w.t] && { [HOY[w.t]!]: new Date().toISOString().slice(0, 10) }), ...r }));
     rows.push(...nuevas);
     if (w.t === 'transactions') nuevas.forEach((r) => saldo(db, r, 1));
     return nuevas;

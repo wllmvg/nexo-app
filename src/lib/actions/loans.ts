@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
+import { TRANSFER_CATEGORY } from '@/lib/categories';
 
 export type ActionState = { error: string } | null;
 
@@ -18,6 +19,34 @@ function todayISO(): string {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+// Lo prestado sale de la cuenta como un movimiento marcado `loan-out:<id>`. Va como
+// transferencia: baja el saldo sin contar como gasto en reportes ni presupuestos.
+async function lend(userId: string, loanId: string, borrower: string, amount: number, accountId: string): Promise<string | null> {
+    const supabase = createClient();
+    const { data: account } = await supabase.from('accounts').select('name, balance, type').eq('id', accountId).eq('profile_id', userId).single();
+    if (!account || account.type === 'credito') return 'Esa cuenta no es válida.';
+
+    const { data: old } = await supabase.from('transactions').select('id, account_id, amount').eq('profile_id', userId).contains('tags', [`loan-out:${loanId}`]);
+    const prev = old?.[0];
+    const available = Number(account.balance) - (prev?.account_id === accountId ? Number(prev.amount) : 0);
+    if (amount > available) return `En ${account.name} no alcanza: hay ${available.toLocaleString('es-CO')}.`;
+
+    const row = { account_id: accountId, amount: -amount, description: `Préstamo a ${borrower}` };
+    const { error } = prev
+        ? await supabase.from('transactions').update(row).eq('id', prev.id).eq('profile_id', userId)
+        : await supabase.from('transactions').insert({
+            ...row,
+            profile_id: userId,
+            type: 'gasto',
+            category: TRANSFER_CATEGORY,
+            subcategory: '',
+            date: todayISO(),
+            time: new Date().toTimeString().slice(0, 5),
+            tags: ['transferencia', `loan-out:${loanId}`],
+        });
+    return error?.message ?? null;
+}
+
 export async function createLoan(_prevState: ActionState, formData: FormData): Promise<ActionState> {
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();
@@ -28,19 +57,26 @@ export async function createLoan(_prevState: ActionState, formData: FormData): P
     const amount = parseFloat(String(formData.get('amount') ?? '0')) || 0;
     const dueDate = String(formData.get('dueDate') ?? '') || null;
 
-    if (!borrower || amount <= 0) {
-        return { error: 'Completa quién te debe y el valor prestado.' };
+    const accountId = String(formData.get('accountId') ?? '');
+    if (!borrower || amount <= 0 || !accountId) {
+        return { error: 'Completa quién te debe, el valor prestado y de qué cuenta sale.' };
     }
 
-    const { error } = await supabase.from('loans').insert({
+    const { data: created, error } = await supabase.from('loans').insert({
         profile_id: user.id,
         borrower,
         description,
         amount,
         due_date: dueDate,
         status: 'pendiente',
-    });
-    if (error) return { error: error.message };
+    }).select('id').single();
+    if (error || !created) return { error: error?.message ?? 'No se pudo guardar el préstamo.' };
+
+    const lendError = await lend(user.id, created.id, borrower, amount, accountId);
+    if (lendError) {
+        await supabase.from('loans').delete().eq('id', created.id).eq('profile_id', user.id);
+        return { error: lendError };
+    }
 
     revalidateLoanPaths();
     return null;
@@ -66,6 +102,13 @@ export async function updateLoan(_prevState: ActionState, formData: FormData): P
         return { error: 'El valor debe ser mayor a lo que ya te abonaron.' };
     }
 
+    // Vacío solo en préstamos de antes, sin movimiento de salida.
+    const accountId = String(formData.get('accountId') ?? '');
+    if (accountId) {
+        const lendError = await lend(user.id, id, borrower, amount, accountId);
+        if (lendError) return { error: lendError };
+    }
+
     const { error } = await supabase
         .from('loans')
         .update({ borrower, description, amount, due_date: dueDate })
@@ -81,6 +124,18 @@ export async function deleteLoan(id: string): Promise<{ error?: string }> {
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { error: 'Tu sesión expiró. Vuelve a entrar.' };
+
+    // Sin pagar: se deshace todo y el dinero vuelve. Ya pagado: los movimientos quedan de historial.
+    const { data: loan } = await supabase.from('loans').select('status').eq('id', id).eq('profile_id', user.id).single();
+    if (loan && loan.status !== 'pagado') {
+        const { data: out } = await supabase.from('transactions').select('id').eq('profile_id', user.id).contains('tags', [`loan-out:${id}`]);
+        if (out?.length) {
+            const { data: back } = await supabase.from('transactions').select('id').eq('profile_id', user.id).contains('tags', [`loan:${id}`]);
+            const ids = [...out, ...(back ?? [])].map((t) => t.id);
+            const { error: txError } = await supabase.from('transactions').delete().in('id', ids);
+            if (txError) return { error: txError.message };
+        }
+    }
 
     const { error } = await supabase.from('loans').delete().eq('id', id).eq('profile_id', user.id);
     if (error) return { error: error.message };
@@ -110,6 +165,9 @@ export async function payLoan(id: string, accountId: string, amount: number): Pr
     if (!(value > 0)) return { error: 'Escribe cuánto te pagó.' };
     if (value > pending) return { error: 'Ese valor es mayor a lo que falta por pagar.' };
 
+    // Si salió de una cuenta, la devolución tampoco es un ingreso nuevo.
+    const { data: out } = await supabase.from('transactions').select('id').eq('profile_id', user.id).contains('tags', [`loan-out:${id}`]);
+
     const today = todayISO();
     const full = value === pending;
 
@@ -132,8 +190,8 @@ export async function payLoan(id: string, accountId: string, amount: number): Pr
         profile_id: user.id,
         account_id: accountId,
         type: 'ingreso',
-        category: 'Otro ingreso',
-        subcategory: 'Otro',
+        category: out?.length ? TRANSFER_CATEGORY : 'Otro ingreso',
+        subcategory: out?.length ? '' : 'Otro',
         amount: value / 100,
         date: today,
         time: new Date().toTimeString().slice(0, 5),

@@ -43,6 +43,9 @@ export function seed(now = new Date()): Db {
   const envelope = (n: number, name: string, kind: string, balance: number, cuenta: number, budget_id: string | null = null) =>
     ({ id: id(6, n), profile_id: DEMO_USER_ID, account_id: id(3, cuenta), name, kind, balance, budget_id, created_at: stamp });
 
+  // El préstamo de Camilo salió del Banco.
+  transactions.push({ id: id(4, 900), profile_id: DEMO_USER_ID, account_id: id(3, 1), type: 'gasto', category: 'Transferencia', subcategory: '', amount: -200000, date: ago(25), time: '12:00', description: 'Préstamo a Camilo', tags: ['transferencia', `loan-out:${id(1, 3)}`], attachments: [], envelope_id: null, created_at: stamp });
+
   return {
     profiles: [{ ...perfil, id: DEMO_USER_ID, name: 'Felipe', mark: '⭐' }, { ...perfil, id: PARTNER, name: 'Sofia', mark: '🌙' }],
     households: [{ id: HOME, invite_code: 'DEMO24', created_at: stamp }],
@@ -65,7 +68,7 @@ export function seed(now = new Date()): Db {
       { id: id(9, 1), profile_id: DEMO_USER_ID, name: 'Sueldo', amount: 3200000, frequency: 'mensual', created_at: stamp },
       { id: id(9, 2), profile_id: PARTNER, name: 'Sueldo', amount: 2400000, frequency: 'mensual', created_at: stamp },
     ],
-    loans: [{ id: id(1, 3), profile_id: DEMO_USER_ID, borrower: 'Camilo', description: 'Para un repuesto', amount: 200000, paid_amount: 50000, account_id: id(3, 1), date_lent: ago(25), due_date: ago(-10), status: 'pendiente', paid_date: null, created_at: stamp }],
+    loans: [{ id: id(1, 3), profile_id: DEMO_USER_ID, borrower: 'Camilo', description: 'Para un repuesto', amount: 200000, paid_amount: 50000, date_lent: ago(25), due_date: ago(-10), status: 'pendiente', paid_date: null, created_at: stamp }],
     debts: [{ id: id(1, 4), profile_id: DEMO_USER_ID, title: 'Crédito del celular', description: '', creditor: 'Tienda', total_amount: 1800000, created_date: day(-3, 5), due_date: day(3, 5), account_id: id(3, 1), status: 'pagando', created_at: stamp }],
     debt_installments: [0, 1, 2, 3, 4, 5].map((i) => ({ id: id(2, 10 + i), debt_id: id(1, 4), number: i + 1, due_date: day(i - 3, 18), amount: 300000, paid: i < 3, paid_date: i < 3 ? day(i - 3, 17) : null })),
     payment_reminders: ([['Internet', 90000, 'Vivienda', 16, false], ['Energía', 110000, 'Vivienda', 22, false], ['Música', 17000, 'Suscripciones', 5, true], ['Arriendo', 900000, 'Vivienda', 2, true]] as const)

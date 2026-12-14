@@ -130,6 +130,7 @@ export interface Loan {
   date_lent: string;
   due_date: string | null;
   status: LoanStatus;
+  account_id?: string | null;             // no es columna: sale del movimiento loan-out:<id>
   paid_date: string | null;
   created_at: string;
 }

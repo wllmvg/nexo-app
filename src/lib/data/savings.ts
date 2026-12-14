@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { TRANSFER_CATEGORY } from '@/lib/categories';
 import { addMonths, currentPeriod, periodRange } from '@/lib/period';
 
 export type MonthSavings = {
@@ -20,6 +21,7 @@ export async function getSavingsData(profileId: string, startDay = 1): Promise<M
         .from('transactions')
         .select('type, amount, date')
         .eq('profile_id', profileId)
+        .neq('category', TRANSFER_CATEGORY)
         .gte('date', earliest);
 
     const transactions = txs ?? [];
