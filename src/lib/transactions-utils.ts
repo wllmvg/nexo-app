@@ -5,6 +5,9 @@
 // servidor (next/headers) en el bundle del navegador y el build revienta.
 import type { Transaction } from '@/lib/database.types';
 
+// Etiquetas que enlazan un movimiento con su préstamo, cuota o pago recurrente: no se le muestran a nadie.
+export const isInternalTag = (tag: string) => /^(loan|loan-out|debt-installment|reminder):/.test(tag);
+
 export function matchesSearch(t: Transaction, term: string): boolean {
     const haystack = [t.category, t.subcategory, t.description, ...(t.tags ?? [])].join(' ').toLowerCase();
     return haystack.includes(term.toLowerCase());

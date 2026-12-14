@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useFormState, useFormStatus } from 'react-dom';
 import { createTransaction, updateTransaction, type ActionState } from '@/lib/actions/transactions';
 import { useCategories, usePrefs } from '@/components/shared/PrefsProvider';
+import { isInternalTag } from '@/lib/transactions-utils';
 import type { Account, Envelope, Transaction, TxType } from '@/lib/database.types';
 import { installmentsOf } from '@/lib/card-installments';
 import { Modal } from '@/components/shared/Modal';
@@ -250,7 +251,7 @@ export function TransactionModal({
                         <input
                             name="tags"
                             type="text"
-                            defaultValue={transaction?.tags?.filter((t) => !t.startsWith('cuotas:')).join(', ')}
+                            defaultValue={transaction?.tags?.filter((t) => !t.startsWith('cuotas:') && !isInternalTag(t)).join(', ')}
                             placeholder="separadas, por, comas"
                             className="input"
                         />

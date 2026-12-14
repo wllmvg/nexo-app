@@ -1,5 +1,6 @@
 'use server';
 
+import { isInternalTag } from '@/lib/transactions-utils';
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { TRANSFER_CATEGORY } from '@/lib/categories';
@@ -16,7 +17,7 @@ function parseTagsInput(raw: string): string[] {
 
 // Las cuotas (solo compras con tarjeta) viajan como etiqueta `cuotas:N`.
 function tagsFrom(formData: FormData): string[] {
-    const tags = parseTagsInput(String(formData.get('tags') ?? '')).filter((t) => !t.startsWith('cuotas:'));
+    const tags = parseTagsInput(String(formData.get('tags') ?? '')).filter((t) => !t.startsWith('cuotas:') && !isInternalTag(t));
     const n = Math.min(48, Math.floor(Number(formData.get('installments') ?? 1)));
     return n > 1 ? [...tags, `cuotas:${n}`] : tags;
 }
@@ -132,10 +133,9 @@ export async function updateTransaction(_prevState: ActionState, formData: FormD
 
     const amount = type === 'gasto' ? -Math.abs(amountRaw) : Math.abs(amountRaw);
 
-    if (type === 'ingreso' && await isCard(accountId, user.id)) {
-        const { data: before } = await supabase.from('transactions').select('account_id').eq('id', id).eq('profile_id', user.id).single();
-        if (before?.account_id !== accountId) return { error: CARD_INCOME };
-    }
+    const { data: before } = await supabase.from('transactions').select('account_id, tags').eq('id', id).eq('profile_id', user.id).single();
+    if (!before) return { error: 'Ese movimiento ya no existe.' };
+    if (type === 'ingreso' && before.account_id !== accountId && await isCard(accountId, user.id)) return { error: CARD_INCOME };
 
     // Si cambia de cuenta, de monto o de apartado, los triggers de UPDATE en
     // Postgres revierten el efecto viejo y aplican el nuevo - no hay que hacer
@@ -151,7 +151,8 @@ export async function updateTransaction(_prevState: ActionState, formData: FormD
             date,
             time,
             description,
-            tags,
+            // Las internas no viajan en el formulario: se conservan las que ya tenía.
+            tags: [...tags, ...(before.tags ?? []).filter(isInternalTag)],
             envelope_id: envelopeId,
         })
         .eq('id', id)

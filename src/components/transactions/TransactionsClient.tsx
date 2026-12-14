@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { TransactionModal } from './TransactionModal';
 import { ConfirmModal } from '@/components/shared/ConfirmModal';
 import { deleteTransaction } from '@/lib/actions/transactions';
-import { matchesSearch, groupByDay } from '@/lib/transactions-utils';
+import { matchesSearch, groupByDay, isInternalTag } from '@/lib/transactions-utils';
 import { usePrefs } from '@/components/shared/PrefsProvider';
 import { ALL_CATEGORIES } from '@/lib/categories';
 import { formatCurrency } from '@/lib/format';
@@ -149,20 +149,23 @@ export function TransactionsClient({
                                 <span className="first-letter:uppercase">{label}</span>
                                 <span className={`font-mono ${dayNet < 0 ? 'text-negative' : 'text-positive'}`}>{fmt(dayNet)}</span>
                             </div>
-                            {g.items.map((t) => (
+                            {g.items.map((t) => {
+                                const loan = t.tags.some((tag) => tag.startsWith('loan:') || tag.startsWith('loan-out:'));
+                                const tags = t.tags.filter((tag) => !isInternalTag(tag) && !(loan && tag === 'transferencia'));
+                                return (
                                 <div key={t.id} className="flex items-center gap-3.5 border-b border-border px-5 py-3 last:border-b-0">
                                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-alt">
                                         <EmojiOrIcon value={t.category} map={CATEGORY_ICON_MAP} className="h-4 w-4" />
                                     </div>
                                     <div className="min-w-0 flex-1">
-                                        <div className="text-[15px] font-semibold">{t.subcategory || t.category}</div>
+                                        <div className="text-[15px] font-semibold">{(loan && t.description) || t.subcategory || t.category}</div>
                                         <div className="text-xs text-text-soft">
                                             {accountName(t.account_id)}
                                             {t.time ? ` · ${t.time.slice(0, 5)}` : ''}
                                         </div>
-                                        {t.tags.length > 0 && (
+                                        {tags.length > 0 && (
                                             <div className="mt-1 flex flex-wrap gap-1">
-                                                {t.tags.map((tag) => (
+                                                {tags.map((tag) => (
                                                     <span key={tag} className="rounded-full border border-border bg-surface-alt px-2 py-0.5 text-[11px] text-text-soft">
                                                         {tag === 'alexa' ? 'Desde Alexa' : tag.startsWith('cuotas:') ? `${tag.slice(7)} cuotas` : tag}
                                                     </span>
@@ -180,7 +183,8 @@ export function TransactionsClient({
                                         <XIcon />
                                     </button>
                                 </div>
-                            ))}
+                            );
+                            })}
                         </div>
                     );
                 })}
