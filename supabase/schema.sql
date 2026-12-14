@@ -872,6 +872,8 @@ begin
   end if;
   if v_l.id is null then raise exception 'prestamo_no_encontrado'; end if;
   v_cuenta := alexa_cuenta(v_perfil, p_cuenta);
+  -- Una tarjeta no puede recibir la devolución.
+  if (select type from accounts where id = v_cuenta) = 'credito' then raise exception 'cuenta_no_encontrada'; end if;
   v_pendiente := v_l.amount - v_l.paid_amount;
   v_monto := round(coalesce(p_monto, v_pendiente), 2);
   if v_monto <= 0 then raise exception 'monto_invalido'; end if;

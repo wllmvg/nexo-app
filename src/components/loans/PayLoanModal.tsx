@@ -7,7 +7,7 @@ import { Modal } from '@/components/shared/Modal';
 
 export function PayLoanModal({
     loan,
-    accounts,
+    accounts: all,
     fmt,
     onClose,
 }: {
@@ -16,6 +16,7 @@ export function PayLoanModal({
     fmt: (n: number) => string;
     onClose: () => void;
 }) {
+    const accounts = all.filter((a) => a.type !== 'credito');
     const [accountId, setAccountId] = useState(accounts[0]?.id ?? '');
     const remaining = Math.round((loan.amount - loan.paid_amount) * 100) / 100;
     const [amount, setAmount] = useState(String(remaining));

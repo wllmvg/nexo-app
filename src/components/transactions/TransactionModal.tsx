@@ -57,7 +57,10 @@ export function TransactionModal({
     const [category, setCategory] = useState<string>(transaction?.category ?? categoryKeys[0] ?? '');
     const subcatOptions = categories[category] ?? [];
     const [subcategory, setSubcategory] = useState(transaction?.subcategory ?? subcatOptions[0] ?? '');
-    const [accountId, setAccountId] = useState(transaction?.account_id ?? (accounts.some((a) => a.id === defaultAccountId) ? defaultAccountId : accounts[0]?.id) ?? '');
+    const [pickedId, setAccountId] = useState(transaction?.account_id ?? (accounts.some((a) => a.id === defaultAccountId) ? defaultAccountId : accounts[0]?.id) ?? '');
+    // Una tarjeta no recibe ingresos (se paga con una transferencia). Los que ya estaban ahí se pueden editar.
+    const options = type === 'ingreso' ? accounts.filter((a) => a.type !== 'credito' || a.id === transaction?.account_id) : accounts;
+    const accountId = options.some((a) => a.id === pickedId) ? pickedId : options[0]?.id ?? '';
     const [envelopeId, setEnvelopeId] = useState(transaction?.envelope_id ?? '');
 
     // Un apartado solo se puede usar para pagar algo de LA MISMA cuenta de la
@@ -159,11 +162,14 @@ export function TransactionModal({
                         onChange={(e) => setAccountId(e.target.value)}
                         className="input"
                     >
-                        {accounts.length === 0 && <option value="">Agrega una cuenta primero</option>}
-                        {accounts.map((a) => (
+                        {options.length === 0 && <option value="">Agrega una cuenta primero</option>}
+                        {options.map((a) => (
                             <option key={a.id} value={a.id}>{a.name}</option>
                         ))}
                     </select>
+                    {type === 'ingreso' && accounts.some((a) => a.type === 'credito') && (
+                        <p className="mt-1 text-xs text-text-soft">Para pagar una tarjeta usa Transferencia.</p>
+                    )}
                 </div>
 
                 {type === 'gasto' && accounts.find((a) => a.id === accountId)?.type === 'credito' && (

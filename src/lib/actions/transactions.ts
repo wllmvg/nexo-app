@@ -45,6 +45,13 @@ async function validateEnvelope(envelopeId: string, accountId: string, profileId
     return null;
 }
 
+const CARD_INCOME = 'Una tarjeta no recibe ingresos. Para pagarla usa Transferencia.';
+
+async function isCard(accountId: string, userId: string): Promise<boolean> {
+    const { data } = await createClient().from('accounts').select('type').eq('id', accountId).eq('profile_id', userId).single();
+    return data?.type === 'credito';
+}
+
 export async function createTransaction(_prevState: ActionState, formData: FormData): Promise<ActionState> {
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();
@@ -69,6 +76,8 @@ export async function createTransaction(_prevState: ActionState, formData: FormD
         const envelopeError = await validateEnvelope(envelopeId, accountId, user.id);
         if (envelopeError) return { error: envelopeError };
     }
+
+    if (type === 'ingreso' && await isCard(accountId, user.id)) return { error: CARD_INCOME };
 
     // El monto se guarda con signo: negativo=gasto, positivo=ingreso - igual
     // convención que el prototipo. El saldo de la cuenta se actualiza SOLO por
@@ -122,6 +131,11 @@ export async function updateTransaction(_prevState: ActionState, formData: FormD
     }
 
     const amount = type === 'gasto' ? -Math.abs(amountRaw) : Math.abs(amountRaw);
+
+    if (type === 'ingreso' && await isCard(accountId, user.id)) {
+        const { data: before } = await supabase.from('transactions').select('account_id').eq('id', id).eq('profile_id', user.id).single();
+        if (before?.account_id !== accountId) return { error: CARD_INCOME };
+    }
 
     // Si cambia de cuenta, de monto o de apartado, los triggers de UPDATE en
     // Postgres revierten el efecto viejo y aplican el nuevo - no hay que hacer

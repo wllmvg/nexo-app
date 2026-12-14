@@ -155,8 +155,8 @@ export async function payLoan(id: string, accountId: string, amount: number): Pr
     if (!loan) return { error: 'Ese préstamo ya no existe.' };
     if (loan.status === 'pagado') return { error: 'Ese préstamo ya está pagado.' };
 
-    const { data: account } = await supabase.from('accounts').select('id').eq('id', accountId).eq('profile_id', user.id).single();
-    if (!account) return { error: 'Esa cuenta no es válida.' };
+    const { data: account } = await supabase.from('accounts').select('type').eq('id', accountId).eq('profile_id', user.id).single();
+    if (!account || account.type === 'credito') return { error: 'Esa cuenta no es válida.' };
 
     // En centavos, para que 0.1 + 0.2 no deje un préstamo "casi" pagado.
     const cents = (n: number) => Math.round(Number(n) * 100);
